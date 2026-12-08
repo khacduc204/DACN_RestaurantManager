@@ -1,0 +1,386 @@
+<link rel="stylesheet" href="~/admin/assets/css/booking-progress.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/assets/css/booking-domain.css" asp-append-version="true" />
+@using KD_Restaurant.ViewModels
+@using KD_Restaurant.Services
+@model BookingInProgressViewModel
+@inject KD_Restaurant.Security.AccessControl InternalTestAccess
+@inject Microsoft.Extensions.Options.IOptions<KD_Restaurant.Options.PaymentLedgerOptions> LedgerOptions
+@if (Model.OrderId == 3043 && Model.Booking?.Id == 3053 && !Model.IsVoided)
+{
+    var actor = await InternalTestAccess.CurrentAsync(User);
+    if (actor?.IdUser == 11 && InternalTestAccess.IsSuperAdmin(actor))
+    {
+        <form asp-area="Admin" asp-controller="Bookings" asp-action="CancelInternalTestOrder3043" method="post" class="alert alert-warning"
+              onsubmit="return confirm('Hủy riêng đơn thử nghiệm 3043, đóng Booking 3053 và giải phóng bàn? Payment Pending được giữ nguyên.');">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="orderId" value="3043" />
+            <input type="hidden" name="bookingId" value="3053" />
+            <p>@InternalTestOrder3043Cancellation.Reason Payment Pending được giữ nguyên, không phát hành hóa đơn thanh toán.</p>
+            <label for="internalTestConfirmation">Nhập HUY DON THU NGHIEM 3043 để xác nhận</label>
+            <input id="internalTestConfirmation" name="confirmation" class="form-control mb-2" required autocomplete="off" />
+            <button type="submit" class="btn btn-danger">Hủy riêng đơn thử nghiệm #3043</button>
+        </form>
+    }
+}
+@if (Model.TenderHistory != null) { @await Html.PartialAsync("_TenderHistory", Model.TenderHistory) }
+@{
+    ViewData["Title"] = "Đơn hiện tại";
+    var booking = Model.Booking ?? new BookingCardViewModel();
+    var orderItems = booking.OrderItems ?? new List<BookingOrderItemViewModel>();
+    var orderTotal = Model.Money.GoodsAmount.GetValueOrDefault();
+    var guests = booking.Guests ?? 0;
+    var hasOrderItems = orderItems.Any();
+    string? backUrl = Model.ReturnUrl ?? Url.Action("Index", "Bookings", new { area = "Admin", date = booking.BookingDate.ToString("yyyy-MM-dd"), branchId = booking.BranchId });
+    string FormatCurrency(int value) => string.Format("{0:N0} ₫", value);
+}
+
+<div data-selected-order-id="@Model.OrderId" class="pagetitle">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <div>
+            <h1>@ViewData["Title"]</h1>
+            <nav>
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a asp-area="Admin" asp-controller="Home" asp-action="Index">Dashboard</a></li>
+                    <li class="breadcrumb-item"><a asp-area="Admin" asp-controller="Bookings" asp-action="Index">Lịch đặt bàn</a></li>
+                    <li class="breadcrumb-item active">Đơn hiện tại</li>
+                </ol>
+            </nav>
+        </div>
+        @if (!string.IsNullOrWhiteSpace(backUrl))
+        {
+            <a href="@backUrl" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Quay lại danh sách</a>
+        }
+    </div>
+</div>
+
+@if (Model.OrderStates.Count > 0)
+{
+    <nav class="d-flex gap-2 flex-wrap mb-3" aria-label="Các đơn của đặt bàn">
+        @foreach (var (id, state) in Model.OrderStates.OrderBy(entry => entry.Key))
+        {
+            var label = state switch
+            {
+                OrderReadiness.Paid => "Đã thanh toán",
+                OrderReadiness.Voided => "Đã huỷ (Void)",
+                OrderReadiness.Open => "Đơn mở",
+                OrderReadiness.Pending => "Chờ thanh toán",
+                OrderReadiness.PaymentReceived => "Đã nhận tiền, chờ ghi nhận",
+                OrderReadiness.NeedsReview => "Cần đối soát",
+                _ => "Chưa xác minh"
+            };
+            <a class="btn btn-sm @(id == Model.OrderId ? "btn-primary" : "btn-outline-secondary")"
+               asp-action="CurrentOrder" asp-route-bookingId="@booking.Id" asp-route-orderId="@id"
+               aria-current="@(id == Model.OrderId ? "page" : null)">Đơn #@id · @label</a>
+        }
+    </nav>
+}
+
+@if (Model.CanFinishBooking)
+{
+    <form asp-area="Admin" asp-controller="Bookings" asp-action="FinishBooking" method="post" id="finishBookingForm" class="mb-3">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="bookingId" value="@booking.Id" />
+        <button type="submit" class="btn btn-outline-primary">Kết thúc phục vụ</button>
+    </form>
+}
+
+@if (Model.CanCreateAdditionalOrder)
+{
+    <form asp-area="Admin" asp-controller="Bookings" asp-action="CreateAdditionalOrder" method="post" id="additionalOrderForm" class="row g-2 align-items-end mb-3">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="BookingId" value="@booking.Id" />
+        <div class="col-md-5">
+            <label class="form-label" for="additionalMenuItem">Món đầu tiên</label>
+            <select class="form-select" id="additionalMenuItem" name="MenuItemId" required>
+                <option value="">-- Chọn món --</option>
+                @foreach (var item in Model.MenuItems)
+                {
+                    <option value="@item.Id">@item.Name</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label" for="additionalQuantity">Số lượng</label>
+            <input type="number" class="form-control" id="additionalQuantity" name="Quantity" value="1" min="1" required />
+        </div>
+        <div class="col-auto"><button type="submit" class="btn btn-primary">@(Model.OrderStates.Count == 0 ? "Gọi món / tạo Order đầu tiên" : "Mở Order bổ sung")</button></div>
+    </form>
+}
+
+@if (Model.IsVoided)
+{
+    <div class="alert alert-secondary" data-order-state="voided">
+        <strong>Đơn đã huỷ (Void).</strong> @Model.VoidReason
+    </div>
+}
+else if (Model.CanVoidOrder)
+{
+    <form asp-area="Admin" asp-controller="Bookings" asp-action="VoidOrder" method="post"
+          id="voidOrderForm" class="row g-2 align-items-end mb-3">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="bookingId" value="@booking.Id" />
+        <input type="hidden" name="orderId" value="@Model.OrderId" />
+        <div class="col-sm-6">
+            <label class="form-label" for="voidReason">Lý do huỷ đơn nháp</label>
+            <input class="form-control" id="voidReason" name="reason" maxlength="500" required />
+        </div>
+        <div class="col-auto"><button type="submit" class="btn btn-outline-danger">Huỷ đơn nháp</button></div>
+    </form>
+}
+
+@if (Model.IsClosed)
+{
+    <div class="alert alert-secondary" data-service-state="closed">Đặt bàn đã đóng hoặc chưa xác minh được trạng thái. Trang này chỉ hiển thị thông tin.</div>
+}
+else if (!Model.TimeIn.HasValue && booking.StatusId != 2)
+{
+    <div class="alert alert-info" data-service-state="pending">
+        <p>Chưa ghi nhận khách nhận bàn. Mở trang không bắt đầu thời gian phục vụ.</p>
+        @if (Model.CanCheckIn)
+        {
+            <form asp-area="Admin" asp-controller="Bookings" asp-action="CheckIn" method="post" id="checkInForm">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="bookingId" value="@booking.Id" />
+                <input type="hidden" name="orderId" value="@Model.OrderId" />
+                <button type="submit" class="btn btn-primary">Nhận bàn / Bắt đầu phục vụ</button>
+            </form>
+        }
+        else
+        {
+            <span>Vui lòng xếp bàn đang hoạt động trước khi nhận bàn.</span>
+        }
+    </div>
+}
+else
+{
+    <div class="alert alert-light" data-service-state="serving">@(Model.TimeIn.HasValue ? $"Đã nhận bàn lúc {Model.TimeIn:dd/MM/yyyy HH:mm}." : "Đang phục vụ. Chưa xác định giờ nhận bàn.")</div>
+}
+
+@if (!Model.CanEditItems)
+{
+    <div class="alert alert-warning" data-item-edit-state="locked">@Model.ItemEditBlockedReason</div>
+}
+<fieldset disabled="@Model.IsClosed">
+<section class="section booking-domain order-progress-section">
+    <div class="row g-4">
+        <div class="col-xl-8">
+            <div class="card order-header-card mb-4">
+                <div class="card-body">
+                    <div class="d-flex flex-wrap justify-content-between gap-3 align-items-start">
+                        <div>
+                            <div class="eyebrow-label">Khách hàng</div>
+                            <h3 class="mb-1">@booking.CustomerName</h3>
+                            <div class="text-muted">@booking.CustomerPhone</div>
+                            <div class="text-muted small mt-2">
+                                Ngày @booking.BookingDate.ToString("dd/MM/yyyy") · Khung giờ @booking.TimeSlot
+                            </div>
+                        </div>
+                        <div class="text-end">
+                            <div class="badge @booking.StatusBadgeClass">@booking.StatusName</div>
+                            <div class="badge bg-light text-dark mt-2">Bàn: <span data-table-name>@(booking.TableName ?? "Chưa xếp")</span></div>
+                        </div>
+                    </div>
+                    <div class="order-header-actions d-flex flex-wrap gap-2 mt-4">
+                        <button type="button" class="btn btn-outline-secondary" security-action="AssignTable" data-action="assign-table">
+                            <i class="bi bi-arrow-left-right me-1"></i>Chuyển bàn
+                        </button>
+                        @if (!Model.IsVoided)
+                        {
+                            <button type="button" class="btn btn-outline-primary" security-action="AddMenuItem" data-action="add-menu" disabled="@(!Model.CanEditItems)">
+                                <i class="bi bi-plus-circle me-1"></i>Thêm món mới
+                            </button>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <div class="card order-items-card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Chi tiết món đã gọi</h5>
+                    <span class="badge bg-primary-subtle text-primary">@orderItems.Count món</span>
+                </div>
+                <div class="card-body">
+                    <div data-order-table-wrapper class="@(hasOrderItems ? string.Empty : "d-none")">
+                        <div class="table-responsive">
+                            <table class="table align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>Món</th>
+                                        <th class="text-end">Đơn giá</th>
+                                        <th class="text-center" style="width: 180px;">Số lượng</th>
+                                        <th class="text-end">Thành tiền</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody data-order-items>
+                                    @foreach (var item in orderItems)
+                                    {
+                                        var price = item.Price ?? 0;
+                                        var lineTotal = item.Amount;
+                                        <tr data-order-row="true" data-detail-id="@item.Id" data-unit-price="@price">
+                                            <td>
+                                                <div class="fw-semibold">@item.ItemName</div>
+                                            </td>
+                                            <td class="text-end">@(item.Price.HasValue ? FormatCurrency(price) : "Chưa xác định")</td>
+                                            <td>
+                                                <div class="quantity-control">
+                                                    <button type="button" class="btn btn-light btn-sm" security-action="UpdateOrderItem" data-action="qty-minus" disabled="@(!Model.CanEditItems)"><i class="bi bi-dash"></i></button>
+                                                    <input type="number" class="form-control form-control-sm" value="@item.Quantity" min="1" data-qty-input disabled="@(!Model.CanEditItems)" />
+                                                    <button type="button" class="btn btn-light btn-sm" security-action="UpdateOrderItem" data-action="qty-plus" disabled="@(!Model.CanEditItems)"><i class="bi bi-plus"></i></button>
+                                                </div>
+                                            </td>
+                                            <td class="text-end"><span data-line-total>@FormatCurrency(lineTotal)</span></td>
+                                            <td class="text-end">
+                                                <div class="btn-group btn-group-sm" role="group">
+                                                    <button type="button" class="btn btn-outline-primary" security-action="UpdateOrderItem" data-action="save-item" disabled="@(!Model.CanEditItems)">Lưu</button>
+                                                    <button type="button" class="btn btn-outline-danger" security-action="UpdateOrderItem" data-action="remove-item" disabled="@(!Model.CanEditItems)">Xoá</button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="empty-state text-center @(hasOrderItems ? "d-none" : string.Empty)" data-empty-state>
+                        <div class="empty-icon mb-3"><i class="bi bi-clipboard-x"></i></div>
+                        <p class="mb-2">Chưa có món nào được thêm cho đơn này.</p>
+                        @if (!Model.IsVoided)
+                        {
+                            <button type="button" class="btn btn-primary" security-action="AddMenuItem" data-action="add-menu" disabled="@(!Model.CanEditItems)"><i class="bi bi-plus-circle me-1"></i>Thêm món ngay</button>
+                        }
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mt-4">
+                        <span class="text-muted">Tổng tạm tính</span>
+                        <strong class="fs-4" data-order-total-target>@(Model.Money.GoodsAmount.HasValue ? FormatCurrency(orderTotal) : "Chưa xác định")</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-4">
+            <div class="card payment-card h-100">
+                <div class="card-body d-flex flex-column">
+                    <h5 class="mb-3">Thông tin phục vụ</h5>
+                    <div class="info-stack mb-4">
+                        <div>
+                            <div class="info-label">Chi nhánh</div>
+                            <div class="info-value">@(!string.IsNullOrWhiteSpace(booking.BranchName) ? booking.BranchName : "Không xác định")</div>
+                        </div>
+                        <div>
+                            <div class="info-label">Số khách</div>
+                            <div class="info-value">@guests người</div>
+                        </div>
+                        <div>
+                            <div class="info-label">Ghi chú</div>
+                            <div class="info-value">@(string.IsNullOrWhiteSpace(booking.Note) ? "Không có" : booking.Note)</div>
+                        </div>
+                        <div>
+                            <div class="info-label">Liên hệ</div>
+                            <div class="info-value">@booking.CustomerPhone</div>
+                        </div>
+                    </div>
+
+                    <div class="payment-total mb-3">
+                        <span>Tổng thanh toán</span>
+                        <strong data-payable-total>@(Model.Money.PayableAmount.HasValue ? FormatCurrency(Model.Money.PayableAmount.Value) : "Chưa xác định")</strong>
+                    </div>
+                    <partial name="~/Views/Shared/_OrderMoneySummary.cshtml" model="Model.Money" />
+                    @if (ViewBag.PromotionPicker is OrderPromotionPickerViewModel picker)
+                    { <partial name="~/Views/Shared/_OrderPromotionPicker.cshtml" model="picker" /> }
+                    <p class="small text-muted">Kiểm tra thông tin trước khi xác nhận thanh toán cho khách.</p>
+                    @if (Model.OrderId.HasValue && !Model.IsVoided && LedgerOptions.Value.Enabled && await Access.RouteAsync(User,"PaymentLedger","Index"))
+                    {
+                    <div class="mt-auto">
+                        <a asp-area="Admin" asp-controller="PaymentLedger" asp-action="Index" asp-route-orderId="@Model.OrderId" class="btn btn-lg btn-dark w-100" id="ledgerPaymentLink">
+                            <i class="bi bi-credit-card me-2"></i>Thanh toán
+                        </a>
+                    </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Assign Table Modal -->
+<div class="modal fade" id="assignTableModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Chọn bàn phục vụ</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+            </div>
+            <form asp-area="Admin" asp-controller="Bookings" asp-action="AssignTable" method="post" id="assignTableForm">
+                <div class="modal-body">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="BookingId" value="@booking.Id" />
+                    <div class="mb-3">
+                        <label for="assignTableSelect" class="form-label">Danh sách bàn phù hợp</label>
+                        <select class="form-select" id="assignTableSelect" name="TableId" required>
+                            <option value="">Đang tải...</option>
+                        </select>
+                    </div>
+                    <div class="alert alert-light small mb-0">
+                        Hệ thống sẽ lọc các bàn trống cùng chi nhánh, đáp ứng số khách và khung giờ hiện tại.
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-link text-muted" data-bs-dismiss="modal">Huỷ</button>
+                    <button type="submit" class="btn btn-primary">Lưu thay đổi</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@if (!Model.IsVoided)
+{
+<!-- Add Menu Modal -->
+<div class="modal fade" id="bookingMenuModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Thêm món vào đơn</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+            </div>
+            <form asp-area="Admin" asp-controller="Bookings" asp-action="AddMenuItem" method="post" id="bookingMenuForm">
+                <fieldset disabled="@(!Model.CanEditItems)">
+                <div class="modal-body">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="BookingId" value="@booking.Id" />
+                    <input type="hidden" name="OrderId" value="@Model.OrderId" />
+                    <div class="mb-3">
+                        <label class="form-label" for="menuItemSelect">Chọn món</label>
+                        <select class="form-select" id="menuItemSelect" name="MenuItemId" required>
+                            <option value="">-- Chọn món --</option>
+                            @foreach (var item in Model.MenuItems)
+                            {
+                                <option value="@item.Id">@item.Name</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="menuQuantity">Số lượng</label>
+                        <input type="number" class="form-control" id="menuQuantity" name="Quantity" value="1" min="1" required />
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-link text-muted" data-bs-dismiss="modal">Đóng</button>
+                    <button type="submit" class="btn btn-primary">Thêm món</button>
+                </div>
+                </fieldset>
+            </form>
+        </div>
+    </div>
+</div>
+
+}
+</fieldset>
+
+@section Scripts {
+    <div id="bookingProgressConfig" hidden data-tables-api="@Url.Action("AvailableTables", "Bookings", new { area="Admin" })" data-update-url="@Url.Action("UpdateOrderItem", "Bookings", new { area="Admin" })" data-booking-id="@booking.Id" data-date="@booking.BookingDate.ToString("yyyy-MM-dd")" data-time-slot="@booking.TimeSlot" data-branch-id="@booking.BranchId" data-guests="@booking.Guests" data-total="@orderTotal" data-discount="@Model.Money.PromotionDiscountAmount" data-is-paid="@Model.Money.IsPaid.ToString().ToLowerInvariant()" data-order-id="@Model.OrderId" data-current-url="@Url.Action("CurrentOrder", "Bookings", new { area="Admin", bookingId=booking.Id })"></div>
+<script src="~/admin/assets/js/booking-progress.js" asp-append-version="true" defer></script>
+}

@@ -1,0 +1,556 @@
+<link rel="stylesheet" href="~/admin/assets/css/booking-tables.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/assets/css/booking-domain.css" asp-append-version="true" />
+@model TableManagementViewModel
+@{
+    ViewData["Title"] = "Quản lý sơ đồ bàn";
+    var totalTables = Model.TotalTables;
+    var summaryStatuses = Model.Statuses ?? new List<TableStatusOption>();
+    var statusCounters = Model.StatusCounters ?? new Dictionary<int, int>();
+    var branchGroups = Model.Branches ?? new List<BranchGroupViewModel>();
+    var createOptions = Model.CreateOptions ?? new TableCreateFormOptions();
+    var branchOptions = createOptions.Branches ?? new List<SelectOption>();
+    var areaOptions = createOptions.Areas ?? new List<AreaOption>();
+    var typeOptions = createOptions.Types ?? new List<TableTypeOption>();
+    var statusOptions = createOptions.Statuses ?? summaryStatuses;
+    var canCreateTable = areaOptions.Count > 0;
+    var canCreateArea = branchOptions.Count > 0;
+    var unassignedBranchKey = "-1";
+    var selectedBranchFilterValue = Model.SelectedBranchId?.ToString() ?? string.Empty;
+    var currentBranchPrefill = Model.SelectedBranchId.HasValue && Model.SelectedBranchId.Value > 0
+        ? Model.SelectedBranchId.Value.ToString()
+        : string.Empty;
+    var hasUnassignedBranch = branchGroups.Find(bg => !bg.BranchId.HasValue) != null;
+    var dashboardStatuses = summaryStatuses.Where(status=>status.Id is 1 or 2 or 3)
+        .OrderBy(status=>status.Id).ToList();
+}
+
+<div class="pagetitle">
+    <h1>@ViewData["Title"]</h1>
+    <nav>
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a asp-area="Admin" asp-controller="Home" asp-action="Index">Dashboard</a></li>
+            <li class="breadcrumb-item active">Sơ đồ bàn</li>
+        </ol>
+    </nav>
+</div>
+
+<section class="section booking-domain table-layout-section">
+    <div class="row g-3 mb-3">
+        <div class="col-xxl-3 col-sm-6">
+            <div class="status-widget gradient-primary">
+                <div class="status-label">Tổng số bàn</div>
+                <div class="status-value" data-status-counter="all">@totalTables</div>
+                <p class="status-note">Trạng thái hiện tại theo phạm vi cơ sở đang chọn</p>
+            </div>
+        </div>
+        @foreach (var status in dashboardStatuses)
+        {
+            var count = statusCounters.TryGetValue(status.Id, out var value) ? value : 0;
+            <div class="col-xxl-3 col-sm-6">
+                <div class="status-widget gradient-muted">
+                    <div class="status-label">@status.Name</div>
+                    <div class="status-value" data-status-counter="@status.Id">@count</div>
+                    <div class="badge @(status.BadgeClass ?? string.Empty)">@status.Name</div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="row g-4">
+        <div class="col-xxl-9">
+            <div class="card table-layout-card">
+                <div class="card-body">
+                    <div class="table-toolbar d-flex flex-wrap gap-3 align-items-center justify-content-between">
+                <div class="filter-group">
+                    <button class="btn filter-btn active" type="button" data-filter="all">Tất cả</button>
+                    @foreach (var status in dashboardStatuses)
+                    {
+                        <button class="btn filter-btn" type="button" data-filter="@status.Id">
+                            <span class="dot @(status.BadgeClass ?? string.Empty)"></span>
+                            @status.Name
+                        </button>
+                    }
+                </div>
+                <div class="toolbar-actions d-flex flex-column flex-lg-row align-items-lg-center gap-3">
+                    <div class="branch-filter">
+                        <label class="form-label mb-1">Chọn cơ sở quản lý</label>
+                        <select class="form-select form-select-sm" id="branchFilter" data-selected="@selectedBranchFilterValue" data-unassigned-key="@unassignedBranchKey">
+                            <option value="">Tất cả cơ sở</option>
+                            @foreach (var branch in branchOptions)
+                            {
+                                var isSelected = selectedBranchFilterValue == branch.Id.ToString();
+                                <option value="@branch.Id" selected="@(isSelected ? "selected" : null)">@branch.Name</option>
+                            }
+                            @if (hasUnassignedBranch)
+                            {
+                                var isSelectedOrphan = selectedBranchFilterValue == unassignedBranchKey;
+                                <option value="@unassignedBranchKey" selected="@(isSelectedOrphan ? "selected" : null)">Bàn chưa gán khu vực</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="text-muted small">Lần cập nhật gần nhất: <span id="table-last-sync">—</span></div>
+                    <div class="toolbar-buttons d-flex flex-column flex-sm-row gap-2">
+                        <button class="btn btn-outline-secondary js-open-area-modal" type="button"
+                                data-branch-id="@currentBranchPrefill" disabled="@(!canCreateArea)" security-action="CreateArea">
+                            <i class="bi bi-grid-3x3-gap me-1"></i>Thêm khu vực
+                        </button>
+                        <button class="btn btn-primary js-open-create" type="button"
+                                data-branch-id="@currentBranchPrefill" disabled="@(!canCreateTable)" security-action="Create">
+                            <i class="bi bi-plus-circle me-1"></i>Thêm bàn
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+                    <div class="modal fade" id="tableEditModal" tabindex="-1" aria-labelledby="tableEditModalLabel" aria-hidden="true">
+                        <div class="modal-dialog modal-dialog-centered modal-lg">
+                            <div class="modal-content">
+                                <form id="tableEditForm" method="post" asp-area="Admin" asp-controller="Tables" asp-action="Edit">
+                                    @Html.AntiForgeryToken()
+                                    <div class="modal-header">
+                                        <h5 class="modal-title" id="tableEditModalLabel">Chỉnh sửa thông tin bàn</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <input type="hidden" id="editTableId" name="Id" />
+                                        <div class="row g-3">
+                                            <div class="col-md-6">
+                                                <label class="form-label">Cơ sở</label>
+                                                <select class="form-select" id="editBranchSelect" @(branchOptions.Count > 0 ? string.Empty : "disabled")>
+                                                    <option value="">-- Chọn cơ sở --</option>
+                                                    @foreach (var branch in branchOptions)
+                                                    {
+                                                        <option value="@branch.Id">@branch.Name</option>
+                                                    }
+                                                </select>
+                                                <div class="form-text">Chỉ dùng để lọc khu vực thuộc cơ sở tương ứng.</div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label">Khu vực <span class="text-danger">*</span></label>
+                                                <select class="form-select" id="editAreaSelect" name="AreaId" required disabled="@(!canCreateTable)">
+                                                    <option value="">-- Chọn khu vực --</option>
+                                                    @foreach (var area in areaOptions)
+                                                    {
+                                                        <option value="@area.Id" data-branch-id="@(area.BranchId?.ToString() ?? string.Empty)">@area.Name</option>
+                                                    }
+                                                </select>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label">Tên bàn <span class="text-danger">*</span></label>
+                                                <input type="text" class="form-control" id="editTableName" name="TableName" maxlength="50" required disabled="@(!canCreateTable)" />
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label">Loại bàn</label>
+                                                <select class="form-select" id="editTypeSelect" name="TypeId" @(typeOptions.Count > 0 ? string.Empty : "disabled")>
+                                                    <option value="">-- Chọn loại bàn --</option>
+                                                    @foreach (var type in typeOptions)
+                                                    {
+                                                        var seats = type.MaxSeats.HasValue ? $" ({type.MaxSeats} ghế)" : string.Empty;
+                                                        <option value="@type.Id">@type.Name@seats</option>
+                                                    }
+                                                </select>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label">Trạng thái hiện tại</label>
+                                                <select class="form-select" id="editStatusSelect" name="StatusId">
+                                                    <option value="">-- Chọn trạng thái --</option>
+                                                    @foreach (var status in statusOptions)
+                                                    {
+                                                        <option value="@status.Id">@status.Name</option>
+                                                    }
+                                                </select>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label">Ghi chú</label>
+                                                <textarea class="form-control" id="editDescription" name="Description" rows="2" maxlength="255"></textarea>
+                                            </div>
+                                            <div class="col-12">
+                                                <input type="hidden" name="IsActive" value="false" />
+                                                <div class="form-check form-switch">
+                                                    <input class="form-check-input" type="checkbox" id="editIsActive" name="IsActive" value="true" />
+                                                    <label class="form-check-label" for="editIsActive">Bàn đang hoạt động</label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Huỷ</button>
+                                        <button type="submit" class="btn btn-primary">Lưu thay đổi</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="branch-grid mt-4" id="table-grid">
+                @if (branchGroups.Count == 0)
+                {
+                    <div class="empty-state text-center p-5">
+                        <h4 class="mb-2">Chưa có bàn nào được cấu hình</h4>
+                        <p class="mb-0 text-muted">Hãy tạo khu vực và thêm bàn để bắt đầu quản lý sơ đồ.</p>
+                    </div>
+                }
+                else
+                {
+                    foreach (var branch in branchGroups)
+                    {
+                        var branchKey = branch.BranchId?.ToString() ?? unassignedBranchKey;
+                        var branchIdValue = branch.BranchId?.ToString() ?? string.Empty;
+                        <div class="branch-block" data-branch-block data-branch-id="@branchKey">
+                            <div class="branch-block__header">
+                                <div>
+                                    <div class="eyebrow-label">Cơ sở</div>
+                                    <h3 class="branch-title">@branch.BranchName</h3>
+                                </div>
+                                <div class="branch-header-actions">
+                                    <button class="btn btn-outline-secondary btn-sm js-open-area-modal" type="button"
+                                            data-branch-id="@branchIdValue" disabled="@(!(branch.BranchId.HasValue && canCreateArea))" security-action="CreateArea">
+                                        <i class="bi bi-grid-3x3-gap me-1"></i>Khu vực mới
+                                    </button>
+                                    <button class="btn btn-outline-primary btn-sm js-open-create" type="button"
+                                            data-branch-id="@branchIdValue" disabled="@(!canCreateTable)" security-action="Create">
+                                        <i class="bi bi-plus"></i>
+                                        <span class="ms-1">Thêm bàn</span>
+                                    </button>
+                                </div>
+                            </div>
+                            @if (branch.Areas.Count == 0)
+                            {
+                                <div class="empty-state text-center p-4">
+                                    <p class="mb-0 text-muted">Chưa có khu vực nào hoạt động tại cơ sở này.</p>
+                                </div>
+                            }
+                            else
+                            {
+                                foreach (var area in branch.Areas)
+                                {
+                                    var areaTables = area.Tables ?? new List<TableCardViewModel>();
+                                    <div class="area-panel">
+                                        <div class="area-panel__head">
+                                            <div>
+                                                <div class="eyebrow-label">Khu vực</div>
+                                                <h4 class="area-title">@area.AreaName</h4>
+                                                @if (!string.IsNullOrWhiteSpace(area.AreaDescription))
+                                                {
+                                                    <p class="area-description">@area.AreaDescription</p>
+                                                }
+                                            </div>
+                                            <div class="area-head-actions">
+                                                <span class="badge rounded-pill bg-light text-dark">@areaTables.Count bàn</span>
+                                                <button class="btn btn-link btn-sm js-open-create" type="button"
+                                                        data-branch-id="@(branch.BranchId?.ToString() ?? string.Empty)"
+                                                        data-area-id="@(area.AreaId?.ToString() ?? string.Empty)" disabled="@(!canCreateTable)" security-action="Create">
+                                                    Thêm bàn tại khu này
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xxl-4 g-3 mt-1">
+                                            @if (areaTables.Count == 0)
+                                            {
+                                                <div class="col">
+                                                    <div class="area-empty">Chưa có bàn nào trong khu vực này</div>
+                                                </div>
+                                            }
+                                            else
+                                            {
+                                                foreach (var table in areaTables)
+                                                {
+                                                    var statusKey = table.StatusId ?? -1;
+                                                    <div class="col table-card-wrapper" data-status="@statusKey">
+                                                        <div class="table-card" data-table-id="@table.Id">
+                                                            <div class="table-card__head">
+                                                                <div>
+                                                                    <div class="table-name">@table.TableName</div>
+                                                                    <div class="table-meta">
+                                                                        <span>@(string.IsNullOrWhiteSpace(table.AreaLabel) ? "Chưa gán khu vực" : table.AreaLabel)</span>
+                                                                        @if (!string.IsNullOrWhiteSpace(table.BranchLabel))
+                                                                        {
+                                                                            <span class="meta-divider">•</span>
+                                                                            <span>@table.BranchLabel</span>
+                                                                        }
+                                                                    </div>
+                                                                </div>
+                                                                <span class="badge table-status-badge @table.StatusBadgeClass">@table.StatusName</span>
+                                                            </div>
+                                                            <div class="table-card__body">
+                                                                <div class="table-info">
+                                                                    <div>
+                                                                        <div class="info-label">Loại bàn</div>
+                                                                        <div class="info-value">@(!string.IsNullOrWhiteSpace(table.TypeName) ? table.TypeName : "Chưa gán")</div>
+                                                                    </div>
+                                                                    <div>
+                                                                        <div class="info-label">Số ghế</div>
+                                                                        <div class="info-value">@(table.MaxSeats?.ToString() ?? "—")</div>
+                                                                    </div>
+                                                                </div>
+                                                                @if (table.HasActiveBooking)
+                                                                {
+                                                                    <div class="booking-pill">
+                                                                        <div class="pill-title">@table.BookingStatusLabel</div>
+                                                                        <div class="pill-detail">@table.CustomerName</div>
+                                                                        <div class="pill-detail">@table.BookingTimeFrame</div>
+                                                                        @if (!string.IsNullOrWhiteSpace(table.BookingNote))
+                                                                        {
+                                                                            <div class="pill-note">@table.BookingNote</div>
+                                                                        }
+                                                                    </div>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <div class="booking-placeholder">Chưa có khách đặt</div>
+                                                                }
+                                                                @if (!string.IsNullOrWhiteSpace(table.Description))
+                                                                {
+                                                                    <div class="table-note">@table.Description</div>
+                                                                }
+                                                            </div>
+                                                            <div class="table-card__actions">
+                                                                <button class="btn btn-sm btn-outline-secondary js-edit-table" type="button"
+                                                                        data-table-id="@table.Id"
+                                                                        data-table-name="@table.TableName"
+                                                                        data-branch-id="@(table.BranchId?.ToString() ?? string.Empty)"
+                                                                        data-area-id="@(table.AreaId?.ToString() ?? string.Empty)"
+                                                                        data-type-id="@(table.TypeId?.ToString() ?? string.Empty)"
+                                                                        data-status-id="@(table.StatusId?.ToString() ?? string.Empty)"
+                                                                        data-description="@(table.Description ?? string.Empty)"
+                                                                        data-active="@(table.IsActive ? "true" : "false")" security-action="Edit">
+                                                                    Chỉnh sửa
+                                                                </button>
+                                                                <button class="btn btn-sm btn-outline-primary js-update-status" type="button"
+                                                                        data-table-id="@table.Id" data-table-name="@table.TableName" data-current-status="@statusKey" security-action="UpdateStatus">
+                                                                    Cập nhật trạng thái
+                                                                </button>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                }
+                                            }
+                                        </div>
+                                    </div>
+                                }
+                            }
+                        </div>
+                    }
+                }
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xxl-3">
+            <div class="card table-info-card h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div>
+                            <div class="eyebrow-label">Loại bàn</div>
+                            <h5 class="mb-0">Thông tin cấu hình</h5>
+                        </div>
+                        <span class="badge bg-light text-dark">@typeOptions.Count loại</span>
+                    </div>
+                    @if (typeOptions.Count == 0)
+                    {
+                        <div class="empty-state text-center p-3">
+                            <p class="mb-0 text-muted">Chưa có loại bàn nào trong hệ thống.</p>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="type-list">
+                            @foreach (var type in typeOptions)
+                            {
+                                <div class="type-chip">
+                                    <div class="type-chip__header">
+                                        <span class="type-chip__name">@type.Name</span>
+                                        @if (type.MaxSeats.HasValue)
+                                        {
+                                            <span class="type-chip__seats">@type.MaxSeats ghế</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="type-chip__seats text-muted">Số ghế chưa rõ</span>
+                                        }
+                                    </div>
+                                    @if (!string.IsNullOrWhiteSpace(type.Description))
+                                    {
+                                        <p class="type-chip__description">@type.Description</p>
+                                    }
+                                    else
+                                    {
+                                        <p class="type-chip__description text-muted">Chưa có mô tả</p>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="modal fade" id="tableStatusModal" tabindex="-1" aria-labelledby="tableStatusModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form id="tableStatusForm" method="post" asp-area="Admin" asp-controller="Tables" asp-action="UpdateStatus">
+                @Html.AntiForgeryToken()
+                <div class="modal-header">
+                    <h5 class="modal-title" id="tableStatusModalLabel">Cập nhật trạng thái bàn</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" name="tableId" id="tableIdField" />
+                    <div class="mb-3">
+                        <label class="form-label">Bàn</label>
+                        <input type="text" class="form-control" id="tableNameField" readonly />
+                    </div>
+                    <div class="mb-3">
+                        <label for="statusIdField" class="form-label">Chọn trạng thái</label>
+                        <select class="form-select" name="statusId" id="statusIdField">
+                            @foreach (var status in summaryStatuses)
+                            {
+                                <option value="@status.Id">@status.Name</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Huỷ</button>
+                    <button type="submit" class="btn btn-primary">Lưu thay đổi</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="areaCreateModal" tabindex="-1" aria-labelledby="areaCreateModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form id="areaCreateForm" method="post" asp-area="Admin" asp-controller="Tables" asp-action="CreateArea">
+                @Html.AntiForgeryToken()
+                <div class="modal-header">
+                    <h5 class="modal-title" id="areaCreateModalLabel">Thêm khu vực mới</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    @if (!canCreateArea)
+                    {
+                        <div class="alert alert-warning mb-3">Chưa có cơ sở nào hoạt động. Vui lòng tạo cơ sở trước khi thêm khu vực.</div>
+                    }
+                    <div class="mb-3">
+                        <label class="form-label">Cơ sở <span class="text-danger">*</span></label>
+                        <select class="form-select" id="areaBranchSelect" name="BranchId" required disabled="@(!canCreateArea)">
+                            <option value="">-- Chọn cơ sở --</option>
+                            @foreach (var branch in branchOptions)
+                            {
+                                <option value="@branch.Id">@branch.Name</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Tên khu vực <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="areaNameInput" name="AreaName" maxlength="100" required disabled="@(!canCreateArea)" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Mô tả</label>
+                        <textarea class="form-control" id="areaDescriptionInput" name="Description" rows="2" maxlength="255" disabled="@(!canCreateArea)"></textarea>
+                    </div>
+                    <input type="hidden" name="IsActive" value="false" />
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" id="areaIsActive" name="IsActive" value="true" checked disabled="@(!canCreateArea)" />
+                        <label class="form-check-label" for="areaIsActive">Kích hoạt ngay sau khi tạo</label>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Huỷ</button>
+                    <button type="submit" class="btn btn-secondary" disabled="@(!canCreateArea)">Thêm khu vực</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="tableCreateModal" tabindex="-1" aria-labelledby="tableCreateModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <form id="tableCreateForm" method="post" asp-area="Admin" asp-controller="Tables" asp-action="Create">
+                @Html.AntiForgeryToken()
+                <div class="modal-header">
+                    <h5 class="modal-title" id="tableCreateModalLabel">Thêm bàn mới</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    @if (!canCreateTable)
+                    {
+                        <div class="alert alert-warning">Chưa có khu vực hoạt động. Vui lòng cấu hình khu vực trước khi thêm bàn.</div>
+                    }
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Cơ sở</label>
+                            <select class="form-select" id="createBranchSelect" @(branchOptions.Count > 0 ? string.Empty : "disabled")>
+                                <option value="">-- Chọn cơ sở --</option>
+                                @foreach (var branch in branchOptions)
+                                {
+                                    <option value="@branch.Id">@branch.Name</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Khu vực <span class="text-danger">*</span></label>
+                            <select class="form-select" id="createAreaSelect" name="AreaId" required disabled="@(!canCreateTable)">
+                                <option value="">-- Chọn khu vực --</option>
+                                @foreach (var area in areaOptions)
+                                {
+                                    <option value="@area.Id" data-branch-id="@(area.BranchId?.ToString() ?? string.Empty)">@area.Name</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Tên bàn <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="createTableName" name="TableName" maxlength="50" required disabled="@(!canCreateTable)" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Loại bàn</label>
+                            <select class="form-select" id="createTypeSelect" name="TypeId" @(typeOptions.Count > 0 ? string.Empty : "disabled")>
+                                <option value="">-- Chọn loại bàn --</option>
+                                @foreach (var type in typeOptions)
+                                {
+                                    var seats = type.MaxSeats.HasValue ? $" ({type.MaxSeats} ghế)" : string.Empty;
+                                    <option value="@type.Id">@type.Name@seats</option>
+                                }
+                            </select>
+                        </div>
+                        @* <div class="col-md-6">
+                            <label class="form-label">Trạng thái khởi tạo</label>
+                            <select class="form-select" id="createStatusSelect" name="StatusId">
+                                <option value="">-- Chọn trạng thái --</option>
+                                @foreach (var status in statusOptions)
+                                {
+                                    <option value="@status.Id">@status.Name</option>
+                                }
+                            </select>
+                        </div> *@
+                        <div class="col-md-6">
+                            <label class="form-label">Ghi chú</label>
+                            <textarea class="form-control" id="createDescription" name="Description" rows="2" maxlength="255"></textarea>
+                        </div>
+                        <div class="col-12">
+                            <input type="hidden" name="IsActive" value="false" />
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="createIsActive" name="IsActive" value="true" checked />
+                                <label class="form-check-label" for="createIsActive">Bật trạng thái hoạt động ngay</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Huỷ</button>
+                    <button type="submit" class="btn btn-primary" disabled="@(!canCreateTable)">Thêm bàn</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+
+<script src="~/admin/assets/js/booking-tables.js" asp-append-version="true" defer></script>
+}

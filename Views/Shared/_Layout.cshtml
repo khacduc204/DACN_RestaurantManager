@@ -1,0 +1,104 @@
+﻿@using KD_Restaurant.Utilities
+@inject KD_Restaurant.Services.CustomerPresentationService CustomerPresentation
+@{
+    var chrome = await CustomerPresentation.ChromeAsync();
+    var isHome = string.Equals(ViewContext.RouteData.Values["controller"]?.ToString(), "Home", StringComparison.OrdinalIgnoreCase) && string.Equals(ViewContext.RouteData.Values["action"]?.ToString(), "Index", StringComparison.OrdinalIgnoreCase);
+}
+<!DOCTYPE html>
+<html lang="@(L.Language == "en-US" ? "en" : "vi")">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script id="kd-localization" type="application/json">@Json.Serialize(L.ClientData())</script>
+    <script src="~/assets/js/customer-localization.js" asp-append-version="true"></script>
+    <script src="~/assets/js/customer-theme.js" asp-append-version="true"></script>
+    <title>@(ViewData["Title"] is string title ? title + " | KD Restaurant" : "KD Restaurant — The Art of Dining")</title>
+    <meta name="description" content="@L["Meta.Description"]" />
+    <link href="~/assets/img/favicon.png" rel="icon" />
+    <link href="~/assets/img/apple-touch-icon.png" rel="apple-touch-icon" />
+    <link href="~/assets/css/home-fonts.css" rel="stylesheet" asp-append-version="true" />
+    @if (!isHome)
+    {
+        <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&amp;family=Poppins:wght@400;500;600&amp;family=Satisfy&amp;display=swap" rel="stylesheet" />
+    }
+    <link href="~/assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="~/assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet" />
+    <link href="~/assets/vendor/aos/aos.css" rel="stylesheet" />
+    <link href="~/assets/vendor/glightbox/css/glightbox.min.css" rel="stylesheet" />
+    <link href="~/assets/vendor/swiper/swiper-bundle.min.css" rel="stylesheet" />
+    <link href="~/assets/css/main.css" rel="stylesheet" asp-append-version="true" />
+    <link href="~/assets/css/customer-chrome.css" rel="stylesheet" asp-append-version="true" />
+    @if(isHome) { <link href="~/assets/css/home-luxury.css" rel="stylesheet" asp-append-version="true" /> }
+    @RenderSection("Styles", required: false)
+    <link href="~/assets/css/customer-theme.css" rel="stylesheet" asp-append-version="true" />
+</head>
+<body class="index-page kd-customer @(isHome ? "kd-home-page" : "kd-inner-page")">
+    <a class="kd-skip-link" href="#customer-content">@L["Ui.SkipNavigation"]</a>
+    <header id="header" class="header fixed-top kd-site-header kd-chrome">
+        <partial name="_CustomerTopbar" model="chrome" />
+        <div class="kd-shell kd-branding">
+            <a href="/" class="kd-wordmark" aria-label="@L["Ui.KDRestaurantHome"]"><span>KD</span><span>RESTAURANT<small>THE ART OF DINING</small></span></a>
+            <nav id="navmenu" class="navmenu" aria-label="@L["Ui.MainNavigation"]">
+                @await Component.InvokeAsync("MenuTop")
+                <button type="button" class="mobile-nav-toggle d-xl-none bi bi-list" aria-label="@L["Ui.OpenNavigationMenu"]" aria-expanded="false"></button>
+            </nav>
+            <partial name="_CustomerAccount" />
+        </div>
+    </header>
+    <main id="customer-content" class="main @(isHome ? "kd-home-main" : "")" tabindex="-1">
+        @if(isHome) { @await Component.InvokeAsync("Slider") }
+        @RenderBody()
+        @if(isHome) { <partial name="_CustomerContacts" /> }
+    </main>
+    <partial name="_CustomerFooter" model="chrome" />
+    <a href="#customer-content" id="scroll-top" class="scroll-top d-flex align-items-center justify-content-center" aria-label="@L["Ui.BackToTop"]"><i class="bi bi-arrow-up-short" aria-hidden="true"></i></a>
+    <div id="preloader"></div>
+    <script src="~/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="~/assets/vendor/php-email-form/validate.js"></script>
+    <script src="~/assets/vendor/aos/aos.js"></script>
+    <script src="~/assets/vendor/glightbox/js/glightbox.min.js"></script>
+    <script src="~/assets/vendor/imagesloaded/imagesloaded.pkgd.min.js"></script>
+    <script src="~/assets/vendor/isotope-layout/isotope.pkgd.min.js"></script>
+    <script src="~/assets/vendor/swiper/swiper-bundle.min.js"></script>
+    <script src="~/assets/js/main.js"></script>
+    <script src="~/assets/js/customer-chrome.js" asp-append-version="true" defer></script>
+    <script>
+        // Handle account dropdown manually to ensure it works even if Bootstrap JS fails to auto-init
+        document.addEventListener('DOMContentLoaded', function () {
+            const dropdownWrapper = document.querySelector('.user-hub .dropdown');
+            const dropdownToggle = document.querySelector('[data-user-dropdown-toggle]');
+            const dropdownMenu = document.querySelector('[data-user-dropdown-menu]');
+
+            if (!dropdownWrapper || !dropdownToggle || !dropdownMenu) {
+                return;
+            }
+
+            const closeMenu = () => {
+                dropdownMenu.classList.remove('show');
+                dropdownToggle.setAttribute('aria-expanded', 'false');
+            };
+
+            dropdownToggle.addEventListener('click', function (event) {
+                event.preventDefault();
+                const isOpen = dropdownMenu.classList.toggle('show');
+                dropdownToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+            });
+
+            document.addEventListener('click', function (event) {
+                if (!dropdownWrapper.contains(event.target)) {
+                    closeMenu();
+                }
+            });
+
+            document.addEventListener('keydown', function (event) {
+                if (event.key === 'Escape') {
+                    closeMenu();
+                }
+            });
+        });
+    </script>
+
+    <partial name="_AiChat" />
+    @RenderSection("Scripts", required: false)
+</body>
+</html>

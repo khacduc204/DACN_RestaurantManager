@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable><RollForward>Major</RollForward></PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../KD_Restaurant.csproj" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" Version="9.0.5" />
+    <Compile Include="../PromotionCoreChecks/PromotionIntegrationChecks.cs" Link="Fixtures/PromotionIntegrationChecks.cs" />
+    <Compile Include="../PromotionCoreChecks/SecurityIntegrationChecks.cs" Link="Fixtures/SecurityIntegrationChecks.cs" />
+    <Compile Include="../PromotionCoreChecks/UserBranchCoreChecks.cs" Link="Fixtures/UserBranchCoreChecks.cs" />
+    <Compile Include="../PromotionCoreChecks/BookingCancellationReviewChecks.cs" Link="Fixtures/BookingCancellationReviewChecks.cs" />
+  </ItemGroup>
+</Project>

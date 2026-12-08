@@ -1,0 +1,238 @@
+KD_RESTAURANT — REVIEW LOGIC KHÁCH TỰ HỦY BOOKING
+Ngày: 30/11/2026 (UTC+7). Trạng thái: REVIEW ONLY.
+Chỉ cập nhật tài liệu này; không triển khai bản sửa.
+
+1. KẾT LUẬN TRỰC TIẾP
+
+1) Vì sao Booking mới chưa xếp bàn vẫn nhận thông báo thiếu bằng chứng lịch sử?
+
+Services/BookingSelfCancellationService.cs:15–16 trả thông báo này khi BẤT KỲ điều kiện nào đúng:
+  !SelfCancelEnabled
+  HOẶC LegacyBookingHighWatermark NULL/âm
+  HOẶC IdBooking <= LegacyBookingHighWatermark.
+Guard này chạy trước kiểm tra IdTable/confirmation và không hề yêu cầu Booking mới phải có
+confirmation. Vì vậy Booking mới, IdTable=NULL, không confirmation vẫn bị chặn nếu feature
+tắt hoặc boundary thiếu/sai. Thông báo khiến lỗi cấu hình bị hiểu nhầm thành thiếu lịch sử.
+
+Source và bin/Debug/net8.0 appsettings được đọc trong lượt này không có BookingWorkflow.
+BookingWorkflowOptions mặc định SelfCancelEnabled=false, LegacyBookingHighWatermark=NULL.
+Package bin/ProductionPublish/20261130_BookingWorkflow_Gmail có true/4059.
+Cổng5123 hiện do PID30312 tại bin/Debug/net8.0/KD_Restaurant.exe phục vụ; không phải package
+Production trên. PID16412 ở báo cáo trước không còn là căn cứ runtime hiện tại.
+
+Đây là nguyên nhân có căn cứ cho việc Booking mới bị chặn, nhưng chưa xác minh IOptions trực
+tiếp trong PID30312. Không có ID của Booking mới chưa xếp bàn trong yêu cầu này; không khẳng
+định đã chứng minh chính xác live flag/row nào gây request cụ thể. Nếu cấu hình thực tế là
+true và boundary4059, một Booking mới >4059 không có bàn/confirmation sẽ vượt guard lịch sử.
+Cần kiểm tra các guard trạng thái/tài chính còn lại trước kết luận được phép hủy.
+
+Program.cs:79–82 còn từ chối startup khi SelfCancel=true nhưng boundary thiếu/âm. Vì vậy
+không nên khẳng định process hiện tại đang true + boundaryNULL chỉ từ thông báo. Với defaults
+false + NULL, startup vẫn được phép và DenialAsync trả thông báo lịch sử như trên.
+
+2) Có phải khách tạo Booking ghi nhầm confirmation?
+KHÔNG thấy điều đó trong source hiện tại: POST PlaceOrder không nhận IdTable/TableId,
+không gọi ConfirmAsync, không thêm BookingConfirmations hoặc AssignedConfirmation Outbox.
+Không có bằng chứng source cho thấy khách chọn bàn hay được tự xác nhận khi vừa đặt.
+Kết luận này là static review, không phải một lượt tạo Booking thật hoặc kiểm tra trigger SQL mới.
+
+3) Guard sai ở đâu?
+- Gộp feature disabled / cấu hình boundary lỗi / legacy booking thành cùng lý do lịch sử.
+- Xem booking.IdTable.HasValue OR confirmation tồn tại là đủ trả thông báo 'đã xác nhận'.
+  Bàn đơn lẻ không chứng minh actor/thời điểm/nguồn gán bàn. Có đường Admin Create và walk-in
+  gán bàn trực tiếp không qua Journal. Không được suy ra mọi IdTable đều là confirmation thật.
+- Không có lỗi 'Booking mới bắt buộc có confirmation mới được hủy': source không yêu cầu như vậy.
+  Đòi có confirmation cho Booking đang chờ xử lý sẽ ngược quy trình chính thức.
+
+4) Cần sửa file nào?
+Ưu tiên BookingSelfCancellationService.cs, ReservationsController.cs và cấu hình/launch đang
+thực sự phục vụ ứng dụng. Viewmodel/partial SelfCancel nếu chuyển sang result code có cấu trúc.
+Chi tiết ở mục5; chưa sửa file nào trong số này.
+
+5) Có cần DDL?
+KHÔNG cần DDL để sửa thông báo/cấu hình và phân biệt Booking mới có nguồn gốc đã kiểm soát,
+đang chờ xếp bàn với confirmation thật, nếu giữ boundary4059 đã được kiểm chứng và đảm bảo
+các luồng ghi dữ liệu sau boundary đều tuân theo cùng quy trình.
+Schema hiện có có confirmation (BookingId, FirstTableId, actor, UTC time) nên không thiếu
+chỗ lưu thời điểm nhà hàng xác nhận. Status1 đơn lẻ không đủ vì giữ nguyên sau AssignTable.
+Schema chưa có provenance tạo Booking bền vững; xem mục6 nếu không bảo đảm các điều kiện trên.
+
+6) Test chứng minh như thế nào?
+Kiểm thử tích hợp trên DB cô lập, SMTP capture/no-network, đi qua POST khách tạo Booking
+và AssignTable thật trong fixture; sau đó gọi self-cancel và kiểm tra persisted state.
+Không chỉ seed Booking trực tiếp hoặc chỉ test thông báo. Ma trận ở mục7.
+
+2. TRACE KHÁCH TẠO BOOKING
+
+Views/Cart/Index.cshtml:446 form POST PlaceOrder. Controller nhận IdBranch, BookingDate,
+TimeSlot, NumberGuests, Note, FullName, PhoneNumber, Email, reservationOnly; KHÔNG nhận bàn.
+Controllers/CartController.cs:249+ có HttpPost/ValidateAntiForgeryToken; kiểm tra lịch tương lai,
+chi nhánh active, contact/email, số khách, món và tài khoản active nếu đăng nhập.
+Customer gắn IdUser hiện tại; số điện thoại không được dùng làm chứng minh sở hữu.
+
+CartController.cs:372+ tạo tblBooking:
+  IdBranch = branch đã kiểm tra
+  IdCustomer = customer của người tạo
+  IdStatus = 1
+  isActive = true
+  Email = normalizedEmail
+  IdTable không gán, Table không gán
+  ServiceStartedAtUtc/ServiceEndedAtUtc không gán.
+Models/tblBooking.cs: IdTable là int? không initializer; mặc định CLR là NULL.
+
+reservationOnly/giỏ trống: SaveChanges, commit Booking, grant quyền đọc session, redirect
+GET BookingConfirmation. Action tên BookingConfirmation là TRANG KHÁCH XEM LẠI yêu cầu,
+không phải thao tác tạo tblBookingConfirmation hay xác nhận của nhà hàng.
+Có món: tạo Order/OrderDetail và snapshot khuyến mãi nếu có, rồi commit và chuyển Checkout.
+BookingOrderCreation nhận bàn từ booking.IdTable đang NULL, không tự chọn bàn cho khách.
+Không tạo email EventType1 ở cả hai nhánh. Không được thêm email xác nhận ở đây khi sửa.
+
+Status1 trong UI đang được gọi 'Chờ khách / xác nhận'; chưa phân biệt rõ pending và assigned.
+Đây là trạng thái Reserved, không phải chứng từ xác nhận. Sau AssignTable có thể vẫn Status1.
+
+3. TRACE NHÀ HÀNG ASSIGNTABLE
+
+Areas/Admin/Controllers/BookingsController.cs:432–501:
+- HttpPost và AntiForgery; validate request.
+- Transaction Serializable; khóa Booking UPDLOCK/HOLDLOCK trước khi đọc trạng thái.
+- Booking active và Reserved/Serving; kiểm tra branch active.
+- BookingBranchAccess xác minh actor, permission booking.manage.confirm và branch scope.
+- Khóa bàn theo ID đã sắp; bàn active, đúng branch; kiểm tra khả dụng.
+- Gán booking.IdTable, trạng thái bàn; gọi Journal.ConfirmAsync cùng transaction.
+- SaveChanges rồi CommitAsync. Lỗi/return trước commit dispose transaction không commit.
+- Không gửi SMTP trực tiếp; Worker chỉ đọc Outbox đã commit.
+
+Services/BookingWorkflowJournal.cs:10–20:
+- RequireTransaction.
+- Nếu confirmation tồn tại: không tạo lại.
+- previouslyAssigned=true nhưng thiếu confirmation: không bịa thời điểm gán lần đầu.
+- Xác minh Booking active, bàn khớp, branch khớp.
+- Thêm confirmation với FirstTableId, ConfirmedByUserId, ConfirmedAtUtc=UtcNow.
+- Enqueue EventType1 trong cùng transaction.
+PK BookingId và UNIQUE BookingId/EventType bảo vệ trùng lặp ở database.
+Rollback phải đồng thời mất assignment mới, confirmation mới và Outbox mới.
+
+Khoảng trống liên quan cần giữ phân biệt:
+Admin/BookingsController.Create:362–416 có thể tạo Booking kèm IdTable mà không Journal.
+Admin/BookController.CreateWalkIn tạo Serving có bàn, không phải luồng khách đặt online.
+Do đó IdTable đơn lẻ phải được xem là 'có bàn, chưa xác minh chứng từ', không tự khẳng định
+actor/thời điểm xác nhận. Không tự backfill cho những bản ghi này và không tự cho phép hủy.
+
+4. QUY TẮC PHÂN LOẠI ĐỀ XUẤT
+
+Áp dụng sau kiểm tra owner và active account; UI read và POST phải dùng chung kết quả policy.
+
+| Trường hợp | Kết quả đề xuất |
+|---|---|
+| Feature tắt | FEATURE_DISABLED; thông báo chức năng hiện chưa khả dụng, không gán thiếu lịch sử |
+| Boundary thiếu/không hợp lệ | CONFIGURATION_UNVERIFIED; fail closed, cảnh báo vận hành |
+| Booking legacy <= boundary | LEGACY_UNVERIFIED; giữ an toàn, liên hệ nhà hàng |
+| Có confirmation thật hợp lệ | CONFIRMED; từ chối tự hủy kể cả bàn hiện tại đã thay/NULL |
+| Confirmation bất nhất với quan hệ/trạng thái | EVIDENCE_INCONSISTENT; chặn và kiểm tra, không sửa chứng từ |
+| Có bàn nhưng thiếu confirmation | ASSIGNMENT_UNVERIFIED; chặn an toàn, không nói đã xác nhận có chứng từ |
+| Booking mới > boundary, không bàn/confirmation | Chỉ là ứng viên đang chờ xử lý; tiếp tục mọi guard trạng thái/tài chính |
+| Guest/chưa đăng nhập hoặc owner khác | Không được tự hủy bằng guest read grant; không lộ dữ liệu owner khác |
+| Trạng thái/receipt/snapshot không đủ căn cứ | Từ chối với lý do phù hợp, không giả Failed hoặc không có thanh toán |
+
+Không dùng sự VẮNG confirmation như bằng chứng duy nhất để cho phép hủy mọi Booking.
+Không dùng riêng IdTable != NULL như bằng chứng xác nhận. Không xóa nhánh chặn unknown table.
+Chỉ nâng phân loại 'đã xác nhận' khi có chứng từ phù hợp, và giữ fail closed cho trường hợp
+thiếu căn cứ. Confirmation.FirstTableId là bàn lần đầu: chuyển bàn hợp lệ không làm mất
+chứng từ xác nhận ban đầu, không bắt FirstTableId luôn bằng bàn hiện tại để cho phép hủy.
+
+Booking mới chưa xếp bàn với true/boundary đúng, đúng owner, Reserved active, không service,
+PrePayment0/NULL, branch active và tài chính hợp lệ PHẢI được tự hủy. Không yêu cầu có audit
+xác nhận để chứng minh chưa được xác nhận.
+
+5. BẢO TOÀN VÀ PHẠM VI BẢN SỬA ĐỀ XUẤT
+
+File bắt buộc/ưu tiên:
+- Services/BookingSelfCancellationService.cs: tách typed denial codes, phân loại evidence;
+  giữ CancelAsync owner, transaction, locking, replay audit và toàn bộ guard tài chính.
+- Controllers/ReservationsController.cs: DecorateAsync dùng policy chung; ConfirmationLabel
+  hiện dùng confirmed OR IdTable, cần tránh gắn nhãn đã xác nhận cho table-only unknown.
+- ViewModels/BookingReadViewModels.cs (CustomerBookingReadViewModel) và
+  Views/Reservations/_SelfCancel.cshtml: map code sang thông báo và nút; không gửi cờ 'được hủy'
+  từ client để server tin theo. POST vẫn gọi service kiểm tra lại.
+- Options/BookingWorkflowOptions.cs/Program.cs: giữ defaults an toàn, cấu hình rõ ràng;
+  không đổi default thành true, không tự default boundary4059 trong mọi môi trường.
+- Cấu hình/launch Production thực sự dùng: áp dụng true/boundary đã duyệt cho đúng process.
+  Đây là thao tác riêng cần phê duyệt; bật worker có thể gửi queue thật nên không gộp vào sửa
+  self-cancel hoặc tự bật OutboxWorkerEnabled chỉ để cho khách hủy.
+- Tests/BookingWorkflowChecks/Program.cs: bổ sung coverage sau phê duyệt, không sửa trong review.
+
+File KHÔNG thấy cần sửa để chữa lỗi guard hiện tại:
+CartController.PlaceOrder không cần thêm confirmation/table/email; BookingWorkflowJournal và
+AssignTable đã có atomic flow cho lần xếp bàn đầu. Chỉ bổ sung nếu test phát hiện sai khác cụ thể.
+
+Giữ nguyên: BookingAccess.Own (user/customer active, đúng owner), AntiForgery, status checks;
+Serializable Booking→Orders và Card lock; recheck sau khóa; hủy lặp theo audit chính chủ;
+snapshot invariants/point evidence; Pending thuần và receipt thực theo chính sách hiện có;
+refund demo unique theo Payment; void unpaid, giữ paid proof; promotion hold theo nghĩa vụ;
+cancellation audit/OutboxEvent2 cùng transaction; callback HMAC, late receipt NeedsReview,
+không mở lại/đánh Paid Order đã void và không email Event3.
+
+6. SCHEMA VÀ TƯƠNG THÍCH DỮ LIỆU CŨ
+
+Phương án tối thiểu được đề xuất: KHÔNG DDL. Dùng boundary đã chứng minh cùng confirmation
+hiện hữu, không thay boundary bằng MAX(IdBooking) mới và không coi Status1 là confirmation.
+Giới hạn: ID > boundary chỉ chứng minh thứ tự sau mốc, không tự chứng minh nguồn tạo online,
+đặc biệt nếu có import/direct SQL/identity reseed. Chỉ dùng khi các writer sau mốc đã kiểm soát.
+
+Nếu không bảo đảm writer/nguồn tạo, có thể cần provenance bền vững cho dữ liệu MỚI: một dấu
+version/origin chỉ server đặt ở transaction tạo Booking online; legacy để NULL (unknown),
+không DEFAULT đánh dấu toàn bộ dữ liệu cũ là mới. Khi thiết kế cụ thể phải chọn mapping,
+constraint và đường ghi phù hợp; đây là phương án mở, không phải DDL đã chốt.
+Không thêm bool 'IsConfirmed=false' với default để giả mọi Booking cũ chưa xác nhận.
+Không tạo audit/mốc thời gian giả cho bản ghi cũ. DDL provenance chỉ xem xét riêng nếu chứng
+minh boundary hiện tại không đủ; không phải điều kiện bắt buộc cho sửa thông báo/cấu hình.
+
+7. MA TRẬN TEST CẦN CHẠY SAU KHI ĐƯỢC DUYỆT TRIỂN KHAI
+
+DB cô lập, capture SMTP; không dùng database thật, không mail thật, không MoMo network.
+
+| Test | Bằng chứng phải kiểm tra |
+|---|---|
+| POST khách đặt bàn không món | IdTableNULL, Status1 active, không confirmation/Event1; owner đúng; tự hủy được |
+| POST khách đặt bàn có món chưa thu | Như trên; Order/details giữ snapshot; tự hủy tạo void/audit/Event2 đúng một lần |
+| Client cố gửi TableId/IdTable | POST tạo không nhận/gán bàn ngoài luồng; không phát sinh confirmation |
+| GET BookingConfirmation | Chỉ đọc; không thay bàn, status, confirmation hoặc Outbox |
+| AssignTable thành công | Bàn + actor/time confirmation + Event1 cùng commit; khách tự hủy bị chặn |
+| AssignTable thất bại | Không có assignment/confirmation/Event1 mới; nếu còn đủ guard thì khách vẫn tự hủy được |
+| Lỗi sau Save trước Commit | Rollback cả ba đối tượng; kiểm tra bằng context mới, không chỉ ChangeTracker |
+| AssignTable lặp/chuyển bàn | Không tạo confirmation/email trùng; vẫn chặn tự hủy dù khác FirstTableId |
+| Table-only không confirmation | Chặn với ASSIGNMENT_UNVERIFIED; không báo chắc đã xác nhận, không backfill |
+| Có confirmation nhưng bàn NULL | Không được tự hủy; không suy đoán trở lại chờ xử lý |
+| Feature off/boundary thiếu/legacy | Ba lý do riêng; không một trường hợp nào báo Booking mới thiếu confirmation |
+| Owner khác/account inactive/guest | Từ chối; không tiết lộ thông tin booking; POST thiếu AntiForgery thất bại |
+| PurePending hợp lệ | Theo policy hiện có; giữ Payment Pending, void unpaid, không refund khi chưa receipt |
+| Receipt hợp lệ/paid/NeedsReview | Refund demo đúng canonical receipt; không fake payment state/điểm/doanh thu |
+| Financial mismatch/duplicate receipt | Không hủy; không ghi một phần audit/Outbox/refund |
+| Hủy lặp | Một cancellation/Event2/refund tương ứng; không nhân đôi points/promotion release |
+| Race Assign vs Cancel | Chỉ một chuyển trạng thái thắng; không có confirmation và cancellation mâu thuẫn |
+| Callback trước/sau Cancel | Recheck lock/state; receipt được giữ, closed order không tự Paid/reopen; không Event3 |
+
+Test hiện có đã đọc: Tests/BookingWorkflowChecks/Program.cs có owner cancel unassigned,
+legacy boundary, purePending, confirmed denied, duplicate assign, rollback và race.
+Fixture hiện seed Booking trực tiếp, chưa chứng minh đầy đủ POST khách tạo rồi tự hủy và
+runtime binding production. Không dùng test policy explicit true/boundary1000 để chứng minh
+cấu hình ứng dụng đang chạy là đúng. Chưa chạy suite này trong lượt review.
+
+8. KẾT QUẢ THỰC HIỆN VÀ DỪNG
+
+Static review: controller khách/admin, model/mapping, journal, policy, ownership, locking,
+view, cấu hình được đọc chọn lọc và test hiện có. Không truy vấn credential hoặc SMTP secret.
+Không tạo Booking mới; không POST hủy/AssignTable; không SELECT dữ liệu Booking mới không
+được chỉ định, không DDL/DML; các kết luận runtime-options chưa trực tiếp xác minh đã ghi rõ.
+
+Build Release: dotnet build KD_Restaurant.csproj -c Release --no-restore --nologo -v minimal.
+PASS, 0 warning, 0 error; 5,31 giây. Không publish, không ghi đè Debug đang phục vụ.
+Test suite: KHÔNG chạy trong lượt review; chưa tuyên bố các acceptance scenarios đã PASS.
+File duy nhất được tạo/cập nhật có chủ đích: docs/BookingSelfCancelLogicReview.txt.
+Không sửa source/config/schema/data; không gửi/retry email; không restart process.
+
+Đề xuất ưu tiên: (1) xác minh/bổ sung đúng cấu hình cho process phục vụ theo phê duyệt riêng;
+(2) tách policy result/message và trạng thái evidence; (3) kiểm thử POST tạo→hủy và
+tạo→AssignTable→từ chối hủy trên fixture; (4) nghiệm thu browser bằng phiên thật sau sửa.
+
+TRẠNG THÁI CUỐI: REVIEW READY. Dừng, chờ phê duyệt trước sửa/triển khai.

@@ -1,0 +1,23 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const {parse,errors}=require('../../wwwroot/assets/js/branch-coordinates.js');let count=0;const check=(yes,label)=>{assert.ok(yes,label);count++;};
+for(const v of ['18.680220191914213','18,680220191914213','-90','+0','0'])check(parse(v,90).valid,'finite decimal accepted');
+check(parse('18,680220191914213',90).value===18.680220191914213,'comma decimal retains double precision');
+for(const v of ['NaN','Infinity','-Infinity','91','1,234.5','1.234,5','1e10','18abc'])check(!parse(v,90).valid,'ambiguous/out-of-range coordinate rejected');
+check(errors('','').every(x=>!x),'legacy null pair accepted');
+check(errors('18','').every(Boolean)&&errors('','105').every(Boolean),'partial pair rejected on both fields');
+check(errors('-90','180').every(x=>!x)&&errors('0','0').every(x=>!x),'valid boundaries and zero not treated as missing');
+let blocked=0,reports=0;const make=()=>({value:'',events:{},setCustomValidity(v){this.message=v;},addEventListener(k,f){this.events[k]=f;}}),lat=make(),lon=make();
+const form={events:{},addEventListener(k,f){this.events[k]=f;},reportValidity(){reports++;}};
+const group={dataset:{},querySelector:s=>s.includes('latitude')?lat:lon,closest:()=>form};
+const window={document:{querySelectorAll:()=>[group]}};const source=fs.readFileSync('wwwroot/assets/js/branch-coordinates.js','utf8');vm.runInNewContext(source,{window});
+lat.value='18';lat.events.input();check(lat.message&&lon.message,'client pair message shown without changing input');
+form.events.submit({preventDefault(){blocked++;},stopImmediatePropagation(){}});check(blocked===1&&reports===1,'existing novalidate form cannot bypass coordinate checks');
+lon.value='105,5';lon.events.input();check(!lat.message&&!lon.message&&lon.value==='105,5','valid decimal punctuation accepted without rewriting input');
+const old=form.events.submit;vm.runInNewContext(source,{window});check(form.events.submit===old,'duplicate script inclusion does not register handlers twice');
+check(!source.includes('validator.methods')&&!source.includes('CurrentCulture'),'no global validation/culture overrides');
+group.dataset.bound='';let ready,methods=0,rules=0;
+function jquery(arg){if(typeof arg==='function'){ready=arg;return;}return {rules(){rules++;}};}
+jquery.validator={addMethod(){methods++;}};window.jQuery=jquery;
+vm.runInNewContext(source,{window});check(methods===0&&rules===0&&typeof ready==='function','wait for existing unobtrusive parser before adapting coordinate fields');
+ready();check(methods===1&&rules===4,'only the two coordinate inputs receive decimal/pair validation rules');
+console.log(`PASS: ${count} scoped Admin coordinate finite/range/pair/decimal/native-validation/duplicate-handler JS assertions.`);

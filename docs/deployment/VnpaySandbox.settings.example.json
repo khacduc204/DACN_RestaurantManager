@@ -1,0 +1,35 @@
+{
+  "PaymentLedger": { "Enabled": false },
+  "Vnpay": {
+    "Enabled": false,
+    "Environment": "Sandbox",
+    "TimeoutMinutes": 15,
+    "QueryDrEnabled": false,
+    "QueryDrServerIp": "",
+    "Sandbox": {
+      "PaymentUrl": "https://sandbox.vnpaytest.vn/paymentv2/vpcpay.html",
+      "ReturnUrl": "",
+      "IpnUrl": "",
+      "TmnCode": "",
+      "HashSecret": ""
+    },
+    "Production": {
+      "PaymentUrl": "",
+      "ReturnUrl": "",
+      "IpnUrl": "",
+      "TmnCode": "",
+      "HashSecret": ""
+    }
+  },
+  "SandboxFixture": {
+    "Server": "(localdb)\\MSSQLLocalDB",
+    "Database": ""
+  },
+  "Logging": {
+    "LogLevel": {
+      "Default": "Warning",
+      "Microsoft.AspNetCore.Hosting.Diagnostics": "Warning",
+      "Microsoft.EntityFrameworkCore.Database.Command": "Warning"
+    }
+  }
+}

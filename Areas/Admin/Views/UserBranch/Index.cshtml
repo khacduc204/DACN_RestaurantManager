@@ -1,0 +1,12 @@
+@model List<KD_Restaurant.ViewModels.UserBranchEmployeeRow>
+@{ ViewData["Title"]="Phân công chi nhánh"; }
+<div class="pagetitle"><h1>Phân công chi nhánh</h1><p class="text-muted">Mỗi nhân viên có thể làm việc tại nhiều chi nhánh được cấp.</p></div>
+@if(TempData["BranchSuccess"] is string success) { <div class="alert alert-success" role="status">@success</div> }
+<div class="card"><div class="card-body pt-3"><div class="table-responsive">
+<table class="table align-middle"><thead><tr><th>Tài khoản</th><th>Họ tên</th><th>Vai trò</th><th>Trạng thái</th><th>Chi nhánh được cấp</th><th>Thao tác</th></tr></thead><tbody>
+@foreach(var employee in Model) {
+<tr><td>@employee.UserName <small class="text-muted">#@employee.IdUser</small></td><td>@employee.DisplayName</td><td>@employee.RoleName</td><td>@(employee.IsActive ? "Hoạt động" : "Đã khóa")</td>
+<td>@(employee.IsSuperAdmin ? "Super Admin · Toàn chuỗi" : employee.BranchNames.Count==0 ? "Chưa được cấp chi nhánh" : string.Join(", ",employee.BranchNames))</td>
+<td>@if(!employee.IsSuperAdmin) { <a asp-area="Admin" asp-controller="UserBranch" asp-action="Edit" asp-route-id="@employee.IdUser" class="btn btn-outline-primary btn-sm">Phân công / thu hồi</a> }</td></tr>
+}
+</tbody></table></div></div></div>

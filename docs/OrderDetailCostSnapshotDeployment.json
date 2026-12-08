@@ -1,0 +1,92 @@
+﻿{
+    "Server":  "KHACDUC204\\SQLEXPRESS",
+    "Database":  "KD_Restaurant",
+    "Script":  "docs/sql/KD_Restaurant_OrderDetail_CostSnapshot.sql",
+    "ScriptSha256":  "10B9124A5E73374AA75ACB8D4198D9CA41B8F5EDF53C9308530F18E67B63A3E9",
+    "Backup":  "C:\\Program Files\\Microsoft SQL Server\\MSSQL16.SQLEXPRESS\\MSSQL\\Backup\\KD_Restaurant_Pre_OrderDetailCostSnapshot_20261129_155827_949_72a338d6d5e44085970d52dbccb54b0f.bak",
+    "BackupVerified":  true,
+    "DdlCommitted":  true,
+    "Error":  null,
+    "UnitCostColumnAdded":  true,
+    "TimestampColumnAdded":  true,
+    "CompletedAtUtc":  "2026-11-29T15:59:26.8246259",
+    "Before":  {
+                   "DetailRows":  70,
+                   "DetailHash":  "493AC83334D06BED1EA171C4C454D6EE6D9AE11DD48F8652DC89F217A81DE900",
+                   "OrderRows":  41,
+                   "OrderHash":  "A7E268AA56E553898870DEF85E78F9B49AA7877F9C9E43F622DDF57E28F82ECB",
+                   "PaymentRows":  2,
+                   "PaymentHash":  "22639BD9572B2BCFD5A7598F597B6AA0BE18FBB08876582ABF092F0DC0C3BEE7",
+                   "BookingRows":  43,
+                   "BookingHash":  "22E4E97A58236FFA1856BCA37C03B2EB15431523C5ECDFAE9BFEBA44FBFF953A",
+                   "MigrationHistoryHash":  "6AEA3C0B54ED02AE6C66F810A3A71D45A8E3D14DC2BA87B16BED56EB52A924B9"
+               },
+    "After":  {
+                  "DetailRows":  70,
+                  "DetailHash":  "493AC83334D06BED1EA171C4C454D6EE6D9AE11DD48F8652DC89F217A81DE900",
+                  "OrderRows":  41,
+                  "OrderHash":  "A7E268AA56E553898870DEF85E78F9B49AA7877F9C9E43F622DDF57E28F82ECB",
+                  "PaymentRows":  2,
+                  "PaymentHash":  "22639BD9572B2BCFD5A7598F597B6AA0BE18FBB08876582ABF092F0DC0C3BEE7",
+                  "BookingRows":  43,
+                  "BookingHash":  "22E4E97A58236FFA1856BCA37C03B2EB15431523C5ECDFAE9BFEBA44FBFF953A",
+                  "MigrationHistoryHash":  "6AEA3C0B54ED02AE6C66F810A3A71D45A8E3D14DC2BA87B16BED56EB52A924B9"
+              },
+    "ProtectedSchemaBeforeHash":  "355E38BD7525EAE511BBED545B40C0F38CE6651B4BB040A2EA25EF9726AA559F",
+    "ProtectedSchemaAfterHash":  "355E38BD7525EAE511BBED545B40C0F38CE6651B4BB040A2EA25EF9726AA559F",
+    "Columns":  [
+                    {
+                        "Name":  "UnitCostSnapshot",
+                        "DataType":  "decimal",
+                        "Precision":  10,
+                        "Scale":  0,
+                        "Nullable":  true,
+                        "DefaultObjectId":  0,
+                        "Computed":  false,
+                        "Identity":  false
+                    },
+                    {
+                        "Name":  "CostSnapshotAtUtc",
+                        "DataType":  "datetime2",
+                        "Precision":  27,
+                        "Scale":  7,
+                        "Nullable":  true,
+                        "DefaultObjectId":  0,
+                        "Computed":  false,
+                        "Identity":  false
+                    }
+                ],
+    "HistoricalRows":  {
+                           "Count":  70,
+                           "NonNullUnitCost":  0,
+                           "NonNullTimestamp":  0
+                       },
+    "DatabaseStatus":  "ONLINE",
+    "OpenTransactions":  0,
+    "TransactionState":  1,
+    "PostflightPassed":  true,
+    "FreshConnectionVerification":  {
+                                        "VerifiedAtUtc":  "2026-11-29T15:59:55.0276573Z",
+                                        "Transactions":  {
+                                                             "OpenTransactions":  0,
+                                                             "TransactionState":  0
+                                                         },
+                                        "Proof":  {
+                                                      "DetailRows":  70,
+                                                      "DetailHash":  "493AC83334D06BED1EA171C4C454D6EE6D9AE11DD48F8652DC89F217A81DE900",
+                                                      "OrderRows":  41,
+                                                      "OrderHash":  "A7E268AA56E553898870DEF85E78F9B49AA7877F9C9E43F622DDF57E28F82ECB",
+                                                      "PaymentRows":  2,
+                                                      "PaymentHash":  "22639BD9572B2BCFD5A7598F597B6AA0BE18FBB08876582ABF092F0DC0C3BEE7",
+                                                      "BookingRows":  43,
+                                                      "BookingHash":  "22E4E97A58236FFA1856BCA37C03B2EB15431523C5ECDFAE9BFEBA44FBFF953A",
+                                                      "MigrationHistoryHash":  "6AEA3C0B54ED02AE6C66F810A3A71D45A8E3D14DC2BA87B16BED56EB52A924B9"
+                                                  },
+                                        "MatchesBefore":  true
+                                    },
+    "SourceVerification":  {
+                               "Files":  279,
+                               "Unchanged":  true,
+                               "AggregateSha256":  "23CF1A9DDD9105C6D296C6EFD3C424476B076079FEAE7090308C81EF41C0E2BC"
+                           }
+}

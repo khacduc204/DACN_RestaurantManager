@@ -1,0 +1,2 @@
+@if(TempData["DeliverySuccess"] is string success){<div class="alert alert-success" role="status">@success</div>}
+@if(TempData["DeliveryError"] is string error){<div class="alert alert-danger" role="alert">@L.Message(error)</div>}

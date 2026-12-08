@@ -1,0 +1,197 @@
+KD_RESTAURANT — TRIỂN KHAI SOURCE LOGIC KHÁCH TỰ HỦY
+Ngày 30/11/2026. Căn cứ: docs/BookingSelfCancelLogicReview.txt đã duyệt.
+Trạng thái: SOURCE + ISOLATED TESTS COMPLETE; CHƯA PUBLISH/ACTIVATE.
+
+1. KẾT QUẢ
+
+Đã tách policy có mã kết quả; GET và POST cùng gọi EvaluateAsync.
+POST kiểm tra lại owner và policy sau khi khóa Booking/Orders trong transaction như trước.
+Không tin CanSelfCancel/SelfCancelCode do client gửi.
+
+Booking mới > boundary được cấu hình hợp lệ, chưa có bàn và chưa có confirmation sẽ tiếp tục
+qua toàn bộ guard trạng thái/tài chính. Nếu các guard đạt thì được tự hủy. Không cần tạo
+confirmation để chứng minh Booking đang chờ xử lý.
+
+Confirmation có actor/table tồn tại và thời điểm hợp lệ chặn tự hủy, kể cả bàn hiện tại NULL
+hoặc đã chuyển sang bàn khác. Không bắt FirstTableId bằng bàn hiện tại vì đó là bàn lịch sử.
+Actor không bắt buộc còn active để tránh vô hiệu hóa chứng từ lịch sử khi nhân viên nghỉ việc.
+Bàn có nhưng thiếu confirmation: ASSIGNMENT_UNVERIFIED, vẫn chặn an toàn; không gọi là đã
+xác nhận có chứng từ. Chứng từ bất nhất: EVIDENCE_INCONSISTENT, không sửa/backfill dữ liệu.
+
+Feature off, boundary thiếu/âm và Booking legacy có thông báo riêng.
+POST bị policy từ chối vẫn HTTP409 + nội dung tiếng Việt như kiểu response trước, bổ sung
+header X-Booking-SelfCancel-Code. Owner không hợp lệ vẫn 404, không trả chi tiết tài nguyên.
+Partial hiển thị data-self-cancel-code để quan sát/test, không gửi mã đó làm nguồn cấp quyền.
+
+2. FILE ĐÃ SỬA/TẠO TRONG LƯỢT NÀY
+
+Ứng dụng:
+- Services/BookingSelfCancellationService.cs: EvaluateAsync, mã lỗi; DenialAsync là wrapper
+  tương thích; CancelAsync gọi cùng policy. Các điều kiện tài chính được giữ nguyên, chỉ gắn mã.
+- Services/BookingSelfCancelDecision.cs (mới): decision record và exception mang mã policy.
+- Controllers/ReservationsController.cs: GET lấy decision; nhãn table-only không khẳng định
+  đã xác nhận; POST trả policy code nhưng giữ semantics lỗi/ownership hiện có.
+- ViewModels/BookingReadViewModels.cs: thêm SelfCancelCode vào CustomerBookingReadViewModel.
+- Views/Reservations/_SelfCancel.cshtml: thêm data attribute; giữ AntiForgery/nút theo policy.
+
+Kiểm thử:
+- Tests/BookingWorkflowChecks/Program.cs: tích hợp policy checks và hook fixture gây lỗi sau
+  SaveChanges để kiểm tra rollback thật của AssignTable controller.
+- Tests/BookingWorkflowChecks/SelfCancelPolicyChecks.cs (mới): policy codes, confirmed với
+  bàn NULL/đã chuyển, evidence lỗi, config binding, controller rollback và hủy sau rollback.
+- Tests/BookingWorkflowChecks/HttpChecks.cs: host fixture có Session; route cart chỉ tồn tại
+  trong test host, thêm HTTP PlaceOrder/Details/Cancel, forged fields, replay, inactive owner.
+
+Chuẩn bị cấu hình/tài liệu/bằng chứng:
+- docs/deployment/BookingSelfCancel.ActivationSettings.json (mới, không tự động được nạp).
+- docs/BookingSelfCancelLogicChecks.log: log vòng kiểm thử cuối.
+- docs/BookingSelfCancelLogicImplementation.txt: báo cáo này.
+
+Không sửa CartController.PlaceOrder, BookingsController.AssignTable, BookingWorkflowJournal,
+MomoSettlementService, callback/IPN, Options defaults, Program.cs hoặc appsettings đang dùng.
+Không sửa Entity/mapping/migration/history/schema. Không thêm EventType3.
+Các thay đổi sẵn có trước nhiệm vụ trong working tree không được reset/ghi đè.
+
+3. CẤU HÌNH CHUẨN BỊ — CHƯA ÁP DỤNG
+
+File staging chỉ có:
+  BookingWorkflow:SelfCancelEnabled = true
+  BookingWorkflow:LegacyBookingHighWatermark = 4059
+
+File nằm dưới docs/deployment nên không được ASP.NET Core tự động đọc vào configuration.
+Không chứa SMTP credential, không chứa OutboxWorkerEnabled; không thay defaults của Options.
+Không lấy MAX(IdBooking) để đổi boundary. Boundary4059 giữ căn cứ rollout đã được duyệt.
+
+Sau khi được phê duyệt vận hành riêng, áp dụng hai key vào configuration của ĐÚNG process
+và content root/environment được chọn. Cách truyền tương đương qua CLI trong lần chạy mới:
+  --BookingWorkflow:SelfCancelEnabled=true --BookingWorkflow:LegacyBookingHighWatermark=4059
+Đây chỉ là ví dụ tham số, KHÔNG phải lệnh đã thực thi. Không truyền secret qua command line.
+
+Nếu dùng dotnet run/profile http, profile hiện tại dùng Development và5123; cần hai key trên
+ở cấu hình/override thực sự được nạp khi chạy mới. Nếu dùng package standalone Production,
+kiểm tra appsettings.Production.json của package mới và các override có độ ưu tiên cao hơn.
+Không copy đè package hiện tại và không sửa profile đang dùng trong lượt này.
+
+Giữ Worker theo quyết định vận hành riêng. Không bật Worker để chữa self-cancel. Trước bất kỳ
+activation nào phải kiểm tra effective config và queue: nếu Worker đã được bật từ một nguồn
+khác, khởi động ứng dụng có thể gửi thư thật. File staging không phải bảo đảm Worker ở live
+process đang tắt. Không có thao tác bật/tắt Worker hoặc thay SMTP credential trong nhiệm vụ.
+
+4. BUILD VÀ TEST ĐÃ CHẠY
+
+Build cuối:
+  dotnet build KD_Restaurant.csproj -c Release --no-restore --nologo -v minimal
+PASS, 0 warning, 0 error, 3,90 giây.
+
+Suite tập trung:
+  dotnet run --project Tests/BookingWorkflowChecks/BookingWorkflowChecks.csproj -c Release --no-restore
+Vòng đầu sau bổ sung: 80 checks PASS.
+Vòng cuối sau thêm GET/POST policy agreement, forged flags và staged config: 85 checks PASS.
+Không chạy regression toàn dự án hoặc Chrome suite. Log cuối lưu tại
+docs/BookingSelfCancelLogicChecks.log.
+
+Đích duy nhất suite sử dụng: (localdb)\MSSQLLocalDB.
+Vòng cuối: KD_BookingWorkflow_Test_4d5727e9087d426bad71301f33ae47a6.
+Vòng đầu: KD_BookingWorkflow_Test_57a3d2dc644a4c54998d6f1d5a580447.
+Fixture được giữ lại, không xóa DB. Tạo schema/dữ liệu CHỈ trong database LocalDB tên GUID
+riêng bằng GenerateCreateScript, không chạy migration/EnsureCreated/Seeder trên production.
+Host HTTP test bind 127.0.0.1:port tự cấp, không dùng5123, không chạy Program production,
+không đăng ký Outbox Worker. CaptureSender/NoNetworkMomo/NoNotifications chặn network thật.
+
+HTTP sử dụng scheme/principal test riêng trong host cô lập, không tạo cookie hoặc principal
+giả cho ứng dụng thật. Có middleware authorization, MVC model binding và AntiForgery thật
+của test host. Đây không phải browser acceptance hoặc kiểm thử đầy đủ AccountCookieEvents
+của production; active owner được kiểm tra lại từ DB thật của fixture ở service.
+
+5. KẾT QUẢ THEO KỊCH BẢN ĐƯỢC YÊU CẦU
+
+| Kịch bản | Cách chạy và kiểm chứng | Kết quả |
+|---|---|---|
+| POST khách tạo Booking không món rồi hủy | HTTP PlaceOrder→Details→Cancel; DbContext mới đọc owner/Status/IdTable/audit/Outbox | PASS |
+| POST khách tạo Booking có món rồi hủy | HTTP thật trên fixture, cart Session; Order void, detail giữ nguyên, không refund giả | PASS |
+| Inject TableId/IdTable lúc khách tạo | POST thêm cả hai field; SQL vẫn NULL, không confirmation/Event1 | PASS |
+| AssignTable thành công | Gọi controller thật, commit; context mới thấy 1 confirmation/Event1; Cancel bị chặn | PASS |
+| AssignTable thất bại sau SQL Save | Fixture ném lỗi sau base.SaveChanges trước controller.Commit; assert hook đã chạy; context mới không bàn/audit/Event1; hủy sau đó thành công | PASS |
+| Table-only không confirmation | Policy + GET/POST HTTP đều ASSIGNMENT_UNVERIFIED, no-write kiểm tra context mới | PASS |
+| Confirmation nhưng bàn NULL/đã đổi | Policy CONFIRMED, không kiểm tra sai bằng FirstTableId==current table | PASS |
+| Evidence sai | ConfirmedAtUtc mặc định trong fixture → EVIDENCE_INCONSISTENT | PASS |
+| Feature off/boundary thiếu/legacy | Ba code và ba message khác nhau, vẫn deny | PASS |
+| Owner/anonymous/inactive | HTTP/controller reject; inactive với principal cũ vẫn không ghi cancellation | PASS |
+| AntiForgery/GET mutation | HTTP thiếu token400, GET Cancel405; khác owner có token404 | PASS |
+| Client giả CanSelfCancel/Code | POST409 đúng code từ server, Booking vẫn active, không audit mới | PASS |
+| Replay/race | Hủy lặp HTTP/service, hai hủy đồng thời, AssignTable vs Cancel chỉ một phía thắng | PASS |
+| Refund/payment/late receipt | Suite có Pending thuần, final Failed, paid receipt/refund demo, receipt sai, callback lặp/late | PASS fixture, không provider thật |
+| Outbox delivery safety | Capture SMTP, Sent không resend, unknown cần ack, attempt bound, rollback refund/mail | PASS fixture, không email thật |
+| Cấu hình staging | Bind true/4059, Worker false mặc định khi không khai báo, Options default SelfCancel vẫn false | PASS isolated binding |
+
+Các assertion commit/rollback quan trọng dùng DbContext mới. Kiểm tra race trên SQL Server
+LocalDB, không chỉ EF InMemory. Suite tạo chứng từ fixture, không sao chép/gán trạng thái
+cho Booking thật. MoMo provider mock chỉ dùng để kiểm tra settlement; không tuyên bố vòng
+này đã nghiệm thu HMAC hoặc API provider thực tế.
+
+git diff --check trên các file thuộc phạm vi sửa: PASS, exit0.
+Kiểm tra toàn working tree còn báo whitespace trong obj/* generated editorconfig sẵn trong
+working tree/build artifacts; không sửa/xóa các file ngoài phạm vi để làm toàn repository sạch.
+
+6. ĐIỀU KIỆN BOOKING MỚI ĐƯỢC TỰ HỦY
+
+- SelfCancelEnabled=true và boundary được xác minh, IdBooking>boundary.
+- Người dùng đăng nhập đúng owner, account/customer active.
+- Không confirmation và không thông tin gán bàn chưa rõ chứng từ.
+- Reserved/active, chưa phục vụ/kết thúc, branch active, PrePayment theo guard hiện có.
+- Không audit hủy không tương thích, không protected legacy order3043/4043.
+- Order/Payment/điểm/receipt/tender/snapshot tiền đáp ứng toàn bộ điều kiện cũ.
+Sau đó CancelAsync mới void unpaid order, ghi cancellation/refund demo nếu có receipt hợp
+lệ và Event2 trong transaction cũ. Paid proof không bị xóa/đổi Failed; không gửi email trực tiếp.
+
+Booking đã AssignTable và confirmation hợp lệ tiếp tục bị chặn. Chỉ có IdTable không làm
+policy kết luận CONFIRMED nhưng vẫn bị chặn ASSIGNMENT_UNVERIFIED để bảo toàn dữ liệu cũ.
+
+7. RỦI RO / CHƯA KIỂM THỬ / PHÊ DUYỆT RIÊNG
+
+- Chưa publish/restart, chưa kiểm chứng live options hoặc behavior mới trên process thật.
+  Chỉ sửa source không làm instance đang chạy tự nhận policy/config mới.
+- Không truy vấn/chỉnh Booking thật hoặc gửi email thật; #4060/#4061 và queue thật không
+  được thao tác trong lượt này. Kết quả từ audit trước không được coi là hậu kiểm dữ liệu hôm nay.
+- Boundary chỉ là provenance rollout khi các writer sau mốc được kiểm soát. Direct import/
+  identity reseed không được hỗ trợ bằng suy luận 'ID lớn chắc chắn khách online'. Không DDL
+  cần thiết cho bản sửa hiện tại; provenance schema nếu cần phải đề xuất/duyệt riêng.
+- Đường Admin Create kèm bàn/walk-in thiếu Journal vẫn fail closed; không mở rộng sửa nghiệp
+  vụ tạo tại quầy, không backfill actor/time hoặc confirmation cũ trong bản sửa này.
+- Chưa browser acceptance bằng tài khoản/cookie production, chưa test Gmail Inbox/real MoMo.
+  Không tuyên bố DEPLOYED hoặc nghiệm thu Production hoàn tất.
+
+Trước triển khai thật cần phê duyệt riêng: package/phiên bản mới, launch/content root,
+hai key self-cancel, thời gian restart an toàn và effective Worker/queue có thể gửi thư thật.
+Sau đó chỉ nghiệm thu read-only bằng phiên thật hoặc hành động nghiệp vụ đã được cho phép.
+Không yêu cầu đổi schema/database hoặc cấp lại quyền để áp dụng bản sửa này.
+
+Xác nhận: không kết nối/ghi SQL production; không sửa Booking/Order/Payment thật; không
+DDL production, migration/history, Seeder, SMTP secret; không publish/kill/restart5123.
+DỪNG tại SOURCE + ISOLATED TESTS COMPLETE. Chờ phê duyệt vận hành riêng.
+
+8. BỔ SUNG KÍCH HOẠT SAU XÁC NHẬN CỦA CHỦ DỰ ÁN
+
+Ngày 30/11/2026: người dùng đã xác nhận áp dụng cấu hình và chạy lại ứng dụng.
+Đã thêm vào appsettings.json đúng hai key SelfCancelEnabled=true và boundary4059.
+Không thêm/đổi OutboxWorkerEnabled hoặc Options defaults, SMTP hoặc dữ liệu Booking.
+
+Process Debug PID7220 được thấy lúc đầu, sau đó đã không còn listener khi chuẩn bị chạy.
+Không kill process này hoặc PID30312. Đã xác minh cổng trống trước khi khởi động instance mới.
+Build Release mới: PASS, 0 warning, 0 error, 5,18 giây.
+Instance mới: PID12584, dotnet bin/Release/net8.0/KD_Restaurant.dll, content root source,
+environment Development (giữ cách chạy local); localhost5123. Không publish đè package Gmail.
+Tham số --DatabaseMaintenance:RunSeederOnStartup=false bảo đảm không chạy Seeder.
+Đã đối chiếu cấu hình đích KHACDUC204\SQLEXPRESS / KD_Restaurant, không in connection secret.
+
+Startup log xác nhận effective options:
+  SelfCancel=True, LegacyBoundary=4059, OutboxWorker=False, EmailEventTypes=1,2.
+Log: docs/runtime/BookingSelfCancelActivation_20261130_182928_685.stdout.log.
+Stderr tương ứng rỗng khi kiểm tra. GET /Account/Login trên127.0.0.1:5123 trả200.
+GET localhost đầu tiên timeout lúc khởi động; lần kiểm tra kế tiếp thành công. Không kết luận
+đã kiểm thử giao diện có đăng nhập hoặc tự hủy thật từ kết quả trang Login.
+
+Không POST hủy Booking4062, không gửi/retry email hoặc thao tác SQL dữ liệu nghiệp vụ.
+Khách cần tải lại trang Booking; nút hủy phụ thuộc toàn bộ guard owner/trạng thái/tài chính.
+Trạng thái cập nhật: SELF-CANCEL CONFIGURATION ACTIVATED ON LOCAL INSTANCE;
+chưa nghiệm thu hủy Booking thật hoặc toàn bộ Production workflow.

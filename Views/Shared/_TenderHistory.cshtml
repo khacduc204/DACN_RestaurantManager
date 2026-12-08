@@ -1,0 +1,13 @@
+﻿@model KD_Restaurant.ViewModels.PaymentDeskViewModel
+@using KD_Restaurant.ViewModels
+@using KD_Restaurant.Services
+<section class="border rounded p-3 mb-3" aria-label="@L["Ui.ReceiptHistory"]">
+<h2 class="h5">@L["Ui.ReceiptHistorySIMULATION"]</h2>
+<p>@L.Get("Tender.Summary", Model.Payable.ToString("N0"), Model.Received.ToString("N0"), Model.Remaining.ToString("N0"))</p>
+<div class="table-responsive"><table class="table"><thead><tr><th>@L["Ui.Reference"]</th><th>@L["Ui.OriginalCurrentAccountingMethod"]</th><th>@L["Ui.Amount"]</th><th>@L["Ui.Status"]</th><th>@L["Ui.StaffMemberTime"]</th></tr></thead><tbody>
+@foreach(var p in Model.Payments) { var adjustment=Model.Adjustments.Where(a=>a.PaymentId==p.Id).OrderByDescending(a=>a.Revision).FirstOrDefault();
+<tr><td class="text-break">@p.Reference</td><td>@PaymentDeskViewModel.Method(p.Method)<br />→ @PaymentDeskViewModel.Method(adjustment?.AfterMethod??p.Method)</td><td>@p.Amount.ToString("N0") ₫</td><td>@p.State</td><td>#@p.CreatedByUserId · @PromotionCatalogService.ToLocal(p.CreatedAtUtc).ToString("dd/MM/yyyy HH:mm:ss") (UTC+7)</td></tr>
+}</tbody></table></div>
+<ul>@foreach(var a in Model.Adjustments) { <li class="text-break">Lần @a.Revision · @PromotionCatalogService.ToLocal(a.CreatedAtUtc).ToString("dd/MM/yyyy HH:mm:ss") · khoản @a.PaymentId · @PaymentDeskViewModel.Method(a.BeforeMethod) → @PaymentDeskViewModel.Method(a.AfterMethod) · @a.Amount.ToString("N0") ₫ · nhân viên #@a.ActorId · @a.Reason</li> }</ul>
+<p class="small text-muted">@L["Ui.AdjustmentsAreAuditedOnTheReceiptPageWhenPermitted"]</p>
+</section>

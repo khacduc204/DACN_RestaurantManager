@@ -1,0 +1,7 @@
+﻿@model List<KD_Restaurant.Models.tblOrder>
+@using KD_Restaurant.Utilities
+@{ViewData["Title"]=L.Message("Đơn giao hàng của tôi");}
+<link rel="stylesheet" href="~/assets/css/booking-domain.css" asp-append-version="true"/><link rel="stylesheet" href="~/assets/css/booking-customer-pages.css" asp-append-version="true"/>
+<section class="booking-domain kd-booking-page container"><header class="booking-row booking-page-heading"><div><span class="booking-eyebrow">@L["Ui.YOURACCOUNT"]</span><h1>@L["Ui.MyDeliveryOrders"]</h1><p>@L["Ui.ShowingUpTo100RecentOrders"]</p></div><a asp-controller="Cart" asp-action="Index" class="btn btn-primary">@L["Ui.PlaceANewOrder"]</a></header>
+@if(Model.Count==0){<div class="booking-empty">@L["Ui.YouHaveNoDeliveryOrdersYet"]</div>}
+<div class="booking-grid">@foreach(var o in Model){<article class="booking-panel"><div class="booking-row"><h2 class="h5">@L.Get("Delivery.Id", o.IdOrder)</h2><span class="badge bg-secondary">@L.Message(DeliveryPolicy.Label(o.Delivery!.State))</span></div><p>@o.Delivery.Branch.BranchName · @o.OrderDate.ToString("dd/MM/yyyy HH:mm")</p><p>@o.PayableAmount.ToString("N0") ₫ · @(o.PaymentTime.HasValue?L.Message("Đã thanh toán"):L.Message("Chưa xác minh thu tiền"))</p><a asp-action="Details" asp-route-id="@o.IdOrder" class="btn btn-outline-primary">@L["Ui.TrackDelivery"]</a></article>}</div></section>

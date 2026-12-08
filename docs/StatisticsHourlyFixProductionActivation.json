@@ -1,0 +1,17 @@
+﻿{
+    "OldProcessId":  null,
+    "NewProcessId":  29188,
+    "OldStopped":  false,
+    "Serving":  true,
+    "PublishedDirectory":  "D:\\DACN\\KD_Restaurant\\KD_Restaurant\\bin\\ProductionPublish\\20261129_StatisticsHourlyFix",
+    "AssemblySha256":  "5C16F0A6D55E32C8A9D6F0A89C3B81C18A2B9478959C286B6E080BA25FF9C1B1",
+    "Environment":  "Production",
+    "SeederEnabled":  false,
+    "PaymentDemoEnabled":  false,
+    "MomoNewPaymentsEnabled":  false,
+    "Stdout":  "D:\\DACN\\KD_Restaurant\\KD_Restaurant\\docs\\runtime\\StatisticsHourlyFix_20261129_120400_435.stdout.log",
+    "Stderr":  "D:\\DACN\\KD_Restaurant\\KD_Restaurant\\docs\\runtime\\StatisticsHourlyFix_20261129_120400_435.stderr.log",
+    "Error":  null,
+    "OldProcessAbsent":  true,
+    "StartedAtUtc":  "2026-11-29T12:04:01.0074184Z"
+}

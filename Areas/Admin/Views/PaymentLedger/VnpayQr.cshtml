@@ -1,0 +1,14 @@
+@model KD_Restaurant.Services.CounterVnpayPage
+@{ViewData["Title"]="VNPAY tại quầy";}
+<div class="pagetitle"><h1>VNPAY tại quầy · Order #@Model.Payment.IdOrder</h1></div>
+@if(TempData["VnpayNotice"] is string notice){<p class="alert alert-info">@notice</p>}
+<div class="card"><div class="card-body pt-3">
+<p>Số tiền giao dịch: <strong>@Model.Payment.Amount.ToString("N0") đ</strong> · @Model.Payment.State</p>
+<p class="text-muted">Đây là một khoản thu trong Order. Xem Payment Ledger để kiểm tra tổng đã thu, đang chờ và phần còn lại; Order chỉ Paid khi tổng khoản thu hợp lệ đã đủ.</p>
+<p class="text-break">TxnRef: @Model.Payment.TxnRef</p>
+@if(ViewData["QrSvg"] is string svg){<div class="overflow-auto" aria-label="QR mở cổng VNPAY Sandbox">@Html.Raw(svg)</div><p>Khách quét QR để mở trang thanh toán VNPAY Sandbox trên điện thoại.</p><a href="@Model.Url" rel="noreferrer" class="btn btn-primary">Mở cổng VNPAY</a>}
+else{<p class="alert alert-warning">Yêu cầu không còn mở để thanh toán. Hết hạn URL không tự xác nhận thất bại hoặc giải phóng tiền đang chờ.</p>}
+<form method="post" asp-action="VnpayQr" asp-antiforgery="true" class="my-3"><input type="hidden" name="id" value="@Model.Payment.Id" /><button class="btn btn-outline-primary">Kiểm tra QueryDR</button></form>
+<a asp-action="Index" asp-route-orderId="@Model.Payment.IdOrder">Xem Payment Ledger</a>
+<p class="text-muted mt-3">Chỉ khoản thu có bằng chứng đã xác minh mới được ghi nhận; SandboxDemo giữ cơ chế Return riêng đã được bật theo cấu hình. QR hoặc việc mở cổng thanh toán chưa chứng minh đã thu tiền. Không tạo lại khi đang Pending/Unknown.</p>
+</div></div>

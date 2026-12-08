@@ -1,0 +1,3405 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms</value>
+  </resheader>
+  <data name="Language.Busy" xml:space="preserve">
+    <value>Please wait for the current action to finish.</value>
+  </data>
+  <data name="Language.Label" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="Language.Unsaved" xml:space="preserve">
+    <value>You have unsaved changes. Switching language reloads this page. Continue?</value>
+  </data>
+  <data name="Ui.09002300In30MinuteStepsYou" xml:space="preserve">
+    <value>09:00-23:00 in 30-minute steps. You may enter the time using the keyboard.</value>
+  </data>
+  <data name="Ui.ABOUTKDRESTAURANT" xml:space="preserve">
+    <value>ABOUT KD RESTAURANT</value>
+  </data>
+  <data name="Ui.ADeliciousOccasion" xml:space="preserve">
+    <value>A delicious occasion</value>
+  </data>
+  <data name="Ui.ADiningSpaceForACompleteExperience" xml:space="preserve">
+    <value>A dining space for a complete experience</value>
+  </data>
+  <data name="Ui.AIAdvice" xml:space="preserve">
+    <value>AI advice</value>
+  </data>
+  <data name="Ui.ALITTLEINSPIRATIONFORYOURMEAL" xml:space="preserve">
+    <value>A LITTLE INSPIRATION FOR YOUR MEAL</value>
+  </data>
+  <data name="Ui.ALovelyMeal" xml:space="preserve">
+    <value>A lovely meal</value>
+  </data>
+  <data name="Ui.ANOTHERREASONTOMEET" xml:space="preserve">
+    <value>ANOTHER REASON TO MEET</value>
+  </data>
+  <data name="Ui.ANewExperience" xml:space="preserve">
+    <value>A new experience.</value>
+  </data>
+  <data name="Ui.ARefinedDiningExperience" xml:space="preserve">
+    <value>A refined dining experience</value>
+  </data>
+  <data name="Ui.AboutUs" xml:space="preserve">
+    <value>About us</value>
+  </data>
+  <data name="Ui.AccessDenied" xml:space="preserve">
+    <value>Access denied</value>
+  </data>
+  <data name="Ui.Account" xml:space="preserve">
+    <value>Account</value>
+  </data>
+  <data name="Ui.AccountSecurity" xml:space="preserve">
+    <value>Account security</value>
+  </data>
+  <data name="Ui.ActivateCard" xml:space="preserve">
+    <value>Activate card</value>
+  </data>
+  <data name="Ui.AddToCart" xml:space="preserve">
+    <value>Add to cart</value>
+  </data>
+  <data name="Ui.AddToCart2" xml:space="preserve">
+    <value>Add to cart</value>
+  </data>
+  <data name="Ui.Address" xml:space="preserve">
+    <value>Address</value>
+  </data>
+  <data name="Ui.AdjustmentsAreAuditedOnTheReceiptPageWhenPermitted" xml:space="preserve">
+    <value>Adjustments are audited on the receipt page when permitted and within the time limit. Original receipts, amounts and invoices are preserved.</value>
+  </data>
+  <data name="Ui.AdminDashboard" xml:space="preserve">
+    <value>Admin dashboard</value>
+  </data>
+  <data name="Ui.All" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="Ui.AllBranches" xml:space="preserve">
+    <value>All branches</value>
+  </data>
+  <data name="Ui.AllDishes" xml:space="preserve">
+    <value>All dishes</value>
+  </data>
+  <data name="Ui.AlreadyHaveAnAccount" xml:space="preserve">
+    <value>Already have an account?</value>
+  </data>
+  <data name="Ui.Amount" xml:space="preserve">
+    <value>Amount</value>
+  </data>
+  <data name="Ui.AmountBeforePointsRedemption" xml:space="preserve">
+    <value>Amount before points redemption</value>
+  </data>
+  <data name="Ui.AmountPayable" xml:space="preserve">
+    <value>Amount payable</value>
+  </data>
+  <data name="Ui.AnInspiringSetting" xml:space="preserve">
+    <value>An inspiring setting</value>
+  </data>
+  <data name="Ui.AnOrderLinkRequiresRestaurantReviewNoOtherCustomer" xml:space="preserve">
+    <value>An order link requires restaurant review. No other customer's data is displayed.</value>
+  </data>
+  <data name="Ui.Apply" xml:space="preserve">
+    <value>Apply</value>
+  </data>
+  <data name="Ui.ArchiveConversation" xml:space="preserve">
+    <value>Archive conversation</value>
+  </data>
+  <data name="Ui.ArrivalDate" xml:space="preserve">
+    <value>Arrival date *</value>
+  </data>
+  <data name="Ui.ArrivalDateAndTime" xml:space="preserve">
+    <value>Arrival date and time</value>
+  </data>
+  <data name="Ui.AskAQuestionDoNotEnterPersonalInformation" xml:space="preserve">
+    <value>Ask a question... (do not enter personal information)</value>
+  </data>
+  <data name="Ui.AvailableCombos" xml:space="preserve">
+    <value>Available Combos</value>
+  </data>
+  <data name="Ui.AvailableNow" xml:space="preserve">
+    <value>available now</value>
+  </data>
+  <data name="Ui.AvailablePoints" xml:space="preserve">
+    <value>Available points</value>
+  </data>
+  <data name="Ui.AverageRating" xml:space="preserve">
+    <value>Average rating</value>
+  </data>
+  <data name="Ui.BETTERSHARED" xml:space="preserve">
+    <value>BETTER SHARED</value>
+  </data>
+  <data name="Ui.BackToDeliveryOrder" xml:space="preserve">
+    <value>Back to delivery order</value>
+  </data>
+  <data name="Ui.BackToHome" xml:space="preserve">
+    <value>Back to home</value>
+  </data>
+  <data name="Ui.BackToHomepage" xml:space="preserve">
+    <value>Back to homepage</value>
+  </data>
+  <data name="Ui.BackToHomepage2" xml:space="preserve">
+    <value>Back to homepage</value>
+  </data>
+  <data name="Ui.BackToMyHistory" xml:space="preserve">
+    <value>Back to my history</value>
+  </data>
+  <data name="Ui.BackToReservation" xml:space="preserve">
+    <value>Back to reservation</value>
+  </data>
+  <data name="Ui.BackToTop" xml:space="preserve">
+    <value>Back to top</value>
+  </data>
+  <data name="Ui.BankTransfer" xml:space="preserve">
+    <value>Bank transfer</value>
+  </data>
+  <data name="Ui.BankTransferPayment" xml:space="preserve">
+    <value>Bank transfer payment</value>
+  </data>
+  <data name="Ui.BeTheFirstToShareYourExperience" xml:space="preserve">
+    <value>Be the first to share your experience.</value>
+  </data>
+  <data name="Ui.BookATable" xml:space="preserve">
+    <value>Book a table</value>
+  </data>
+  <data name="Ui.BookATableManageOrdersAndAccessMemberOffers" xml:space="preserve">
+    <value>Book a table, manage orders and access member offers in just a few steps.</value>
+  </data>
+  <data name="Ui.BookATableNow" xml:space="preserve">
+    <value>Book a table now</value>
+  </data>
+  <data name="Ui.BookingOrderReference" xml:space="preserve">
+    <value>Booking / order reference</value>
+  </data>
+  <data name="Ui.BookingReference" xml:space="preserve">
+    <value>Booking reference</value>
+  </data>
+  <data name="Ui.Branch" xml:space="preserve">
+    <value>Branch</value>
+  </data>
+  <data name="Ui.BranchInformationIsBeingUpdated" xml:space="preserve">
+    <value>Branch information is being updated.</value>
+  </data>
+  <data name="Ui.BranchList" xml:space="preserve">
+    <value>Branch list</value>
+  </data>
+  <data name="Ui.Breadcrumb" xml:space="preserve">
+    <value>Breadcrumb</value>
+  </data>
+  <data name="Ui.BudgetGroupSizeBranchAndSchedule" xml:space="preserve">
+    <value>Budget, group size, branch and schedule</value>
+  </data>
+  <data name="Ui.ByContinuingYouAgreeToKDRestaurantSPrivacy" xml:space="preserve">
+    <value>By continuing, you agree to KD Restaurant's privacy policy and booking conditions.</value>
+  </data>
+  <data name="Ui.CODDelivery" xml:space="preserve">
+    <value>COD delivery</value>
+  </data>
+  <data name="Ui.CODIsRecordedOnlyWhenMoneyIsCollectedVNPAY" xml:space="preserve">
+    <value>COD is recorded only when money is collected. VNPAY must be verified by the server. Development SandboxDemo also accepts verified signed Return evidence without a prior IPN/QueryDR result.</value>
+  </data>
+  <data name="Ui.CODPayOnDelivery" xml:space="preserve">
+    <value>COD - pay on delivery</value>
+  </data>
+  <data name="Ui.CS127PhMThTOTrNg" xml:space="preserve">
+    <value>CS1: 27 Phạm Thị Tảo, Trường Vinh, Nghệ An</value>
+  </data>
+  <data name="Ui.CS2184LDuNTrNgVinhNgh" xml:space="preserve">
+    <value>CS2: 184 Lê Duẫn, Trường Vinh, Nghệ An</value>
+  </data>
+  <data name="Ui.CallForAdvice" xml:space="preserve">
+    <value>Call for advice</value>
+  </data>
+  <data name="Ui.CallNow" xml:space="preserve">
+    <value>Call now</value>
+  </data>
+  <data name="Ui.CancelDeliveryRequest" xml:space="preserve">
+    <value>Cancel delivery request</value>
+  </data>
+  <data name="Ui.CancelRequest" xml:space="preserve">
+    <value>Cancel request</value>
+  </data>
+  <data name="Ui.CancelReservation" xml:space="preserve">
+    <value>Cancel reservation</value>
+  </data>
+  <data name="Ui.CancellationIsOnlyAvailableBeforeRestaurantAcceptanceAndWhen" xml:space="preserve">
+    <value>Cancellation is only available before restaurant acceptance and when no financial obligation prevents it.</value>
+  </data>
+  <data name="Ui.CardNumber" xml:space="preserve">
+    <value>Card number</value>
+  </data>
+  <data name="Ui.Cart" xml:space="preserve">
+    <value>Cart</value>
+  </data>
+  <data name="Ui.ChangePassword" xml:space="preserve">
+    <value>Change password</value>
+  </data>
+  <data name="Ui.ChatPanel" xml:space="preserve">
+    <value>Chat panel</value>
+  </data>
+  <data name="Ui.ChatWithOurAssistant" xml:space="preserve">
+    <value>Chat with our assistant</value>
+  </data>
+  <data name="Ui.CheckDeliveryFeeAndTotal" xml:space="preserve">
+    <value>Check delivery fee and total</value>
+  </data>
+  <data name="Ui.CheckPendingTransaction" xml:space="preserve">
+    <value>Check pending transaction</value>
+  </data>
+  <data name="Ui.CheckResultWithVNPAY" xml:space="preserve">
+    <value>Check result with VNPAY</value>
+  </data>
+  <data name="Ui.ChooseAComboToEnjoyTogether" xml:space="preserve">
+    <value>Choose a Combo to enjoy together.</value>
+  </data>
+  <data name="Ui.ChooseADishAndClickAddToCartYou" xml:space="preserve">
+    <value>Choose a dish and click Add to cart. You can review each item before confirming.</value>
+  </data>
+  <data name="Ui.ChooseAnotherMethodPayAtTheRestaurant" xml:space="preserve">
+    <value>Choose another method / pay at the restaurant</value>
+  </data>
+  <data name="Ui.ChooseBanner" xml:space="preserve">
+    <value>Choose banner</value>
+  </data>
+  <data name="Ui.ChooseDishesAndCombos" xml:space="preserve">
+    <value>Choose dishes and Combos</value>
+  </data>
+  <data name="Ui.ChooseMinutes00Or30DuringOpeningHoursLeave" xml:space="preserve">
+    <value>Choose minutes 00 or 30 during opening hours. Leave blank for immediate delivery.</value>
+  </data>
+  <data name="Ui.ChooseWhatYouLoveKDWillTakeCareOf" xml:space="preserve">
+    <value>Choose what you love. KD will take care of the rest.</value>
+  </data>
+  <data name="Ui.ChooseYourFavourites" xml:space="preserve">
+    <value>Choose your favourites</value>
+  </data>
+  <data name="Ui.ClearCart" xml:space="preserve">
+    <value>Clear cart</value>
+  </data>
+  <data name="Ui.Close" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="Ui.ComboComponents" xml:space="preserve">
+    <value>Combo components</value>
+  </data>
+  <data name="Ui.ComboQuantity" xml:space="preserve">
+    <value>Combo quantity</value>
+  </data>
+  <data name="Ui.CombosAreBeingUpdatedYouCanStillExploreOur" xml:space="preserve">
+    <value>Combos are being updated. You can still explore our individual dishes.</value>
+  </data>
+  <data name="Ui.CombosOffers" xml:space="preserve">
+    <value>Combos / offers</value>
+  </data>
+  <data name="Ui.CompletePaymentAtTheReceptionDeskCashAndCard" xml:space="preserve">
+    <value>Complete payment at the reception desk; cash and card are supported.</value>
+  </data>
+  <data name="Ui.CompleteTheDetailsSoTheKDTeamCanAssist" xml:space="preserve">
+    <value>Complete the details so the KD team can assist you promptly.</value>
+  </data>
+  <data name="Ui.ConditionsAndLimitsAreCheckedAgain" xml:space="preserve">
+    <value>Conditions and limits are checked again</value>
+  </data>
+  <data name="Ui.ConfirmInTheMoMoAppTheAmountIsReserved" xml:space="preserve">
+    <value>Confirm in the MoMo app; the amount is reserved immediately.</value>
+  </data>
+  <data name="Ui.ConfirmPassword" xml:space="preserve">
+    <value>Confirm password</value>
+  </data>
+  <data name="Ui.ConfirmYourReservationAndDishesBeforeCompletingPaymentWe" xml:space="preserve">
+    <value>Confirm your reservation and dishes before completing payment. We look forward to welcoming you!</value>
+  </data>
+  <data name="Ui.Confirmation" xml:space="preserve">
+    <value>Confirmation:</value>
+  </data>
+  <data name="Ui.ConfirmationEmail" xml:space="preserve">
+    <value>Confirmation email</value>
+  </data>
+  <data name="Ui.ConfirmationEmailFollowsTheRestaurantSConfirmationAndTable" xml:space="preserve">
+    <value>Confirmation email follows the restaurant's confirmation and table-assignment workflow. Selecting a payment method does not mean payment has been collected.</value>
+  </data>
+  <data name="Ui.ContactStaffForInstructionsSelectingThisMethodIsNot" xml:space="preserve">
+    <value>Contact staff for instructions. Selecting this method is not proof of a transfer and does not confirm payment.</value>
+  </data>
+  <data name="Ui.ContactUs" xml:space="preserve">
+    <value>Contact us</value>
+  </data>
+  <data name="Ui.ContinueChoosingDishes" xml:space="preserve">
+    <value>Continue choosing dishes</value>
+  </data>
+  <data name="Ui.ContinueToCheckout" xml:space="preserve">
+    <value>Continue to checkout</value>
+  </data>
+  <data name="Ui.ContinueToReservationSuccess" xml:space="preserve">
+    <value>Continue to reservation success</value>
+  </data>
+  <data name="Ui.ContinueToVNPAY" xml:space="preserve">
+    <value>Continue to VNPAY</value>
+  </data>
+  <data name="Ui.ConversationHistory" xml:space="preserve">
+    <value>Conversation history</value>
+  </data>
+  <data name="Ui.ConversationMessages" xml:space="preserve">
+    <value>Conversation messages</value>
+  </data>
+  <data name="Ui.CostSummary" xml:space="preserve">
+    <value>Cost summary</value>
+  </data>
+  <data name="Ui.CreateAnAccount" xml:space="preserve">
+    <value>Create an account</value>
+  </data>
+  <data name="Ui.CurrentStatus" xml:space="preserve">
+    <value>Current status:</value>
+  </data>
+  <data name="Ui.Customer" xml:space="preserve">
+    <value>Customer</value>
+  </data>
+  <data name="Ui.DELIVERYORDER" xml:space="preserve">
+    <value>DELIVERY ORDER</value>
+  </data>
+  <data name="Ui.Date" xml:space="preserve">
+    <value>Date</value>
+  </data>
+  <data name="Ui.Delivery" xml:space="preserve">
+    <value>Delivery</value>
+  </data>
+  <data name="Ui.DeliveryAddress" xml:space="preserve">
+    <value>Delivery address</value>
+  </data>
+  <data name="Ui.DeliveryAvailabilityIsCheckedSeparatelyAtCheckout" xml:space="preserve">
+    <value>Delivery availability is checked separately at checkout.</value>
+  </data>
+  <data name="Ui.DeliveryBranch" xml:space="preserve">
+    <value>Delivery branch</value>
+  </data>
+  <data name="Ui.DeliveryCheckout" xml:space="preserve">
+    <value>Delivery checkout</value>
+  </data>
+  <data name="Ui.DeliveryDetails" xml:space="preserve">
+    <value>Delivery details</value>
+  </data>
+  <data name="Ui.DeliveryFee" xml:space="preserve">
+    <value>Delivery fee</value>
+  </data>
+  <data name="Ui.DeliveryFeesHours" xml:space="preserve">
+    <value>Delivery fees / hours</value>
+  </data>
+  <data name="Ui.DeliveryHistory" xml:space="preserve">
+    <value>Delivery history</value>
+  </data>
+  <data name="Ui.DeliverySchedule" xml:space="preserve">
+    <value>Delivery schedule</value>
+  </data>
+  <data name="Ui.DeliveryScheduleVietnamTime" xml:space="preserve">
+    <value>Delivery schedule (Vietnam time)</value>
+  </data>
+  <data name="Ui.DeliveryStatus" xml:space="preserve">
+    <value>Delivery status</value>
+  </data>
+  <data name="Ui.DeliveryTime" xml:space="preserve">
+    <value>Delivery time</value>
+  </data>
+  <data name="Ui.DineIn" xml:space="preserve">
+    <value>Dine-in</value>
+  </data>
+  <data name="Ui.DineInEditCart" xml:space="preserve">
+    <value>Dine-in / edit cart</value>
+  </data>
+  <data name="Ui.DiscoverAPremiumDiningLifestyle" xml:space="preserve">
+    <value>Discover a premium dining lifestyle</value>
+  </data>
+  <data name="Ui.DiscoverOurDiverseMenuOfFreshDishesAndThoughtful" xml:space="preserve">
+    <value>Discover our diverse menu of fresh dishes and thoughtful service.</value>
+  </data>
+  <data name="Ui.DiscoverOurStory" xml:space="preserve">
+    <value>Discover our story</value>
+  </data>
+  <data name="Ui.DiscoverTheKDRestaurantDigitalExperience" xml:space="preserve">
+    <value>Discover the KD Restaurant digital experience</value>
+  </data>
+  <data name="Ui.DiscoverTheKDStory" xml:space="preserve">
+    <value>Discover the KD story</value>
+  </data>
+  <data name="Ui.Dish" xml:space="preserve">
+    <value>Dish</value>
+  </data>
+  <data name="Ui.DishCombo" xml:space="preserve">
+    <value>Dish / Combo</value>
+  </data>
+  <data name="Ui.DishInformationWillBeUpdated" xml:space="preserve">
+    <value>Dish information will be updated.</value>
+  </data>
+  <data name="Ui.DishPhoto" xml:space="preserve">
+    <value>Dish photo</value>
+  </data>
+  <data name="Ui.DishSuggestions" xml:space="preserve">
+    <value>Dish suggestions</value>
+  </data>
+  <data name="Ui.DomesticATMCard" xml:space="preserve">
+    <value>Domestic ATM card</value>
+  </data>
+  <data name="Ui.EachReservationOrderAndInvoiceIsStoredSeparately" xml:space="preserve">
+    <value>Each reservation, order and invoice is stored separately.</value>
+  </data>
+  <data name="Ui.EarnAndRedeemPointsAtKDRestaurant" xml:space="preserve">
+    <value>Earn and redeem points at KD Restaurant.</value>
+  </data>
+  <data name="Ui.EditProfile" xml:space="preserve">
+    <value>Edit profile</value>
+  </data>
+  <data name="Ui.Email" xml:space="preserve">
+    <value>Email</value>
+  </data>
+  <data name="Ui.EnjoyMemorableMomentsWithFamilyAndFriendsAlongWith" xml:space="preserve">
+    <value>Enjoy memorable moments with family and friends, along with carefully prepared dishes full of flavour.</value>
+  </data>
+  <data name="Ui.EnterACodeOrChooseAnOfferBelow" xml:space="preserve">
+    <value>Enter a code or choose an offer below</value>
+  </data>
+  <data name="Ui.EnterAnAddressWardOrDistrict" xml:space="preserve">
+    <value>Enter an address, ward or district...</value>
+  </data>
+  <data name="Ui.EnterOrChooseAPromotionCode" xml:space="preserve">
+    <value>Enter or choose a promotion code</value>
+  </data>
+  <data name="Ui.EnterTheNumberOfPointsToRedeem" xml:space="preserve">
+    <value>Enter the number of points to redeem</value>
+  </data>
+  <data name="Ui.EnterYourDetailsSoStaffCanConfirmYourReservation" xml:space="preserve">
+    <value>Enter your details so staff can confirm your reservation and prepare your dishes.</value>
+  </data>
+  <data name="Ui.EnterYourInternationalCardDetailsMoMoUsesPCIDSS" xml:space="preserve">
+    <value>Enter your international card details. MoMo uses PCI-DSS security standards.</value>
+  </data>
+  <data name="Ui.EstimatedPointsDiscountNotYetRedeemed" xml:space="preserve">
+    <value>Estimated points discount (not yet redeemed)</value>
+  </data>
+  <data name="Ui.EveryDestination" xml:space="preserve">
+    <value>Every destination.</value>
+  </data>
+  <data name="Ui.EveryOccasion" xml:space="preserve">
+    <value>every occasion.</value>
+  </data>
+  <data name="Ui.ExclusiveOffersForLoyalCustomers" xml:space="preserve">
+    <value>Exclusive offers for loyal customers</value>
+  </data>
+  <data name="Ui.ExperienceHighlights" xml:space="preserve">
+    <value>Experience highlights</value>
+  </data>
+  <data name="Ui.Explore" xml:space="preserve">
+    <value>Explore</value>
+  </data>
+  <data name="Ui.ExploreCombos" xml:space="preserve">
+    <value>Explore Combos</value>
+  </data>
+  <data name="Ui.ExploreKDRestaurantBranches" xml:space="preserve">
+    <value>Explore KD Restaurant branches</value>
+  </data>
+  <data name="Ui.ExploreTheDishesOnOurMenu" xml:space="preserve">
+    <value>Explore the dishes on our menu.</value>
+  </data>
+  <data name="Ui.ExploreTheFullMenu" xml:space="preserve">
+    <value>Explore the full menu</value>
+  </data>
+  <data name="Ui.ExploreTheMenu" xml:space="preserve">
+    <value>Explore the menu</value>
+  </data>
+  <data name="Ui.ExploreTheMenuWithOurAIAssistant" xml:space="preserve">
+    <value>Explore the menu with our AI assistant.</value>
+  </data>
+  <data name="Ui.FROMTHEKDKITCHEN" xml:space="preserve">
+    <value>FROM THE KD KITCHEN</value>
+  </data>
+  <data name="Ui.FilterHistory" xml:space="preserve">
+    <value>Filter history</value>
+  </data>
+  <data name="Ui.FinalStep" xml:space="preserve">
+    <value>Final step</value>
+  </data>
+  <data name="Ui.FindARestaurant" xml:space="preserve">
+    <value>Find a restaurant</value>
+  </data>
+  <data name="Ui.FirstName" xml:space="preserve">
+    <value>First name</value>
+  </data>
+  <data name="Ui.FlavourDelivered" xml:space="preserve">
+    <value>Flavour, delivered</value>
+  </data>
+  <data name="Ui.FlavourServiceOrPairingSuggestions" xml:space="preserve">
+    <value>Flavour, service or pairing suggestions...</value>
+  </data>
+  <data name="Ui.FlavoursFor" xml:space="preserve">
+    <value>Flavours for</value>
+  </data>
+  <data name="Ui.FlexibleSpacesForIntimateGatheringsDatesOrBusinessEvents" xml:space="preserve">
+    <value>Flexible spaces for intimate gatherings, dates or business events.</value>
+  </data>
+  <data name="Ui.ForExampleAPrivateRoomOrBirthdayDecorations" xml:space="preserve">
+    <value>For example: a private room or birthday decorations...</value>
+  </data>
+  <data name="Ui.ForThePeople" xml:space="preserve">
+    <value>for the people</value>
+  </data>
+  <data name="Ui.ForYou" xml:space="preserve">
+    <value>For you</value>
+  </data>
+  <data name="Ui.ForgotYourPasswordContactAnAdministrator" xml:space="preserve">
+    <value>Forgot your password? Contact an administrator</value>
+  </data>
+  <data name="Ui.FromDiningWithUsToEnjoyingAMealAt" xml:space="preserve">
+    <value>From dining with us to enjoying a meal at home, choose the experience that suits you.</value>
+  </data>
+  <data name="Ui.FromIngredientsAndSettingToServiceEveryDetailIs" xml:space="preserve">
+    <value>From ingredients and setting to service, every detail is designed to make your visit special.</value>
+  </data>
+  <data name="Ui.FromOurStoryToYourVisitFindEverythingYou" xml:space="preserve">
+    <value>From our story to your visit, find everything you need to get in touch.</value>
+  </data>
+  <data name="Ui.FullName" xml:space="preserve">
+    <value>Full name *</value>
+  </data>
+  <data name="Ui.FullName2" xml:space="preserve">
+    <value>Full name</value>
+  </data>
+  <data name="Ui.GoodsAtAgreedSellingPrices" xml:space="preserve">
+    <value>Goods at agreed selling prices</value>
+  </data>
+  <data name="Ui.GoodsTotal" xml:space="preserve">
+    <value>Goods total</value>
+  </data>
+  <data name="Ui.GroupSize" xml:space="preserve">
+    <value>Group size</value>
+  </data>
+  <data name="Ui.GuestName" xml:space="preserve">
+    <value>Guest name</value>
+  </data>
+  <data name="Ui.GuestReviews" xml:space="preserve">
+    <value>Guest reviews</value>
+  </data>
+  <data name="Ui.Guests" xml:space="preserve">
+    <value>Guests *</value>
+  </data>
+  <data name="Ui.HappeningNow" xml:space="preserve">
+    <value>happening now.</value>
+  </data>
+  <data name="Ui.HelloWouldYouLikeHelpWithDishesCombosOr" xml:space="preserve">
+    <value>Hello! Would you like help with dishes, Combos or delivery fees?</value>
+  </data>
+  <data name="Ui.HistoryPagination" xml:space="preserve">
+    <value>History pagination</value>
+  </data>
+  <data name="Ui.Home" xml:space="preserve">
+    <value>Home</value>
+  </data>
+  <data name="Ui.HomeDelivery" xml:space="preserve">
+    <value>Home delivery</value>
+  </data>
+  <data name="Ui.HomeDelivery2" xml:space="preserve">
+    <value>Home delivery</value>
+  </data>
+  <data name="Ui.IfTheOutcomeIsUnclearDoNotCreateAnother" xml:space="preserve">
+    <value>If the outcome is unclear, do not create another payment or switch methods. Reload the page or contact the restaurant.</value>
+  </data>
+  <data name="Ui.InterfaceBasedOn" xml:space="preserve">
+    <value>Interface based on</value>
+  </data>
+  <data name="Ui.KDChef" xml:space="preserve">
+    <value>KD chef</value>
+  </data>
+  <data name="Ui.KDLoyaltyMembershipCard" xml:space="preserve">
+    <value>KD Loyalty membership card</value>
+  </data>
+  <data name="Ui.KDRESTAURANTPAYMENT" xml:space="preserve">
+    <value>KD RESTAURANT - PAYMENT</value>
+  </data>
+  <data name="Ui.KDRESTAURANTTHEARTOFDINING" xml:space="preserve">
+    <value>KD RESTAURANT - THE ART OF DINING</value>
+  </data>
+  <data name="Ui.KDRestaurantAssistant" xml:space="preserve">
+    <value>KD Restaurant assistant</value>
+  </data>
+  <data name="Ui.KDRestaurantBranchMap" xml:space="preserve">
+    <value>KD Restaurant branch map</value>
+  </data>
+  <data name="Ui.KDRestaurantDiningAssistant" xml:space="preserve">
+    <value>KD Restaurant dining assistant</value>
+  </data>
+  <data name="Ui.KDRestaurantHome" xml:space="preserve">
+    <value>KD Restaurant - Home</value>
+  </data>
+  <data name="Ui.KDRestaurantInformation" xml:space="preserve">
+    <value>KD Restaurant information</value>
+  </data>
+  <data name="Ui.KDRestaurantServices" xml:space="preserve">
+    <value>KD Restaurant services</value>
+  </data>
+  <data name="Ui.KeepYourDetailsUpToDateForABetter" xml:space="preserve">
+    <value>Keep your details up to date for a better experience</value>
+  </data>
+  <data name="Ui.LastName" xml:space="preserve">
+    <value>Last name</value>
+  </data>
+  <data name="Ui.LetKDHelp" xml:space="preserve">
+    <value>Let KD help.</value>
+  </data>
+  <data name="Ui.LineTotal" xml:space="preserve">
+    <value>Line total</value>
+  </data>
+  <data name="Ui.LoadingWeather" xml:space="preserve">
+    <value>Loading weather</value>
+  </data>
+  <data name="Ui.MainHotline" xml:space="preserve">
+    <value>Main hotline</value>
+  </data>
+  <data name="Ui.MainNavigation" xml:space="preserve">
+    <value>Main navigation</value>
+  </data>
+  <data name="Ui.ManageDeliveryOrder" xml:space="preserve">
+    <value>Manage delivery order</value>
+  </data>
+  <data name="Ui.ManageReservationsAcrossAllBranches" xml:space="preserve">
+    <value>Manage reservations across all branches</value>
+  </data>
+  <data name="Ui.ManagementDashboardAccessForAuthorisedStaff" xml:space="preserve">
+    <value>Management dashboard access for authorised staff</value>
+  </data>
+  <data name="Ui.ManyFlavours" xml:space="preserve">
+    <value>Many flavours.</value>
+  </data>
+  <data name="Ui.Member" xml:space="preserve">
+    <value>Member</value>
+  </data>
+  <data name="Ui.MembershipCard" xml:space="preserve">
+    <value>Membership card</value>
+  </data>
+  <data name="Ui.MemorableMoments" xml:space="preserve">
+    <value>Memorable moments.</value>
+  </data>
+  <data name="Ui.Menu" xml:space="preserve">
+    <value>Menu</value>
+  </data>
+  <data name="Ui.Menu2" xml:space="preserve">
+    <value>Menu</value>
+  </data>
+  <data name="Ui.MenuPagination" xml:space="preserve">
+    <value>Menu pagination</value>
+  </data>
+  <data name="Ui.MessageToTheRestaurant" xml:space="preserve">
+    <value>Message to the restaurant</value>
+  </data>
+  <data name="Ui.Method" xml:space="preserve">
+    <value>Method</value>
+  </data>
+  <data name="Ui.Minimise" xml:space="preserve">
+    <value>Minimise</value>
+  </data>
+  <data name="Ui.MinimiseChat" xml:space="preserve">
+    <value>Minimise chat</value>
+  </data>
+  <data name="Ui.MoMoPaymentGateway" xml:space="preserve">
+    <value>MoMo payment gateway</value>
+  </data>
+  <data name="Ui.MoMoWallet" xml:space="preserve">
+    <value>MoMo wallet</value>
+  </data>
+  <data name="Ui.MoreThanAMeal" xml:space="preserve">
+    <value>More than a meal.</value>
+  </data>
+  <data name="Ui.MyDeliveryOrders" xml:space="preserve">
+    <value>My delivery orders</value>
+  </data>
+  <data name="Ui.MyProfile" xml:space="preserve">
+    <value>My profile</value>
+  </data>
+  <data name="Ui.MyReservations" xml:space="preserve">
+    <value>My reservations</value>
+  </data>
+  <data name="Ui.NewConversation" xml:space="preserve">
+    <value>New conversation</value>
+  </data>
+  <data name="Ui.NewHere" xml:space="preserve">
+    <value>New here?</value>
+  </data>
+  <data name="Ui.NewReservation" xml:space="preserve">
+    <value>New reservation</value>
+  </data>
+  <data name="Ui.NextBanner" xml:space="preserve">
+    <value>Next banner</value>
+  </data>
+  <data name="Ui.NextPage" xml:space="preserve">
+    <value>Next page</value>
+  </data>
+  <data name="Ui.NguyNVNA" xml:space="preserve">
+    <value>Nguyễn Văn A</value>
+  </data>
+  <data name="Ui.NoBranchIsAcceptingDeliveryOrders" xml:space="preserve">
+    <value>No branch is accepting delivery orders</value>
+  </data>
+  <data name="Ui.NoCategory" xml:space="preserve">
+    <value>No category</value>
+  </data>
+  <data name="Ui.NoDishesOrdered" xml:space="preserve">
+    <value>No dishes ordered</value>
+  </data>
+  <data name="Ui.NoMatchingCombos" xml:space="preserve">
+    <value>No matching Combos</value>
+  </data>
+  <data name="Ui.NoMatchingReservations" xml:space="preserve">
+    <value>No matching reservations</value>
+  </data>
+  <data name="Ui.NoPointsTransactionsYet" xml:space="preserve">
+    <value>No points transactions yet.</value>
+  </data>
+  <data name="Ui.NoRequestsYet" xml:space="preserve">
+    <value>No requests yet.</value>
+  </data>
+  <data name="Ui.NoReviewsYet" xml:space="preserve">
+    <value>No reviews yet</value>
+  </data>
+  <data name="Ui.NotAMemberYet" xml:space="preserve">
+    <value>Not a member yet?</value>
+  </data>
+  <data name="Ui.NotSelected" xml:space="preserve">
+    <value>Not selected</value>
+  </data>
+  <data name="Ui.NotSureWhatToChoose" xml:space="preserve">
+    <value>Not sure what to choose?</value>
+  </data>
+  <data name="Ui.NotYetPaidStaffWillAssistYouAndCollect" xml:space="preserve">
+    <value>Not yet paid. Staff will assist you and collect payment at the restaurant.</value>
+  </data>
+  <data name="Ui.Notes" xml:space="preserve">
+    <value>Notes</value>
+  </data>
+  <data name="Ui.NumberOfGuests" xml:space="preserve">
+    <value>Number of guests</value>
+  </data>
+  <data name="Ui.Offers" xml:space="preserve">
+    <value>Offers</value>
+  </data>
+  <data name="Ui.OffersAreRecheckedWhenYouSubmitTheOrderMembership" xml:space="preserve">
+    <value>Offers are rechecked when you submit the order. Membership points are selected at checkout.</value>
+  </data>
+  <data name="Ui.OneChoice" xml:space="preserve">
+    <value>One choice.</value>
+  </data>
+  <data name="Ui.OnlinePaymentBasedOnTheGoodsPromotionAndPoints" xml:space="preserve">
+    <value>Online payment based on the goods, promotion and points verified by the server. Payment is only recorded after valid evidence is verified.</value>
+  </data>
+  <data name="Ui.OnlyCodesValidForDeliveryBothServiceTypesAnd" xml:space="preserve">
+    <value>Only codes valid for delivery/both service types and eligible products apply.</value>
+  </data>
+  <data name="Ui.OpenNavigationMenu" xml:space="preserve">
+    <value>Open navigation menu</value>
+  </data>
+  <data name="Ui.OpenTheOptionsAboveToChooseYourBudgetGroup" xml:space="preserve">
+    <value>Open the options above to choose your budget, group size and branch. This is advice only; no order has been placed.</value>
+  </data>
+  <data name="Ui.OpeningDays" xml:space="preserve">
+    <value>Opening days</value>
+  </data>
+  <data name="Ui.OpeningHours" xml:space="preserve">
+    <value>Opening hours</value>
+  </data>
+  <data name="Ui.OpeningHours2" xml:space="preserve">
+    <value>Opening hours</value>
+  </data>
+  <data name="Ui.OpeningSchedule" xml:space="preserve">
+    <value>Opening schedule</value>
+  </data>
+  <data name="Ui.OrderCompletion" xml:space="preserve">
+    <value>Order completion</value>
+  </data>
+  <data name="Ui.OrderDish" xml:space="preserve">
+    <value>Order dish</value>
+  </data>
+  <data name="Ui.OrderOnlineToReceiveConfirmationAndEarnMemberPoints" xml:space="preserve">
+    <value>Order online to receive confirmation and earn member points. Reviews are moderated within 24 business hours.</value>
+  </data>
+  <data name="Ui.OrderPromotion" xml:space="preserve">
+    <value>Order promotion</value>
+  </data>
+  <data name="Ui.OrderPromotionDiscount" xml:space="preserve">
+    <value>Order promotion discount</value>
+  </data>
+  <data name="Ui.OrderReference" xml:space="preserve">
+    <value>Order reference</value>
+  </data>
+  <data name="Ui.OrderStatus" xml:space="preserve">
+    <value>Order status</value>
+  </data>
+  <data name="Ui.OrdersForThisReservation" xml:space="preserve">
+    <value>Orders for this reservation</value>
+  </data>
+  <data name="Ui.OriginalCurrentAccountingMethod" xml:space="preserve">
+    <value>Original / current accounting method</value>
+  </data>
+  <data name="Ui.OriginalGoodsTotalBeforePromotions" xml:space="preserve">
+    <value>Original goods total before promotions</value>
+  </data>
+  <data name="Ui.OriginalPriceSnapshot" xml:space="preserve">
+    <value>Original price snapshot</value>
+  </data>
+  <data name="Ui.OriginalReturnURLEnterOnlyHere" xml:space="preserve">
+    <value>Original Return URL (enter only here)</value>
+  </data>
+  <data name="Ui.OurRestaurants" xml:space="preserve">
+    <value>Our restaurants</value>
+  </data>
+  <data name="Ui.OurStory" xml:space="preserve">
+    <value>Our story</value>
+  </data>
+  <data name="Ui.OurTeamIsHereToHelpYouPersonaliseYour" xml:space="preserve">
+    <value>Our team is here to help you personalise your dining experience.</value>
+  </data>
+  <data name="Ui.OurValues" xml:space="preserve">
+    <value>Our values</value>
+  </data>
+  <data name="Ui.PNGJPGUpTo2MB" xml:space="preserve">
+    <value>PNG/JPG up to 2 MB</value>
+  </data>
+  <data name="Ui.Password" xml:space="preserve">
+    <value>Password</value>
+  </data>
+  <data name="Ui.PauseBannerRotation" xml:space="preserve">
+    <value>Pause banner rotation</value>
+  </data>
+  <data name="Ui.PayAtTheRestaurant" xml:space="preserve">
+    <value>Pay at the restaurant</value>
+  </data>
+  <data name="Ui.PayAtTheRestaurant2" xml:space="preserve">
+    <value>Pay at the restaurant</value>
+  </data>
+  <data name="Ui.PayCheckResult" xml:space="preserve">
+    <value>Pay / check result</value>
+  </data>
+  <data name="Ui.PayTheEntireOrderTheAmountCannotBeChanged" xml:space="preserve">
+    <value>Pay the entire order. The amount cannot be changed or split here. Completion requires valid payment evidence verified by the server.</value>
+  </data>
+  <data name="Ui.PayableAfterPoints" xml:space="preserve">
+    <value>Payable after points</value>
+  </data>
+  <data name="Ui.Payment" xml:space="preserve">
+    <value>Payment</value>
+  </data>
+  <data name="Ui.Payment2" xml:space="preserve">
+    <value>Payment:</value>
+  </data>
+  <data name="Ui.PaymentHasBeenVerified" xml:space="preserve">
+    <value>Payment has been verified.</value>
+  </data>
+  <data name="Ui.PaymentMethod" xml:space="preserve">
+    <value>Payment method</value>
+  </data>
+  <data name="Ui.PaymentStatusIsNotYetVerifiedFurtherPaymentIs" xml:space="preserve">
+    <value>Payment status is not yet verified. Further payment is temporarily locked to prevent duplicate collection.</value>
+  </data>
+  <data name="Ui.PendingOrUnderReviewDoNotPayAgainCompletion" xml:space="preserve">
+    <value>Pending or under review: do not pay again. Completion requires valid payment evidence verified by the server.</value>
+  </data>
+  <data name="Ui.PersonalInformation" xml:space="preserve">
+    <value>Personal information</value>
+  </data>
+  <data name="Ui.PersonalService" xml:space="preserve">
+    <value>Personal service</value>
+  </data>
+  <data name="Ui.Phone" xml:space="preserve">
+    <value>Phone</value>
+  </data>
+  <data name="Ui.PhoneNumber" xml:space="preserve">
+    <value>Phone number</value>
+  </data>
+  <data name="Ui.PhoneNumber2" xml:space="preserve">
+    <value>Phone number *</value>
+  </data>
+  <data name="Ui.PlaceANewOrder" xml:space="preserve">
+    <value>Place a new order</value>
+  </data>
+  <data name="Ui.PlaceReservationContinueWithSelectedMethod" xml:space="preserve">
+    <value>Place reservation - continue with selected method</value>
+  </data>
+  <data name="Ui.Please" xml:space="preserve">
+    <value>Please</value>
+  </data>
+  <data name="Ui.PleaseChooseAnotherBranchOrExploreIndividualDishes" xml:space="preserve">
+    <value>Please choose another branch or explore individual dishes.</value>
+  </data>
+  <data name="Ui.PleaseChooseDineInOrReturnLater" xml:space="preserve">
+    <value>Please choose dine-in or return later.</value>
+  </data>
+  <data name="Ui.PointsDiscountAlreadyRedeemed" xml:space="preserve">
+    <value>Points discount already redeemed</value>
+  </data>
+  <data name="Ui.PointsHaveAlreadyBeenRecordedInTheLedgerDo" xml:space="preserve">
+    <value>Points have already been recorded in the Ledger. Do not change the snapshot or switch to cash/bank transfer without the required handling process.</value>
+  </data>
+  <data name="Ui.PointsRedemption" xml:space="preserve">
+    <value>Points redemption</value>
+  </data>
+  <data name="Ui.PointsToRedeem" xml:space="preserve">
+    <value>Points to redeem</value>
+  </data>
+  <data name="Ui.PreparingServerSideVerification" xml:space="preserve">
+    <value>Preparing server-side verification.</value>
+  </data>
+  <data name="Ui.PreparingToRedirectToThePaymentGatewayDoNot" xml:space="preserve">
+    <value>Preparing to redirect to the payment gateway. Do not submit again...</value>
+  </data>
+  <data name="Ui.PreviousBanner" xml:space="preserve">
+    <value>Previous banner</value>
+  </data>
+  <data name="Ui.PreviousPage" xml:space="preserve">
+    <value>Previous page</value>
+  </data>
+  <data name="Ui.PriceInCart" xml:space="preserve">
+    <value>Price in cart</value>
+  </data>
+  <data name="Ui.PricesAndAvailabilityAreRecheckedByTheServerWhen" xml:space="preserve">
+    <value>Prices and availability are rechecked by the server when quoting delivery and placing the order.</value>
+  </data>
+  <data name="Ui.PricesIncludeTableServiceDisplayedDiscountsApplyToOnline" xml:space="preserve">
+    <value>Prices include table service. Displayed discounts apply to online orders.</value>
+  </data>
+  <data name="Ui.ProcessingPleaseDoNotSubmitAgain" xml:space="preserve">
+    <value>Processing. Please do not submit again...</value>
+  </data>
+  <data name="Ui.Promotion" xml:space="preserve">
+    <value>Promotion</value>
+  </data>
+  <data name="Ui.PromotionBranch" xml:space="preserve">
+    <value>Promotion branch</value>
+  </data>
+  <data name="Ui.PromotionCode" xml:space="preserve">
+    <value>Promotion code</value>
+  </data>
+  <data name="Ui.PromotionsAreLockedOnceTheOrderIsPaidVoided" xml:space="preserve">
+    <value>Promotions are locked once the order is paid, voided, the reservation has ended or a payment is being processed.</value>
+  </data>
+  <data name="Ui.Quantity" xml:space="preserve">
+    <value>Quantity</value>
+  </data>
+  <data name="Ui.QuickAssistance" xml:space="preserve">
+    <value>Quick assistance</value>
+  </data>
+  <data name="Ui.QuickContact" xml:space="preserve">
+    <value>Quick contact</value>
+  </data>
+  <data name="Ui.QuickRegistrationIn60Seconds" xml:space="preserve">
+    <value>Quick registration in 60 seconds</value>
+  </data>
+  <data name="Ui.RESERVATIONDETAILS" xml:space="preserve">
+    <value>RESERVATION DETAILS</value>
+  </data>
+  <data name="Ui.RESERVATIONREQUESTRECEIVED" xml:space="preserve">
+    <value>RESERVATION REQUEST RECEIVED</value>
+  </data>
+  <data name="Ui.Rating15" xml:space="preserve">
+    <value>Rating (1-5)</value>
+  </data>
+  <data name="Ui.Reason" xml:space="preserve">
+    <value>Reason</value>
+  </data>
+  <data name="Ui.ReceiptCollectedAwaitingApplicationReview" xml:space="preserve">
+    <value>Receipt collected, awaiting application/review</value>
+  </data>
+  <data name="Ui.ReceiptHistory" xml:space="preserve">
+    <value>Receipt history</value>
+  </data>
+  <data name="Ui.ReceiptHistorySIMULATION" xml:space="preserve">
+    <value>Receipt history - SIMULATION</value>
+  </data>
+  <data name="Ui.ReceivePersonalisedOffersAndGifts" xml:space="preserve">
+    <value>Receive personalised offers and gifts</value>
+  </data>
+  <data name="Ui.RecentActivity" xml:space="preserve">
+    <value>Recent activity</value>
+  </data>
+  <data name="Ui.Recipient" xml:space="preserve">
+    <value>Recipient</value>
+  </data>
+  <data name="Ui.RecipientName" xml:space="preserve">
+    <value>Recipient name</value>
+  </data>
+  <data name="Ui.RecordedPayment" xml:space="preserve">
+    <value>Recorded payment</value>
+  </data>
+  <data name="Ui.RecoverSandboxDemoReturnResult" xml:space="preserve">
+    <value>Recover SandboxDemo Return result</value>
+  </data>
+  <data name="Ui.Reference" xml:space="preserve">
+    <value>Reference</value>
+  </data>
+  <data name="Ui.RefinedFlavours" xml:space="preserve">
+    <value>Refined flavours.</value>
+  </data>
+  <data name="Ui.RefreshStatus" xml:space="preserve">
+    <value>Refresh status</value>
+  </data>
+  <data name="Ui.Refund" xml:space="preserve">
+    <value>Refund:</value>
+  </data>
+  <data name="Ui.Register" xml:space="preserve">
+    <value>Register</value>
+  </data>
+  <data name="Ui.Register2" xml:space="preserve">
+    <value>Register</value>
+  </data>
+  <data name="Ui.RegisterNow" xml:space="preserve">
+    <value>Register now</value>
+  </data>
+  <data name="Ui.RemainingAmountDue" xml:space="preserve">
+    <value>Remaining amount due</value>
+  </data>
+  <data name="Ui.RemoveCode" xml:space="preserve">
+    <value>Remove code</value>
+  </data>
+  <data name="Ui.RemoveItem" xml:space="preserve">
+    <value>Remove item</value>
+  </data>
+  <data name="Ui.RemoveTheCodeFromYourCartToContinueWithout" xml:space="preserve">
+    <value>Remove the code from your cart to continue without a promotion</value>
+  </data>
+  <data name="Ui.ReopenURL" xml:space="preserve">
+    <value>Reopen URL</value>
+  </data>
+  <data name="Ui.RequestReference" xml:space="preserve">
+    <value>Request reference</value>
+  </data>
+  <data name="Ui.RequestedAmountNotASuccessfulReceipt" xml:space="preserve">
+    <value>Requested amount, not a successful receipt.</value>
+  </data>
+  <data name="Ui.RequestedTransactionAmount" xml:space="preserve">
+    <value>Requested transaction amount</value>
+  </data>
+  <data name="Ui.ReservationAndOrderHistory" xml:space="preserve">
+    <value>Reservation and order history</value>
+  </data>
+  <data name="Ui.ReservationDetailsLabel" xml:space="preserve">
+    <value>Reservation details</value>
+  </data>
+  <data name="Ui.ReservationHistory" xml:space="preserve">
+    <value>Reservation history</value>
+  </data>
+  <data name="Ui.ReservationPayment" xml:space="preserve">
+    <value>Reservation payment</value>
+  </data>
+  <data name="Ui.ReservationPlacedSuccessfully" xml:space="preserve">
+    <value>Reservation placed successfully!</value>
+  </data>
+  <data name="Ui.ReserveATableAndEnjoyYourFavouriteDishesWith" xml:space="preserve">
+    <value>Reserve a table and enjoy your favourite dishes with us.</value>
+  </data>
+  <data name="Ui.ReserveATableAndMakeTimeForEachOther" xml:space="preserve">
+    <value>Reserve a table and make time for each other.</value>
+  </data>
+  <data name="Ui.ReserveATableOnlyWithoutOrderingDishesKeepItems" xml:space="preserve">
+    <value>Reserve a table only, without ordering dishes (keep items in cart)</value>
+  </data>
+  <data name="Ui.Reset" xml:space="preserve">
+    <value>Reset</value>
+  </data>
+  <data name="Ui.ResponseWithin24Hours" xml:space="preserve">
+    <value>Response within 24 hours</value>
+  </data>
+  <data name="Ui.RestaurantDiningSpace" xml:space="preserve">
+    <value>Restaurant dining space</value>
+  </data>
+  <data name="Ui.RestaurantOffersAndInformation" xml:space="preserve">
+    <value>Restaurant offers and information</value>
+  </data>
+  <data name="Ui.ReviewYourBookingAndPayment" xml:space="preserve">
+    <value>Review your booking and payment</value>
+  </data>
+  <data name="Ui.ReviewYourItemsAddressAndTotalChooseCODOr" xml:space="preserve">
+    <value>Review your items, address and total. Choose COD or VNPAY.</value>
+  </data>
+  <data name="Ui.ReviewYourReservationDishesAndPaymentMethodBeforeContinuing" xml:space="preserve">
+    <value>Review your reservation, dishes and payment method before continuing.</value>
+  </data>
+  <data name="Ui.ReviewsAreModeratedToMaintainOurCommunityStandards" xml:space="preserve">
+    <value>Reviews are moderated to maintain our community standards.</value>
+  </data>
+  <data name="Ui.SEEYOUATKD" xml:space="preserve">
+    <value>SEE YOU AT KD</value>
+  </data>
+  <data name="Ui.SEPARATEORDER" xml:space="preserve">
+    <value>SEPARATE ORDER</value>
+  </data>
+  <data name="Ui.SUGGESTIONSFORYOURTASTE" xml:space="preserve">
+    <value>SUGGESTIONS FOR YOUR TASTE</value>
+  </data>
+  <data name="Ui.SandboxDemoIsEnabledTheServerMayAlsoVerifyA" xml:space="preserve">
+    <value>SandboxDemo is enabled: the server may also verify a correctly signed Return. This is separate Sandbox Return evidence, not an IPN.</value>
+  </data>
+  <data name="Ui.SaveChanges" xml:space="preserve">
+    <value>Save changes</value>
+  </data>
+  <data name="Ui.ScheduledDelivery" xml:space="preserve">
+    <value>Scheduled delivery</value>
+  </data>
+  <data name="Ui.Search" xml:space="preserve">
+    <value>Search</value>
+  </data>
+  <data name="Ui.SeasonalIngredientsCheckedDailyToPreserveTheirFlavour" xml:space="preserve">
+    <value>Seasonal ingredients, checked daily to preserve their flavour.</value>
+  </data>
+  <data name="Ui.SelectABranch" xml:space="preserve">
+    <value>Select a branch</value>
+  </data>
+  <data name="Ui.SelectAPromotion" xml:space="preserve">
+    <value>Select a promotion</value>
+  </data>
+  <data name="Ui.SelectBranch" xml:space="preserve">
+    <value>-- Select branch --</value>
+  </data>
+  <data name="Ui.SelectRestaurant" xml:space="preserve">
+    <value>Select restaurant *</value>
+  </data>
+  <data name="Ui.SelectedCode" xml:space="preserve">
+    <value>Selected code:</value>
+  </data>
+  <data name="Ui.SelectedDishes" xml:space="preserve">
+    <value>Selected dishes</value>
+  </data>
+  <data name="Ui.SelectedIngredients" xml:space="preserve">
+    <value>Selected ingredients</value>
+  </data>
+  <data name="Ui.SelectedItems" xml:space="preserve">
+    <value>Selected items</value>
+  </data>
+  <data name="Ui.SellingPrice" xml:space="preserve">
+    <value>Selling price</value>
+  </data>
+  <data name="Ui.SellingPriceSnapshot" xml:space="preserve">
+    <value>Selling price snapshot</value>
+  </data>
+  <data name="Ui.Send" xml:space="preserve">
+    <value>Send</value>
+  </data>
+  <data name="Ui.SendARequest" xml:space="preserve">
+    <value>Send a request</value>
+  </data>
+  <data name="Ui.SendMessage" xml:space="preserve">
+    <value>Send message</value>
+  </data>
+  <data name="Ui.SendUsAMessageForReservationSupportFeedbackOr" xml:space="preserve">
+    <value>Send us a message for reservation support, feedback or partnership enquiries.</value>
+  </data>
+  <data name="Ui.ServiceType" xml:space="preserve">
+    <value>Service type</value>
+  </data>
+  <data name="Ui.ServiceType2" xml:space="preserve">
+    <value>Service type</value>
+  </data>
+  <data name="Ui.ShareYourExperience" xml:space="preserve">
+    <value>Share your experience</value>
+  </data>
+  <data name="Ui.ShowingUpTo100RecentOrders" xml:space="preserve">
+    <value>Showing up to 100 recent orders.</value>
+  </data>
+  <data name="Ui.SignIn" xml:space="preserve">
+    <value>Sign in</value>
+  </data>
+  <data name="Ui.SignIn2" xml:space="preserve">
+    <value>sign in</value>
+  </data>
+  <data name="Ui.SignInAndVisit" xml:space="preserve">
+    <value>Sign in and visit</value>
+  </data>
+  <data name="Ui.SignInNow" xml:space="preserve">
+    <value>Sign in now</value>
+  </data>
+  <data name="Ui.SignInWithTheAccountThatOwnsThisOrder" xml:space="preserve">
+    <value>Sign in with the account that owns this order to view the result. For counter QR payments, please ask staff to check.</value>
+  </data>
+  <data name="Ui.SignOut" xml:space="preserve">
+    <value>Sign out</value>
+  </data>
+  <data name="Ui.SkipNavigation" xml:space="preserve">
+    <value>Skip navigation</value>
+  </data>
+  <data name="Ui.StaffMemberTime" xml:space="preserve">
+    <value>Staff member / time</value>
+  </data>
+  <data name="Ui.StaffWillContactYouWithin15MinutesAfterYour" xml:space="preserve">
+    <value>Staff will contact you within 15 minutes after your request is submitted.</value>
+  </data>
+  <data name="Ui.StartANewConversation" xml:space="preserve">
+    <value>Start a new conversation</value>
+  </data>
+  <data name="Ui.Status" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="Ui.SubmitReview" xml:space="preserve">
+    <value>Submit review</value>
+  </data>
+  <data name="Ui.Subtotal" xml:space="preserve">
+    <value>Subtotal</value>
+  </data>
+  <data name="Ui.Suggested" xml:space="preserve">
+    <value>Suggested</value>
+  </data>
+  <data name="Ui.SuggestionsJustForYou" xml:space="preserve">
+    <value>Suggestions just for you</value>
+  </data>
+  <data name="Ui.SwitchLightOrDarkTheme" xml:space="preserve">
+    <value>Switch light or dark theme</value>
+  </data>
+  <data name="Ui.THEKDRESTAURANTSTORY" xml:space="preserve">
+    <value>THE KD RESTAURANT STORY</value>
+  </data>
+  <data name="Ui.TableReservationOnlyNoDishesOrderedNoPaymentRequest" xml:space="preserve">
+    <value>Table reservation only; no dishes ordered. No payment request has been created.</value>
+  </data>
+  <data name="Ui.TellOurGeminiAIAssistantYourBudgetGroupSize" xml:space="preserve">
+    <value>Tell our Gemini AI assistant your budget, group size or preferences. Explore dishes and Combos, and prepare a reservation or delivery through checkout.</value>
+  </data>
+  <data name="Ui.TheArtOfDiningWeather" xml:space="preserve">
+    <value>The Art of Dining - Weather:</value>
+  </data>
+  <data name="Ui.TheBannerImageCouldNotBeLoaded" xml:space="preserve">
+    <value>The banner image could not be loaded.</value>
+  </data>
+  <data name="Ui.TheComboPriceIncludesTheComponentsListedBelow" xml:space="preserve">
+    <value>The Combo price includes the components listed below.</value>
+  </data>
+  <data name="Ui.TheMenuIsBeingUpdatedPleaseCheckBackSoon" xml:space="preserve">
+    <value>The menu is being updated. Please check back soon.</value>
+  </data>
+  <data name="Ui.TheOrderHasBeenFullyPaid" xml:space="preserve">
+    <value>The order has been fully paid.</value>
+  </data>
+  <data name="Ui.TheOrderPaymentTotalRequiresASeparateReview" xml:space="preserve">
+    <value>The order payment total requires a separate review.</value>
+  </data>
+  <data name="Ui.ThePaymentOutcomeCouldNotBeCheckedViewYour" xml:space="preserve">
+    <value>The payment outcome could not be checked. View your reservation or contact the restaurant; do not pay again.</value>
+  </data>
+  <data name="Ui.TheResultIsUpdatedAfterTheServerVerifiesIt" xml:space="preserve">
+    <value>The result is updated after the server verifies it with the payment gateway. Keep your reservation reference for assistance.</value>
+  </data>
+  <data name="Ui.ThereAreNoActiveBannersToDisplay" xml:space="preserve">
+    <value>There are no active banners to display.</value>
+  </data>
+  <data name="Ui.ThereAreNoAvailableBranchesToDisplay" xml:space="preserve">
+    <value>There are no available branches to display.</value>
+  </data>
+  <data name="Ui.ThereAreNoDishesToDisplay" xml:space="preserve">
+    <value>There are no dishes to display.</value>
+  </data>
+  <data name="Ui.ThereAreNoEligibleOffersForThisOrderAnd" xml:space="preserve">
+    <value>There are no eligible offers for this order and branch.</value>
+  </data>
+  <data name="Ui.ThereAreNoFeaturedDishesToDisplay" xml:space="preserve">
+    <value>There are no featured dishes to display.</value>
+  </data>
+  <data name="Ui.ThereAreNoPublicOffersRunningAtTheMoment" xml:space="preserve">
+    <value>There are no public offers running at the moment.</value>
+  </data>
+  <data name="Ui.ThisOrderHasBeenVoided" xml:space="preserve">
+    <value>This order has been voided.</value>
+  </data>
+  <data name="Ui.ThisQuoteHasExpiredRecalculateToVerifyConditionsAnd" xml:space="preserve">
+    <value>This quote has expired. Recalculate to verify conditions and the updated amount before paying.</value>
+  </data>
+  <data name="Ui.ThisStepOnlySavesADraftSelectAMethod" xml:space="preserve">
+    <value>This step only saves a draft. Select a method and click Place reservation on the next step to submit your request.</value>
+  </data>
+  <data name="Ui.ThoughtfulDetailsInEveryMoment" xml:space="preserve">
+    <value>Thoughtful details in every moment</value>
+  </data>
+  <data name="Ui.Time" xml:space="preserve">
+    <value>Time</value>
+  </data>
+  <data name="Ui.Time2" xml:space="preserve">
+    <value>Time</value>
+  </data>
+  <data name="Ui.TimeSlot" xml:space="preserve">
+    <value>Time slot *</value>
+  </data>
+  <data name="Ui.TimeTogether" xml:space="preserve">
+    <value>Time together.</value>
+  </data>
+  <data name="Ui.TimeUTC7" xml:space="preserve">
+    <value>Time (UTC+7)</value>
+  </data>
+  <data name="Ui.ToActivateKDLoyaltyAndUsePointsOnFuture" xml:space="preserve">
+    <value>to activate KD Loyalty and use points on future orders.</value>
+  </data>
+  <data name="Ui.ToApplyACodeYourCartWillBePreserved" xml:space="preserve">
+    <value>to apply a code. Your cart will be preserved.</value>
+  </data>
+  <data name="Ui.ToUseAPromotionCode" xml:space="preserve">
+    <value>to use a promotion code.</value>
+  </data>
+  <data name="Ui.TotalAfterDiscounts" xml:space="preserve">
+    <value>Total after discounts</value>
+  </data>
+  <data name="Ui.TotalBudgetVND" xml:space="preserve">
+    <value>Total budget (VND)</value>
+  </data>
+  <data name="Ui.TotalCollectedPending" xml:space="preserve">
+    <value>Total collected / pending</value>
+  </data>
+  <data name="Ui.TotalDue" xml:space="preserve">
+    <value>Total due</value>
+  </data>
+  <data name="Ui.TotalObligationAtAgreedSellingPrices" xml:space="preserve">
+    <value>Total obligation at agreed selling prices:</value>
+  </data>
+  <data name="Ui.TotalPayable" xml:space="preserve">
+    <value>Total payable</value>
+  </data>
+  <data name="Ui.TrackDelivery" xml:space="preserve">
+    <value>Track delivery</value>
+  </data>
+  <data name="Ui.TrackDeliveryOrder" xml:space="preserve">
+    <value>Track delivery order</value>
+  </data>
+  <data name="Ui.TrackReservationsInRealTime" xml:space="preserve">
+    <value>Track reservations in real time</value>
+  </data>
+  <data name="Ui.TrackStatus" xml:space="preserve">
+    <value>Track status</value>
+  </data>
+  <data name="Ui.TryAgainPayAtTheRestaurant" xml:space="preserve">
+    <value>Try again / pay at the restaurant</value>
+  </data>
+  <data name="Ui.TryAnotherFilterOrCreateANewReservationRequest" xml:space="preserve">
+    <value>Try another filter or create a new reservation request.</value>
+  </data>
+  <data name="Ui.UnitPrice" xml:space="preserve">
+    <value>Unit price</value>
+  </data>
+  <data name="Ui.UpdatePhoto" xml:space="preserve">
+    <value>Update photo</value>
+  </data>
+  <data name="Ui.UpdateYourPasswordToKeepYourAccountSafe" xml:space="preserve">
+    <value>Update your password to keep your account safe</value>
+  </data>
+  <data name="Ui.UseInternetBankingToPayThroughMoMo" xml:space="preserve">
+    <value>Use Internet Banking to pay through MoMo.</value>
+  </data>
+  <data name="Ui.UseMyLocation" xml:space="preserve">
+    <value>Use my location</value>
+  </data>
+  <data name="Ui.Username" xml:space="preserve">
+    <value>Username</value>
+  </data>
+  <data name="Ui.VND" xml:space="preserve">
+    <value>VND</value>
+  </data>
+  <data name="Ui.VNDCombo" xml:space="preserve">
+    <value>VND / Combo</value>
+  </data>
+  <data name="Ui.VNPAYOnlinePayment" xml:space="preserve">
+    <value>VNPAY - online payment</value>
+  </data>
+  <data name="Ui.VNPAYPayment" xml:space="preserve">
+    <value>VNPAY payment</value>
+  </data>
+  <data name="Ui.VNPAYPaymentResult" xml:space="preserve">
+    <value>VNPAY payment result</value>
+  </data>
+  <data name="Ui.VNPAYPaymentStatus" xml:space="preserve">
+    <value>VNPAY - payment / status</value>
+  </data>
+  <data name="Ui.VNPAYPaymentStatus2" xml:space="preserve">
+    <value>VNPAY payment / status</value>
+  </data>
+  <data name="Ui.VNPAYRequestHistoryForThisOrder" xml:space="preserve">
+    <value>VNPAY request history for this order</value>
+  </data>
+  <data name="Ui.VNPAYRequestReference" xml:space="preserve">
+    <value>VNPAY request reference</value>
+  </data>
+  <data name="Ui.VNPAYTestingModeForThisGraduationProjectThisIs" xml:space="preserve">
+    <value>VNPAY testing mode for this graduation project; this is not a commercial payment.</value>
+  </data>
+  <data name="Ui.VNPAYTransactionReference" xml:space="preserve">
+    <value>VNPAY transaction reference</value>
+  </data>
+  <data name="Ui.VerifiedCollectedAmount" xml:space="preserve">
+    <value>Verified collected amount</value>
+  </data>
+  <data name="Ui.VerifiedOrderTotal" xml:space="preserve">
+    <value>Verified order total</value>
+  </data>
+  <data name="Ui.VerifiedReceipt" xml:space="preserve">
+    <value>Verified receipt</value>
+  </data>
+  <data name="Ui.VerifySandboxReturnAgain" xml:space="preserve">
+    <value>Verify Sandbox Return again</value>
+  </data>
+  <data name="Ui.VietnamTime" xml:space="preserve">
+    <value>Vietnam time</value>
+  </data>
+  <data name="Ui.ViewBranch" xml:space="preserve">
+    <value>View branch</value>
+  </data>
+  <data name="Ui.ViewCart" xml:space="preserve">
+    <value>View cart</value>
+  </data>
+  <data name="Ui.ViewDetails" xml:space="preserve">
+    <value>View details</value>
+  </data>
+  <data name="Ui.ViewFullMenu" xml:space="preserve">
+    <value>View full menu</value>
+  </data>
+  <data name="Ui.ViewMap" xml:space="preserve">
+    <value>View map</value>
+  </data>
+  <data name="Ui.ViewMenu" xml:space="preserve">
+    <value>View menu</value>
+  </data>
+  <data name="Ui.ViewOrderStatus" xml:space="preserve">
+    <value>View order status</value>
+  </data>
+  <data name="Ui.ViewReservationAndDishes" xml:space="preserve">
+    <value>View reservation and dishes</value>
+  </data>
+  <data name="Ui.ViewReservationDetails" xml:space="preserve">
+    <value>View reservation details</value>
+  </data>
+  <data name="Ui.VisitKD" xml:space="preserve">
+    <value>Visit KD</value>
+  </data>
+  <data name="Ui.WeAreHereToHelp" xml:space="preserve">
+    <value>We are here to help</value>
+  </data>
+  <data name="Ui.WeatherByOpenMeteo" xml:space="preserve">
+    <value>Weather by Open-Meteo</value>
+  </data>
+  <data name="Ui.WelcomeBackToKDRestaurant" xml:space="preserve">
+    <value>Welcome back to KD Restaurant</value>
+  </data>
+  <data name="Ui.WhenAppliedAtCheckout" xml:space="preserve">
+    <value>when applied at checkout.</value>
+  </data>
+  <data name="Ui.WithoutTheOriginalURLKeepPendingAndAskThe" xml:space="preserve">
+    <value>Without the original URL, keep Pending and ask the restaurant to verify using IPN/QueryDR when supported by VNPAY. Do not create another receipt or share this URL in chat, logs or reports.</value>
+  </data>
+  <data name="Ui.WriteAReview" xml:space="preserve">
+    <value>Write a review</value>
+  </data>
+  <data name="Ui.YOURACCOUNT" xml:space="preserve">
+    <value>YOUR ACCOUNT</value>
+  </data>
+  <data name="Ui.YouAlwaysConfirmTheActionAIDoesNotPlace" xml:space="preserve">
+    <value>You always confirm the action. AI does not place orders or make payments on its own.</value>
+  </data>
+  <data name="Ui.YouHaveNoDeliveryOrdersYet" xml:space="preserve">
+    <value>You have no delivery orders yet.</value>
+  </data>
+  <data name="Ui.YouHaveNotJoinedOurMembershipProgrammeRegisterTo" xml:space="preserve">
+    <value>You have not joined our membership programme. Register to earn points and access offers.</value>
+  </data>
+  <data name="Ui.YouHaveNotOrderedDishesForThisReservationThere" xml:space="preserve">
+    <value>You have not ordered dishes for this reservation. There is no invoice or payment request.</value>
+  </data>
+  <data name="Ui.YouLove" xml:space="preserve">
+    <value>you love.</value>
+  </data>
+  <data name="Ui.YouMayAlsoLike" xml:space="preserve">
+    <value>You may also like</value>
+  </data>
+  <data name="Ui.YourAccountDoesNotHavePermissionToViewThis" xml:space="preserve">
+    <value>Your account does not have permission to view this page.</value>
+  </data>
+  <data name="Ui.YourCardIsTemporarilyLockedOrYouAreNot" xml:space="preserve">
+    <value>Your card is temporarily locked or you are not signed in.</value>
+  </data>
+  <data name="Ui.YourCart" xml:space="preserve">
+    <value>Your cart</value>
+  </data>
+  <data name="Ui.YourCartHasNoItems" xml:space="preserve">
+    <value>Your cart has no items</value>
+  </data>
+  <data name="Ui.YourCartIsEmpty" xml:space="preserve">
+    <value>Your cart is empty.</value>
+  </data>
+  <data name="Ui.YourFavouritesBroughtToYourDoor" xml:space="preserve">
+    <value>Your favourites, brought to your door.</value>
+  </data>
+  <data name="Ui.YourMessage" xml:space="preserve">
+    <value>Your message...</value>
+  </data>
+  <data name="Ui.YourNameAndPhoneNumberHaveBeenFilledFrom" xml:space="preserve">
+    <value>Your name and phone number have been filled from your account. You can edit them if needed.</value>
+  </data>
+  <data name="Ui.YourQuestion" xml:space="preserve">
+    <value>Your question</value>
+  </data>
+  <data name="Client.PleaseSignInToYourCustomerAccountAgain" xml:space="preserve">
+    <value>Please sign in to your customer account again.</value>
+  </data>
+  <data name="Client.TheAiFeatureIsUnavailableOrThisConversationDoes" xml:space="preserve">
+    <value>The AI feature is unavailable or this conversation does not belong to your account. If the application was updated, please run the latest build.</value>
+  </data>
+  <data name="Client.TheServerReturnedInvalidDataHttp" xml:space="preserve">
+    <value>The server returned invalid data (HTTP </value>
+  </data>
+  <data name="Client.SendingAdvice" xml:space="preserve">
+    <value>sending advice</value>
+  </data>
+  <data name="Client.LoadingAiHistoryOptions" xml:space="preserve">
+    <value>loading AI history/options</value>
+  </data>
+  <data name="Client.PleaseCheckTheApplicationVersion" xml:space="preserve">
+    <value>. Please check the application version.</value>
+  </data>
+  <data name="Client.TheAssistantReturnedInvalidJsonPleaseReload" xml:space="preserve">
+    <value>The assistant returned invalid JSON. Please reload.</value>
+  </data>
+  <data name="Client.UnableToProcessYourRequest" xml:space="preserve">
+    <value>Unable to process your request.</value>
+  </data>
+  <data name="Client.UnableToConnectToTheApplicationCheckTheWebsite" xml:space="preserve">
+    <value>Unable to connect to the application. Check the website and your connection; no order has been placed.</value>
+  </data>
+  <data name="Client.ChooseOrStartAConversationAskAboutDishesCombos" xml:space="preserve">
+    <value>Choose or start a conversation. Ask about dishes, Combos, offers, opening hours or delivery fees.</value>
+  </data>
+  <data name="Client.ConversationHistoryIsInvalid" xml:space="preserve">
+    <value>Conversation history is invalid.</value>
+  </data>
+  <data name="Client.ThisConversationHasNoSavedMessagesEnterAQuestion" xml:space="preserve">
+    <value>This conversation has no saved messages. Enter a question to begin; earlier Gemini errors did not create a successful reply.</value>
+  </data>
+  <data name="Client.ReservationCreatedBooking" xml:space="preserve">
+    <value>Reservation created · Booking #</value>
+  </data>
+  <data name="Client.Confirmed" xml:space="preserve">
+    <value>Confirmed</value>
+  </data>
+  <data name="Client.ProposalCancelled" xml:space="preserve">
+    <value>Proposal cancelled</value>
+  </data>
+  <data name="Client.ProposalReplaced" xml:space="preserve">
+    <value>Proposal replaced</value>
+  </data>
+  <data name="Client.ThisProposalNoLongerMatchesYourCart" xml:space="preserve">
+    <value>This proposal no longer matches your cart</value>
+  </data>
+  <data name="Client.ProposalExpired" xml:space="preserve">
+    <value>Proposal expired</value>
+  </data>
+  <data name="Client.CartTotalAfterChanges" xml:space="preserve">
+    <value>Cart total after changes: </value>
+  </data>
+  <data name="Client.ViewReservationDetails" xml:space="preserve">
+    <value>View reservation details</value>
+  </data>
+  <data name="Client.ContinueToCheckout" xml:space="preserve">
+    <value>Continue to checkout</value>
+  </data>
+  <data name="Client.ConfirmReservationPayAtTheRestaurant" xml:space="preserve">
+    <value>Confirm reservation · pay at the restaurant</value>
+  </data>
+  <data name="Client.CartProposal" xml:space="preserve">
+    <value>Cart proposal</value>
+  </data>
+  <data name="Client.PrepareAReservation" xml:space="preserve">
+    <value>Prepare a reservation</value>
+  </data>
+  <data name="Client.PrepareADeliveryOrder" xml:space="preserve">
+    <value>Prepare a delivery order</value>
+  </data>
+  <data name="Client.Proposal" xml:space="preserve">
+    <value>Proposal</value>
+  </data>
+  <data name="Client.Branch" xml:space="preserve">
+    <value>Branch: </value>
+  </data>
+  <data name="Client.DineIn" xml:space="preserve">
+    <value>Dine-in</value>
+  </data>
+  <data name="Client.Delivery" xml:space="preserve">
+    <value>Delivery</value>
+  </data>
+  <data name="Client.Guests" xml:space="preserve">
+    <value> guests</value>
+  </data>
+  <data name="Client.Code" xml:space="preserve">
+    <value>Code: </value>
+  </data>
+  <data name="Client.FoodSubtotal" xml:space="preserve">
+    <value>Food subtotal: </value>
+  </data>
+  <data name="Client.Discount" xml:space="preserve">
+    <value> · Discount: </value>
+  </data>
+  <data name="Client.DeliveryFee" xml:space="preserve">
+    <value> · Delivery fee: </value>
+  </data>
+  <data name="Client.EstimatedTotal" xml:space="preserve">
+    <value> · Estimated total: </value>
+  </data>
+  <data name="Client.AwaitingConfirmationExpires" xml:space="preserve">
+    <value>Awaiting confirmation · expires </value>
+  </data>
+  <data name="Client.Confirm" xml:space="preserve">
+    <value>Confirm</value>
+  </data>
+  <data name="Client.CancelProposal" xml:space="preserve">
+    <value>Cancel proposal</value>
+  </data>
+  <data name="Client.ConfirmReservation" xml:space="preserve">
+    <value>Confirm reservation</value>
+  </data>
+  <data name="Client.Processing" xml:space="preserve">
+    <value>Processing…</value>
+  </data>
+  <data name="Client.NoPaymentCollectedAwaitingTheRestaurantSConfirmationTable" xml:space="preserve">
+    <value>. No payment collected; awaiting the restaurant's confirmation/table assignment.</value>
+  </data>
+  <data name="Client.CartDraftUpdatedNoOrderOrPaymentHasBeen" xml:space="preserve">
+    <value>Cart/draft updated. No order or payment has been created.</value>
+  </data>
+  <data name="Client.ProposalStatusUpdated" xml:space="preserve">
+    <value>Proposal status updated.</value>
+  </data>
+  <data name="Client.IndividualDish" xml:space="preserve">
+    <value>Individual dish</value>
+  </data>
+  <data name="Client.NotAvailableForTheSelectedServiceType" xml:space="preserve">
+    <value> · Not available for the selected service type</value>
+  </data>
+  <data name="Client.ViewOnTheMenu" xml:space="preserve">
+    <value>View on the menu</value>
+  </data>
+  <data name="Client.OfferInformation" xml:space="preserve">
+    <value>Offer information: </value>
+  </data>
+  <data name="Client.EstimatedDiscount" xml:space="preserve">
+    <value> · Estimated discount </value>
+  </data>
+  <data name="Client.CheckoutWillRecheckEligibilityAndUsageLimits" xml:space="preserve">
+    <value> ₫. Checkout will recheck eligibility and usage limits.</value>
+  </data>
+  <data name="Client.ChooseAConversation" xml:space="preserve">
+    <value>Choose a conversation</value>
+  </data>
+  <data name="Client.NewConversationQuestionsAreSavedAfterSensitiveInformationIs" xml:space="preserve">
+    <value>New conversation. Questions are saved after sensitive information is masked.</value>
+  </data>
+  <data name="Client.LoadingHistoryAndOptions" xml:space="preserve">
+    <value>Loading history and options…</value>
+  </data>
+  <data name="Client.AiOptionsAreInvalidHistoryIsLoadedSeparately" xml:space="preserve">
+    <value>AI options are invalid. History is loaded separately.</value>
+  </data>
+  <data name="Client.NotSelected" xml:space="preserve">
+    <value>Not selected</value>
+  </data>
+  <data name="Client.ChooseOrStartAConversationToBegin" xml:space="preserve">
+    <value>Choose or start a conversation to begin.</value>
+  </data>
+  <data name="Client.GeminiIsNotConfiguredHistoryIsStillAvailable" xml:space="preserve">
+    <value>Gemini is not configured; history is still available.</value>
+  </data>
+  <data name="Client.UnableToLoadHistory" xml:space="preserve">
+    <value>Unable to load history: </value>
+  </data>
+  <data name="Client.LoadingConversation" xml:space="preserve">
+    <value>Loading conversation…</value>
+  </data>
+  <data name="Client.AdviceHistoryLoaded" xml:space="preserve">
+    <value>Advice history loaded.</value>
+  </data>
+  <data name="Client.NoAiReplyHasBeenSavedYouCanEnter" xml:space="preserve">
+    <value>No AI reply has been saved. You can enter or resend your question.</value>
+  </data>
+  <data name="Client.ArchiveThisConversation" xml:space="preserve">
+    <value>Archive this conversation?</value>
+  </data>
+  <data name="Client.ConversationArchived" xml:space="preserve">
+    <value>Conversation archived.</value>
+  </data>
+  <data name="Client.AiIsPreparingAdvice" xml:space="preserve">
+    <value>AI is preparing advice…</value>
+  </data>
+  <data name="Client.TheResponseDoesNotMatchThisConversationRequestYour" xml:space="preserve">
+    <value>The response does not match this conversation/request. Your question is retained so you can reload history.</value>
+  </data>
+  <data name="Client.SavedReplyLoadedTheRequestWasNotProcessedAgain" xml:space="preserve">
+    <value>Saved reply loaded; the request was not processed again.</value>
+  </data>
+  <data name="Client.ProposalsApplyOnlyAfterYouClickConfirmNoOrder" xml:space="preserve">
+    <value>Proposals apply only after you click Confirm; no order or payment has been created.</value>
+  </data>
+  <data name="Client.UnableToReloadHistoryYourQuestionIsStillIn" xml:space="preserve">
+    <value> Unable to reload history; your question is still in the input.</value>
+  </data>
+  <data name="Client.ResumeBannerRotation" xml:space="preserve">
+    <value>Resume banner rotation</value>
+  </data>
+  <data name="Client.PauseBannerRotation" xml:space="preserve">
+    <value>Pause banner rotation</value>
+  </data>
+  <data name="Client.UnableToAddTheDishPleaseReloadOrSign" xml:space="preserve">
+    <value>Unable to add the dish. Please reload or sign in.</value>
+  </data>
+  <data name="Client.UnableToAddTheDishOrComboToYour" xml:space="preserve">
+    <value>Unable to add the dish or Combo to your cart.</value>
+  </data>
+  <data name="Client.AddedToCart" xml:space="preserve">
+    <value>Added to cart.</value>
+  </data>
+  <data name="Client.UnableToConnectPleaseTryAgain" xml:space="preserve">
+    <value>Unable to connect. Please try again.</value>
+  </data>
+  <data name="Client.Light" xml:space="preserve">
+    <value>light</value>
+  </data>
+  <data name="Client.Dark" xml:space="preserve">
+    <value>dark</value>
+  </data>
+  <data name="Client.TheServerIsVerifyingThisPaymentDoNotPay" xml:space="preserve">
+    <value>The server is verifying this payment; do not pay again.</value>
+  </data>
+  <data name="Client.BlockedHttp403AccessDeniedCheckYourAccountPermissions" xml:space="preserve">
+    <value>BLOCKED — HTTP 403: access denied. Check your account permissions; if VNPAY rejected QueryDR, API access and the server IP must be verified. Do not pay again.</value>
+  </data>
+  <data name="Client.TheServerHasVerifiedThisReceiptReloadTheOrder" xml:space="preserve">
+    <value>The server has verified this receipt. Reload the order status to check the total collected and remaining balance.</value>
+  </data>
+  <data name="Client.ReloadStatus" xml:space="preserve">
+    <value>Reload status</value>
+  </data>
+  <data name="Client.TheResultIsUnverifiedOrYourSessionIsInvalid" xml:space="preserve">
+    <value>The result is unverified or your session is invalid. Check again later; do not pay again.</value>
+  </data>
+  <data name="Client.AreYouSureYouWantToClearYourCart" xml:space="preserve">
+    <value>Are you sure you want to clear your cart?</value>
+  </data>
+  <data name="Client.YourBrowserDoesNotSupportLocationServices" xml:space="preserve">
+    <value>Your browser does not support location services.</value>
+  </data>
+  <data name="Client.RequestingLocationPermission" xml:space="preserve">
+    <value>Requesting location permission...</value>
+  </data>
+  <data name="Client.YourLocationWasFound" xml:space="preserve">
+    <value>Your location was found.</value>
+  </data>
+  <data name="Client.UnableToAccessYourLocation" xml:space="preserve">
+    <value>Unable to access your location: </value>
+  </data>
+  <data name="Client.PleaseEnterAnAddressToSearch" xml:space="preserve">
+    <value>Please enter an address to search.</value>
+  </data>
+  <data name="Client.NoMatchingBranchWasFoundOrItsCoordinatesAre" xml:space="preserve">
+    <value>No matching branch was found, or its coordinates are missing.</value>
+  </data>
+  <data name="Client.UnableToAddToCart" xml:space="preserve">
+    <value>Unable to add to cart.</value>
+  </data>
+  <data name="Client.UnableToConnectToTheSystem" xml:space="preserve">
+    <value>Unable to connect to the system.</value>
+  </data>
+  <data name="Client.SubmittedSuccessfullyAwaitingApproval" xml:space="preserve">
+    <value>Submitted successfully. Awaiting approval.</value>
+  </data>
+  <data name="Client.PleaseCheckYourInformation" xml:space="preserve">
+    <value>Please check your information.</value>
+  </data>
+  <data name="Client.AnErrorOccurredPleaseTryAgain" xml:space="preserve">
+    <value>An error occurred. Please try again.</value>
+  </data>
+  <data name="Client.CartUpdated" xml:space="preserve">
+    <value>Cart updated.</value>
+  </data>
+  <data name="Client.UnableToAddTheDishPleaseTryAgain" xml:space="preserve">
+    <value>Unable to add the dish. Please try again.</value>
+  </data>
+  <data name="Reservation.RequestSaved" xml:space="preserve">
+    <value>Your reservation request has been saved. The restaurant will review it and confirm your table separately; this page is not a table confirmation email or receipt.</value>
+  </data>
+  <data name="Reservation.Welcome" xml:space="preserve">
+    <value>We look forward to welcoming you to {0}</value>
+  </data>
+  <data name="Reservation.Guests" xml:space="preserve">
+    <value>{0} guests</value>
+  </data>
+  <data name="Reservation.Id" xml:space="preserve">
+    <value>Reservation #{0}</value>
+  </data>
+  <data name="Reservation.SeparateOrders" xml:space="preserve">
+    <value>{0} separate orders</value>
+  </data>
+  <data name="Reservation.NoTable" xml:space="preserve">
+    <value>Table not assigned</value>
+  </data>
+  <data name="Reservation.Inconsistent" xml:space="preserve">
+    <value>The restaurant needs to review linked orders</value>
+  </data>
+  <data name="Reservation.NoDishes" xml:space="preserve">
+    <value>No dishes ordered</value>
+  </data>
+  <data name="Reservation.Unassigned" xml:space="preserve">
+    <value>Not seated</value>
+  </data>
+  <data name="Reservation.All" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="Reservation.Ongoing" xml:space="preserve">
+    <value>In progress</value>
+  </data>
+  <data name="Reservation.Finished" xml:space="preserve">
+    <value>Completed</value>
+  </data>
+  <data name="Reservation.Cancelled" xml:space="preserve">
+    <value>Cancelled</value>
+  </data>
+  <data name="Reservation.Awaiting" xml:space="preserve">
+    <value>Awaiting confirmation</value>
+  </data>
+  <data name="Reservation.Reserved" xml:space="preserve">
+    <value>Reserved</value>
+  </data>
+  <data name="Reservation.Serving" xml:space="preserve">
+    <value>Being served</value>
+  </data>
+  <data name="Reservation.Completed" xml:space="preserve">
+    <value>Completed</value>
+  </data>
+  <data name="Reservation.Confirmed" xml:space="preserve">
+    <value>Confirmed</value>
+  </data>
+  <data name="Reservation.CheckedIn" xml:space="preserve">
+    <value>Checked in</value>
+  </data>
+  <data name="Reservation.NoShow" xml:space="preserve">
+    <value>No-show</value>
+  </data>
+  <data name="Booking.DraftLabel" xml:space="preserve">
+    <value>Draft · reservation not yet completed</value>
+  </data>
+  <data name="Booking.ChooseMethod" xml:space="preserve">
+    <value>Choose a payment method and submit your reservation</value>
+  </data>
+  <data name="Booking.Reference" xml:space="preserve">
+    <value>Reservation #{0}</value>
+  </data>
+  <data name="Booking.Guest" xml:space="preserve">
+    <value>Guest</value>
+  </data>
+  <data name="Booking.Phone" xml:space="preserve">
+    <value>Phone: {0}</value>
+  </data>
+  <data name="Booking.Guests" xml:space="preserve">
+    <value>Guests: {0}</value>
+  </data>
+  <data name="Booking.Note" xml:space="preserve">
+    <value>Note: {0}</value>
+  </data>
+  <data name="Booking.NoFood" xml:space="preserve">
+    <value>Table reservation only; no dishes have been ordered. No order or receipt has been created. Online payment is available only with dishes.</value>
+  </data>
+  <data name="Booking.Method" xml:space="preserve">
+    <value>Choose a payment method</value>
+  </data>
+  <data name="Booking.PaymentInfo" xml:space="preserve">
+    <value>Payment information</value>
+  </data>
+  <data name="Booking.MomoUnavailable" xml:space="preserve">
+    <value>MoMo is currently unavailable for this order. Previous transactions are retained; do not pay again until their result is verified.</value>
+  </data>
+  <data name="Money.Unknown" xml:space="preserve">
+    <value>Not yet determined</value>
+  </data>
+  <data name="Money.Unverified" xml:space="preserve">
+    <value>Not yet verified</value>
+  </data>
+  <data name="Money.NotRecorded" xml:space="preserve">
+    <value>Not recorded</value>
+  </data>
+  <data name="Money.Redeemed" xml:space="preserve">
+    <value>Points redeemed</value>
+  </data>
+  <data name="Money.EstimatedRedeem" xml:space="preserve">
+    <value>Estimated points discount (not deducted)</value>
+  </data>
+  <data name="Money.PointsAvailable" xml:space="preserve">
+    <value>{0} points available</value>
+  </data>
+  <data name="Money.PointValue" xml:space="preserve">
+    <value>1 point = {0} VND</value>
+  </data>
+  <data name="Money.EarnRate" xml:space="preserve">
+    <value>Earn 1 point per {0} VND</value>
+  </data>
+  <data name="Money.MaxPoints" xml:space="preserve">
+    <value>Up to {0} points ({1} VND)</value>
+  </data>
+  <data name="Money.Promotion" xml:space="preserve">
+    <value>Promotion {0}</value>
+  </data>
+  <data name="Money.OrderPromotion" xml:space="preserve">
+    <value>Order promotion {0}</value>
+  </data>
+  <data name="Money.RedeemPoints" xml:space="preserve">
+    <value>Redeem points ({0})</value>
+  </data>
+  <data name="Money.Points" xml:space="preserve">
+    <value>{0} points</value>
+  </data>
+  <data name="Money.Status" xml:space="preserve">
+    <value>Status: {0}</value>
+  </data>
+  <data name="Money.Earn" xml:space="preserve">
+    <value>Points earned</value>
+  </data>
+  <data name="Money.Redeem" xml:space="preserve">
+    <value>Points redeemed</value>
+  </data>
+  <data name="Money.Legacy" xml:space="preserve">
+    <value>Historical data is not changed automatically; do not collect money again if a receipt already exists.</value>
+  </data>
+  <data name="Money.MomoPending" xml:space="preserve">
+    <value>A MoMo transaction is unresolved. Verify its status before making another payment.</value>
+  </data>
+  <data name="Cart.Selected" xml:space="preserve">
+    <value>Selected: {0}</value>
+  </data>
+  <data name="Cart.Count" xml:space="preserve">
+    <value>{0} items</value>
+  </data>
+  <data name="Cart.DishId" xml:space="preserve">
+    <value>Dish #{0}</value>
+  </data>
+  <data name="Cart.Apply" xml:space="preserve">
+    <value>Apply / view offers</value>
+  </data>
+  <data name="Cart.BranchOffers" xml:space="preserve">
+    <value>View branch offers</value>
+  </data>
+  <data name="Cart.OfferUnverified" xml:space="preserve">
+    <value>. The offer is unverified; the total shown is before promotion discounts. This code cannot be submitted yet.</value>
+  </data>
+  <data name="Cart.OfferLine" xml:space="preserve">
+    <value>{0} · save {1} ₫</value>
+  </data>
+  <data name="Combo.Both" xml:space="preserve">
+    <value>Dine-in and delivery</value>
+  </data>
+  <data name="Combo.DineOnly" xml:space="preserve">
+    <value>Dine-in only</value>
+  </data>
+  <data name="Combo.DeliveryOnly" xml:space="preserve">
+    <value>Delivery only</value>
+  </data>
+  <data name="Combo.AllBranches" xml:space="preserve">
+    <value>All branches</value>
+  </data>
+  <data name="Combo.Branches" xml:space="preserve">
+    <value>Available at: </value>
+  </data>
+  <data name="Combo.Included" xml:space="preserve">
+    <value>The price includes all listed components.</value>
+  </data>
+  <data name="Combo.WholeChain" xml:space="preserve">
+    <value>Available at every branch.</value>
+  </data>
+  <data name="Combo.SpecificBranches" xml:space="preserve">
+    <value>Available at selected branches; eligibility is rechecked when booking.</value>
+  </data>
+  <data name="Combo.Reduce" xml:space="preserve">
+    <value>Reduce quantity of {0}</value>
+  </data>
+  <data name="Combo.Increase" xml:space="preserve">
+    <value>Increase quantity of {0}</value>
+  </data>
+  <data name="Delivery.Free" xml:space="preserve">
+    <value>Free delivery</value>
+  </data>
+  <data name="Delivery.Points" xml:space="preserve">
+    <value>Available points: {0}. Delivery fees are not eligible for promotion/points discounts and do not earn points.</value>
+  </data>
+  <data name="Delivery.Id" xml:space="preserve">
+    <value>Order #{0}</value>
+  </data>
+  <data name="Delivery.Paid" xml:space="preserve">
+    <value>Paid</value>
+  </data>
+  <data name="Delivery.PaymentUnverified" xml:space="preserve">
+    <value>Payment not yet verified</value>
+  </data>
+  <data name="Delivery.PaymentVerified" xml:space="preserve">
+    <value>Payment verified</value>
+  </data>
+  <data name="Delivery.Complete" xml:space="preserve">
+    <value>Delivered and paid</value>
+  </data>
+  <data name="Delivery.Incomplete" xml:space="preserve">
+    <value>Delivery and payment are not both complete</value>
+  </data>
+  <data name="Delivery.NoNote" xml:space="preserve">
+    <value>No note</value>
+  </data>
+  <data name="Delivery.ReceiptUnverified" xml:space="preserve">
+    <value>Receipts need review; the collected amount cannot be confirmed.</value>
+  </data>
+  <data name="Delivery.RefundSummary" xml:space="preserve">
+    <value>Successfully refunded: {0} ₫. Requested / awaiting verification: {1} ₫ (not counted as refunded). Net collected after refunds: {2} ₫. Original receipts are retained.</value>
+  </data>
+  <data name="Delivery.PaymentNote" xml:space="preserve">
+    <value>Method: {0}. Delivery status is independent of payment. Points are recorded only after payment is verified; delivery fees do not earn points.</value>
+  </data>
+  <data name="Delivery.New" xml:space="preserve">
+    <value>Awaiting acceptance</value>
+  </data>
+  <data name="Delivery.Accepted" xml:space="preserve">
+    <value>Confirmed</value>
+  </data>
+  <data name="Delivery.Preparing" xml:space="preserve">
+    <value>Preparing</value>
+  </data>
+  <data name="Delivery.Shipping" xml:space="preserve">
+    <value>Out for delivery</value>
+  </data>
+  <data name="Delivery.Delivered" xml:space="preserve">
+    <value>Delivered</value>
+  </data>
+  <data name="Delivery.Failed" xml:space="preserve">
+    <value>Delivery failed</value>
+  </data>
+  <data name="Delivery.Cancelled" xml:space="preserve">
+    <value>Cancelled</value>
+  </data>
+  <data name="Payment.Pending" xml:space="preserve">
+    <value>Awaiting verification</value>
+  </data>
+  <data name="Payment.Success" xml:space="preserve">
+    <value>Payment successful</value>
+  </data>
+  <data name="Payment.Failed" xml:space="preserve">
+    <value>Payment failed</value>
+  </data>
+  <data name="Payment.Expired" xml:space="preserve">
+    <value>Expired</value>
+  </data>
+  <data name="Payment.NotPaid" xml:space="preserve">
+    <value>Unpaid</value>
+  </data>
+  <data name="Payment.Partial" xml:space="preserve">
+    <value>Partially paid</value>
+  </data>
+  <data name="Payment.ReturnTitle" xml:space="preserve">
+    <value>VNPAY result</value>
+  </data>
+  <data name="Payment.VerifiedReceipt" xml:space="preserve">
+    <value>The server has successfully verified this VNPAY receipt.</value>
+  </data>
+  <data name="Payment.PartialReceipt" xml:space="preserve">
+    <value>The order is not fully paid; {0} VND remains. Staff can collect the balance from Payment Ledger.</value>
+  </data>
+  <data name="Payment.Reviewing" xml:space="preserve">
+    <value>The restaurant is reviewing this transaction. Please do not pay again yet.</value>
+  </data>
+  <data name="Payment.RetryEligible" xml:space="preserve">
+    <value>Payment was not successful. You may retry or pay at the restaurant when the order is eligible.</value>
+  </data>
+  <data name="Payment.Verifying" xml:space="preserve">
+    <value>Payment is being verified. Please do not pay again or change methods yet.</value>
+  </data>
+  <data name="Payment.Collected" xml:space="preserve">
+    <value>Verified amount collected</value>
+  </data>
+  <data name="Payment.Checking" xml:space="preserve">
+    <value>Transaction amount under review</value>
+  </data>
+  <data name="Payment.NoTransaction" xml:space="preserve">
+    <value>No transaction number recorded</value>
+  </data>
+  <data name="Payment.UnverifiedReceipt" xml:space="preserve">
+    <value>Successful receipt not yet verified</value>
+  </data>
+  <data name="Payment.FullyPaid" xml:space="preserve">
+    <value>Fully paid</value>
+  </data>
+  <data name="Payment.NotFullyPaid" xml:space="preserve">
+    <value>Not fully paid</value>
+  </data>
+  <data name="Payment.UnverifiedTotal" xml:space="preserve">
+    <value>Order payment total unverified</value>
+  </data>
+  <data name="Payment.BackLedger" xml:space="preserve">
+    <value>Back to Payment Ledger</value>
+  </data>
+  <data name="Payment.ManageBalance" xml:space="preserve">
+    <value>Payment Ledger · review / collect the balance</value>
+  </data>
+  <data name="Payment.OrderTitle" xml:space="preserve">
+    <value>Payment for order #{0}</value>
+  </data>
+  <data name="Ai.Disclaimer" xml:space="preserve">
+    <value>AI provides proposals only; your cart/draft changes only after confirmation. Enter contact details at checkout, not in chat. Prices and availability are rechecked before ordering.</value>
+  </data>
+  <data name="Ai.Prompt.Dishes" xml:space="preserve">
+    <value>Suggest dishes for my budget and group size</value>
+  </data>
+  <data name="Ai.Prompt.Combos" xml:space="preserve">
+    <value>Suggest Combos and offers</value>
+  </data>
+  <data name="Ai.Prompt.Delivery" xml:space="preserve">
+    <value>Check delivery fees and opening hours</value>
+  </data>
+  <data name="Theme.Light" xml:space="preserve">
+    <value>Switch to light mode</value>
+  </data>
+  <data name="Theme.Dark" xml:space="preserve">
+    <value>Switch to dark mode</value>
+  </data>
+  <data name="Weather.HoursUpdating" xml:space="preserve">
+    <value>Opening hours are being updated</value>
+  </data>
+  <data name="Weather.ScheduleUpdating" xml:space="preserve">
+    <value>Opening schedule is being updated</value>
+  </data>
+  <data name="Weather.Open" xml:space="preserve">
+    <value>Open now</value>
+  </data>
+  <data name="Weather.Closed" xml:space="preserve">
+    <value>Closed now</value>
+  </data>
+  <data name="Weather.Clear" xml:space="preserve">
+    <value>Clear skies</value>
+  </data>
+  <data name="Weather.Cloudy" xml:space="preserve">
+    <value>Cloudy</value>
+  </data>
+  <data name="Weather.Fog" xml:space="preserve">
+    <value>Fog</value>
+  </data>
+  <data name="Weather.Drizzle" xml:space="preserve">
+    <value>Drizzle</value>
+  </data>
+  <data name="Weather.Rain" xml:space="preserve">
+    <value>Rain</value>
+  </data>
+  <data name="Weather.Snow" xml:space="preserve">
+    <value>Snow</value>
+  </data>
+  <data name="Weather.Storm" xml:space="preserve">
+    <value>Thunderstorms</value>
+  </data>
+  <data name="Weather.Current" xml:space="preserve">
+    <value>Current weather</value>
+  </data>
+  <data name="Weather.Loading" xml:space="preserve">
+    <value>Loading weather</value>
+  </data>
+  <data name="Weather.Source" xml:space="preserve">
+    <value>Weather from Open-Meteo</value>
+  </data>
+  <data name="Weather.None" xml:space="preserve">
+    <value>Weather data unavailable</value>
+  </data>
+  <data name="Weather.Unavailable" xml:space="preserve">
+    <value>Weather temporarily unavailable</value>
+  </data>
+  <data name="Weather.Cached" xml:space="preserve">
+    <value> · Cached</value>
+  </data>
+  <data name="Weather.Updated" xml:space="preserve">
+    <value>Updated</value>
+  </data>
+  <data name="Weather.Branch" xml:space="preserve">
+    <value>Branch #{0}</value>
+  </data>
+  <data name="Weather.NoCoordinates" xml:space="preserve">
+    <value>Weather coordinates are not configured for this branch.</value>
+  </data>
+  <data name="Weather.NoService" xml:space="preserve">
+    <value>Weather is temporarily unavailable.</value>
+  </data>
+  <data name="Weather.Zone" xml:space="preserve">
+    <value>Vietnam time</value>
+  </data>
+  <data name="Branch.ChangeUnverified" xml:space="preserve">
+    <value>Unable to verify the branch change. Please reload.</value>
+  </data>
+  <data name="Branch.ChangeFailed" xml:space="preserve">
+    <value>Unable to change branch.</value>
+  </data>
+  <data name="Booking.Submitting" xml:space="preserve">
+    <value>Submitting your request. Please do not submit again or start another payment.</value>
+  </data>
+  <data name="Promotion.QuoteUntil" xml:space="preserve">
+    <value>Quote valid until {0} (UTC+7).</value>
+  </data>
+  <data name="Promotion.Requote" xml:space="preserve">
+    <value>Recalculate quote</value>
+  </data>
+  <data name="Promotion.Apply" xml:space="preserve">
+    <value>Apply</value>
+  </data>
+  <data name="Promotion.MinEligible" xml:space="preserve">
+    <value>From {0} VND in eligible food</value>
+  </data>
+  <data name="Promotion.MaxDiscount" xml:space="preserve">
+    <value>Up to {0} VND</value>
+  </data>
+  <data name="Promotion.Until" xml:space="preserve">
+    <value>Until {0}</value>
+  </data>
+  <data name="Promotion.Percentage" xml:space="preserve">
+    <value>Save {0}%</value>
+  </data>
+  <data name="Promotion.Fixed" xml:space="preserve">
+    <value>Save {0} VND</value>
+  </data>
+  <data name="Promotion.Dishes" xml:space="preserve">
+    <value>Individual dishes</value>
+  </data>
+  <data name="Promotion.Combos" xml:space="preserve">
+    <value>Combos</value>
+  </data>
+  <data name="Promotion.Both" xml:space="preserve">
+    <value>Dishes &amp; Combos</value>
+  </data>
+  <data name="Menu.New" xml:space="preserve">
+    <value>New dish</value>
+  </data>
+  <data name="Menu.Reviews" xml:space="preserve">
+    <value>{0} reviews</value>
+  </data>
+  <data name="Menu.NoReviews" xml:space="preserve">
+    <value>No reviews yet</value>
+  </data>
+  <data name="Menu.Portions" xml:space="preserve">
+    <value>{0} portions available</value>
+  </data>
+  <data name="Menu.Rating" xml:space="preserve">
+    <value>Customer rating: {0}/5 ⭐</value>
+  </data>
+  <data name="Menu.Category" xml:space="preserve">
+    <value>KD cuisine</value>
+  </data>
+  <data name="Footer.BookCart" xml:space="preserve">
+    <value>Reservations &amp; cart</value>
+  </data>
+  <data name="Footer.Branches" xml:space="preserve">
+    <value>View branch details</value>
+  </data>
+  <data name="About.Tagline" xml:space="preserve">
+    <value>Refined dining, tailored to you</value>
+  </data>
+  <data name="About.Description" xml:space="preserve">
+    <value>We take pride in offering thoughtful, refined dining experiences.</value>
+  </data>
+  <data name="Location.Centre" xml:space="preserve">
+    <value>Return to {0} centre</value>
+  </data>
+  <data name="Location.Showing" xml:space="preserve">
+    <value>Showing {0} centre. Enable location services to see the closest branch.</value>
+  </data>
+  <data name="Location.Call" xml:space="preserve">
+    <value>Call {0}</value>
+  </data>
+  <data name="Tender.Summary" xml:space="preserve">
+    <value>Amount due {0} ₫ · successfully collected {1} ₫ · remaining {2} ₫. This is not a real bank transaction.</value>
+  </data>
+  <data name="Validation.UserNameRequired" xml:space="preserve">
+    <value>Please enter your username</value>
+  </data>
+  <data name="Validation.PasswordRequired" xml:space="preserve">
+    <value>Please enter your password</value>
+  </data>
+  <data name="Validation.ConfirmPasswordRequired" xml:space="preserve">
+    <value>Please confirm your password</value>
+  </data>
+  <data name="Validation.UserNameLength" xml:space="preserve">
+    <value>Username must not exceed 50 characters</value>
+  </data>
+  <data name="Validation.PasswordLength" xml:space="preserve">
+    <value>Password must contain 6–50 characters</value>
+  </data>
+  <data name="Validation.PasswordMismatch" xml:space="preserve">
+    <value>Passwords do not match</value>
+  </data>
+  <data name="Validation.LastName" xml:space="preserve">
+    <value>Last name</value>
+  </data>
+  <data name="Validation.FirstName" xml:space="preserve">
+    <value>First name</value>
+  </data>
+  <data name="Validation.LastNameLength" xml:space="preserve">
+    <value>Last name must not exceed 50 characters</value>
+  </data>
+  <data name="Validation.FirstNameLength" xml:space="preserve">
+    <value>First name must not exceed 50 characters</value>
+  </data>
+  <data name="Validation.PhoneLength" xml:space="preserve">
+    <value>Phone number must not exceed 20 characters</value>
+  </data>
+  <data name="Validation.RecipientRequired" xml:space="preserve">
+    <value>Enter the recipient's name.</value>
+  </data>
+  <data name="Validation.RecipientLength" xml:space="preserve">
+    <value>Recipient name must not exceed 200 characters.</value>
+  </data>
+  <data name="Validation.BranchRequired" xml:space="preserve">
+    <value>Choose a delivery branch.</value>
+  </data>
+  <data name="Validation.PhoneRequired" xml:space="preserve">
+    <value>Enter a phone number.</value>
+  </data>
+  <data name="Validation.PhoneInvalid" xml:space="preserve">
+    <value>Invalid phone number.</value>
+  </data>
+  <data name="Validation.AddressRequired" xml:space="preserve">
+    <value>Enter a delivery address.</value>
+  </data>
+  <data name="Validation.AddressLength" xml:space="preserve">
+    <value>Address must not exceed 1,000 characters.</value>
+  </data>
+  <data name="Validation.NoteLength" xml:space="preserve">
+    <value>Note must not exceed 1,000 characters.</value>
+  </data>
+  <data name="Validation.PromotionLength" xml:space="preserve">
+    <value>Promotion code must not exceed 50 characters.</value>
+  </data>
+  <data name="Validation.Points" xml:space="preserve">
+    <value>Points must be a non-negative whole number.</value>
+  </data>
+  <data name="Validation.NameRequired" xml:space="preserve">
+    <value>Please enter your full name</value>
+  </data>
+  <data name="Validation.NameLength" xml:space="preserve">
+    <value>Full name must not exceed 150 characters</value>
+  </data>
+  <data name="Validation.Phone" xml:space="preserve">
+    <value>Invalid phone number</value>
+  </data>
+  <data name="Validation.PhoneEnter" xml:space="preserve">
+    <value>Please enter a phone number</value>
+  </data>
+  <data name="Validation.Email" xml:space="preserve">
+    <value>Invalid email address</value>
+  </data>
+  <data name="Validation.EmailEnter" xml:space="preserve">
+    <value>Please enter your email address</value>
+  </data>
+  <data name="Validation.ContactRequired" xml:space="preserve">
+    <value>Please enter your message</value>
+  </data>
+  <data name="Validation.ContactLength" xml:space="preserve">
+    <value>Message must not exceed 1,000 characters</value>
+  </data>
+  <data name="Validation.BookingTime" xml:space="preserve">
+    <value>Choose a time from 09:00 to 23:00, in 30-minute intervals.</value>
+  </data>
+  <data name="Validation.BookingPast" xml:space="preserve">
+    <value>Reservations cannot be made in the past (Vietnam time).</value>
+  </data>
+  <data name="Payment.ContinueSandbox" xml:space="preserve">
+    <value>Continue paying the full order through VNPAY Sandbox?</value>
+  </data>
+  <data name="Delivery.PreparingStatus" xml:space="preserve">
+    <value>Preparing</value>
+  </data>
+  <data name="Payment.Review" xml:space="preserve">
+    <value>Needs verification</value>
+  </data>
+  <data name="Payment.Verified" xml:space="preserve">
+    <value>Verified</value>
+  </data>
+  <data name="Payment.VerifiedFailure" xml:space="preserve">
+    <value>Verified failure</value>
+  </data>
+  <data name="Payment.InVerification" xml:space="preserve">
+    <value>Being verified</value>
+  </data>
+  <data name="Refund.Succeeded" xml:space="preserve">
+    <value>Refund confirmed</value>
+  </data>
+  <data name="Refund.Failed" xml:space="preserve">
+    <value>Refund failed</value>
+  </data>
+  <data name="Refund.Pending" xml:space="preserve">
+    <value>Pending / awaiting verification; not yet counted as refunded</value>
+  </data>
+  <data name="Ai.Unavailable" xml:space="preserve">
+    <value>The AI assistant is not configured. You can still order food and delivery as usual.</value>
+  </data>
+  <data name="Ai.Configuration" xml:space="preserve">
+    <value>AI configuration is invalid; please contact an administrator.</value>
+  </data>
+  <data name="Ai.ContextLength" xml:space="preserve">
+    <value>The conversation context is too long. Start a new conversation or narrow the options.</value>
+  </data>
+  <data name="Ai.Quota" xml:space="preserve">
+    <value>Gemini's quota or Google rate limit has been reached. Please try again later; history is still available.</value>
+  </data>
+  <data name="Ai.Auth" xml:space="preserve">
+    <value>Gemini denied access for this key/project. Contact an administrator; history is still available.</value>
+  </data>
+  <data name="Ai.Model" xml:space="preserve">
+    <value>This Gemini model is unavailable for the configured project/API. Contact an administrator.</value>
+  </data>
+  <data name="Ai.Request" xml:space="preserve">
+    <value>The Gemini request is invalid. An administrator needs to check Function Calling; this is not the chat rate limit.</value>
+  </data>
+  <data name="Ai.ProviderUnavailable" xml:space="preserve">
+    <value>Gemini is temporarily unavailable. Please try later; your question is retained.</value>
+  </data>
+  <data name="Ai.ResponseTooLarge" xml:space="preserve">
+    <value>The AI response exceeds the safety limit.</value>
+  </data>
+  <data name="Ai.Rephrase" xml:space="preserve">
+    <value>AI could not find a suitable answer. Please rephrase your question.</value>
+  </data>
+  <data name="Ai.NoAnswer" xml:space="preserve">
+    <value>AI has not returned an answer. Please try again.</value>
+  </data>
+  <data name="Ai.TooManySteps" xml:space="preserve">
+    <value>This request requires too many steps. Please narrow your question.</value>
+  </data>
+  <data name="Ai.ToolDenied" xml:space="preserve">
+    <value>AI requested a tool outside the allowlist; no action was performed.</value>
+  </data>
+  <data name="Ai.Timeout" xml:space="preserve">
+    <value>AI timed out after 20 seconds. Please try again later.</value>
+  </data>
+  <data name="Ai.Connection" xml:space="preserve">
+    <value>Unable to connect to Gemini. Check the connection; your question is retained.</value>
+  </data>
+  <data name="Ai.InvalidResponse" xml:space="preserve">
+    <value>The AI response is invalid. No business action was performed.</value>
+  </data>
+  <data name="Ai.ResponseStructure" xml:space="preserve">
+    <value>The AI response structure is invalid. Please try again later.</value>
+  </data>
+  <data name="Ai.Incomplete" xml:space="preserve">
+    <value>AI has not completed the advice.</value>
+  </data>
+  <data name="Ai.Owner" xml:space="preserve">
+    <value>Your conversation could not be found, or your account no longer has access.</value>
+  </data>
+  <data name="Ai.HistoryStorage" xml:space="preserve">
+    <value>Unable to save/load AI history. Please reload; no order has been created.</value>
+  </data>
+  <data name="Ai.CancelledRequest" xml:space="preserve">
+    <value>The advice request stopped. Please try again.</value>
+  </data>
+  <data name="Ai.InvalidProposal" xml:space="preserve">
+    <value>Invalid proposal.</value>
+  </data>
+  <data name="Ai.ConfirmRequired" xml:space="preserve">
+    <value>Confirmation details are missing.</value>
+  </data>
+  <data name="Ai.InvalidInput" xml:space="preserve">
+    <value>Enter up to 2,000 characters; check the budget, group size, date and time.</value>
+  </data>
+  <data name="Ai.NotReady" xml:space="preserve">
+    <value>AI proposals are not ready.</value>
+  </data>
+  <data name="Ai.RateLimit" xml:space="preserve">
+    <value>Up to {0} chat messages per minute per account. Please wait.</value>
+  </data>
+  <data name="Ai.SupportCode" xml:space="preserve">
+    <value>The assistant encountered an error. Please try again and give support code {0} to an administrator.</value>
+  </data>
+  <data name="Combo.DineWarning" xml:space="preserve">
+    <value>Combo {0} is available for dine-in only and cannot be delivered.</value>
+  </data>
+  <data name="Combo.DeliveryWarning" xml:space="preserve">
+    <value>Combo {0} is available for delivery orders only.</value>
+  </data>
+  <data name="Meta.Description" xml:space="preserve">
+    <value>Explore dishes, Combos, reservations and delivery at KD Restaurant.</value>
+  </data>
+  <data name="Slider.Go" xml:space="preserve">
+    <value>Go to banner {0}</value>
+  </data>
+  <data name="Slider.Role" xml:space="preserve">
+    <value>carousel</value>
+  </data>
+  <data name="Location.Default" xml:space="preserve">
+    <value>Using the default location: {0}.</value>
+  </data>
+  <data name="Location.ReturnCentre" xml:space="preserve">
+    <value>Return to the centre of {0}.</value>
+  </data>
+  <data name="Booking.SuccessTitle" xml:space="preserve">
+    <value>Reservation request received</value>
+  </data>
+  <data name="Delivery.Title" xml:space="preserve">
+    <value>Delivery order #{0}</value>
+  </data>
+  <data name="Booking.ItemsInProgress" xml:space="preserve">
+    <value>This order has no dishes; it is not considered paid.</value>
+  </data>
+  <data name="Booking.MomoHistory" xml:space="preserve">
+    <value>MoMo transaction history ({0})</value>
+  </data>
+  <data name="Booking.CancelHistory" xml:space="preserve">
+    <value>Cancellation history for order #{0}</value>
+  </data>
+  <data name="Booking.Manage" xml:space="preserve">
+    <value>Manage order #{0}</value>
+  </data>
+  <data name="Booking.Invoice" xml:space="preserve">
+    <value>Invoice #{0}</value>
+  </data>
+  <data name="Booking.RedeemStatus" xml:space="preserve">
+    <value>Points discount {0}</value>
+  </data>
+  <data name="Booking.Recorded" xml:space="preserve">
+    <value>recorded</value>
+  </data>
+  <data name="Booking.Estimated" xml:space="preserve">
+    <value>estimated</value>
+  </data>
+  <data name="Booking.NotChosen" xml:space="preserve">
+    <value>Not selected</value>
+  </data>
+  <data name="Menu.ComboDetail" xml:space="preserve">
+    <value>See the included dishes in Combo details.</value>
+  </data>
+  <data name="Menu.ChefDish" xml:space="preserve">
+    <value>A special dish recommended by our chef for discerning diners.</value>
+  </data>
+  <data name="Menu.Adding" xml:space="preserve">
+    <value>Adding...</value>
+  </data>
+  <data name="Payment.OriginalReturn" xml:space="preserve">
+    <value>from your browser history after the transaction, or paste it below. Only a URL with a valid VNPAY signature can be checked; no payment outcome is fabricated and the payment gateway is not called again.</value>
+  </data>
+  <data name="Payment.DeliveryLabel" xml:space="preserve">
+    <value>· Delivery</value>
+  </data>
+  <data name="Payment.BookingReference" xml:space="preserve">
+    <value>/ Reservation #{0}</value>
+  </data>
+  <data name="Refund.Amount" xml:space="preserve">
+    <value>Refund {0} ₫</value>
+  </data>
+  <data name="Contact.ChatNow" xml:space="preserve">
+    <value>Chat now</value>
+  </data>
+  <data name="Booking.VnpayCancelled" xml:space="preserve">
+    <value>VNPAY payment was unsuccessful. Please select a payment method and confirm.</value>
+  </data>
+  <data name="Booking.VnpayUnverified" xml:space="preserve">
+    <value>The VNPAY result is not yet verified. You cannot pay again or change methods yet.</value>
+  </data>
+  <data name="Category.Main" xml:space="preserve">
+    <value>Main courses</value>
+  </data>
+  <data name="Category.Side" xml:space="preserve">
+    <value>Side dishes</value>
+  </data>
+  <data name="Category.Drinks" xml:space="preserve">
+    <value>Drinks</value>
+  </data>
+  <data name="Category.Dessert" xml:space="preserve">
+    <value>Desserts</value>
+  </data>
+  <data name="Field.Branch" xml:space="preserve">
+    <value>branch</value>
+  </data>
+  <data name="Field.Name" xml:space="preserve">
+    <value>full name</value>
+  </data>
+  <data name="Field.Phone" xml:space="preserve">
+    <value>phone number</value>
+  </data>
+  <data name="Field.Email" xml:space="preserve">
+    <value>email</value>
+  </data>
+  <data name="Field.Address" xml:space="preserve">
+    <value>address</value>
+  </data>
+  <data name="Field.Date" xml:space="preserve">
+    <value>reservation date</value>
+  </data>
+  <data name="Field.Time" xml:space="preserve">
+    <value>reservation time</value>
+  </data>
+  <data name="Field.Schedule" xml:space="preserve">
+    <value>delivery schedule</value>
+  </data>
+  <data name="Field.Guests" xml:space="preserve">
+    <value>guest count</value>
+  </data>
+  <data name="Field.Payment" xml:space="preserve">
+    <value>payment method</value>
+  </data>
+  <data name="Field.Value" xml:space="preserve">
+    <value>required information</value>
+  </data>
+  <data name="Field.UserName" xml:space="preserve">
+    <value>username</value>
+  </data>
+  <data name="Field.Password" xml:space="preserve">
+    <value>password</value>
+  </data>
+  <data name="Field.ConfirmPassword" xml:space="preserve">
+    <value>password confirmation</value>
+  </data>
+  <data name="Field.FirstName" xml:space="preserve">
+    <value>first name</value>
+  </data>
+  <data name="Field.LastName" xml:space="preserve">
+    <value>last name</value>
+  </data>
+  <data name="Validation.RequiredField" xml:space="preserve">
+    <value>Please enter {0}.</value>
+  </data>
+  <data name="Validation.SelectField" xml:space="preserve">
+    <value>Please select {0}.</value>
+  </data>
+  <data name="Validation.InvalidField" xml:space="preserve">
+    <value>Please check {0}.</value>
+  </data>
+  <data name="Validation.MinimumField" xml:space="preserve">
+    <value>{0}: minimum value is {1}.</value>
+  </data>
+  <data name="Validation.MaximumField" xml:space="preserve">
+    <value>{0}: maximum value is {1}.</value>
+  </data>
+  <data name="Validation.LengthField" xml:space="preserve">
+    <value>{0}: maximum {1} characters.</value>
+  </data>
+  <data name="Cart.AddItemLabel" xml:space="preserve">
+    <value>Add {0} to cart</value>
+  </data>
+  <data name="Cart.AddComboLabel" xml:space="preserve">
+    <value>Add Combo {0} to cart</value>
+  </data>
+  <data name="Delivery.Immediate" xml:space="preserve">
+    <value>Deliver now</value>
+  </data>
+  <data name="Nav.Contact" xml:space="preserve">
+    <value>Contact</value>
+  </data>
+  <data name="Message.8043f0951778" xml:space="preserve">
+    <value>Please reapply the code for the signed-in account.</value>
+  </data>
+  <data name="Message.412528b4b238" xml:space="preserve">
+    <value>Please sign in to use a promotion code. Your cart is preserved.</value>
+  </data>
+  <data name="Message.59fc1861f534" xml:space="preserve">
+    <value>Promotion recalculated for your cart and selected branch.</value>
+  </data>
+  <data name="Message.29ed2507e7bf" xml:space="preserve">
+    <value>This Combo is no longer available at the selected branch.</value>
+  </data>
+  <data name="Message.71bfa6161e59" xml:space="preserve">
+    <value>Quantity must be greater than zero.</value>
+  </data>
+  <data name="Message.4505eda26f70" xml:space="preserve">
+    <value>This item/Combo is unavailable for the selected service type.</value>
+  </data>
+  <data name="Message.fd4e28a51066" xml:space="preserve">
+    <value>Quantity exceeds the supported limit.</value>
+  </data>
+  <data name="Message.ce101dc1683d" xml:space="preserve">
+    <value>Added to cart</value>
+  </data>
+  <data name="Message.629d5fae6ff9" xml:space="preserve">
+    <value>This branch is not accepting reservations.</value>
+  </data>
+  <data name="Message.08d852645583" xml:space="preserve">
+    <value>An item no longer exists. Please update your cart.</value>
+  </data>
+  <data name="Message.a69b0e3d4e01" xml:space="preserve">
+    <value>Your request is processing; the code cannot be changed.</value>
+  </data>
+  <data name="Message.ce4e6a3f6eb3" xml:space="preserve">
+    <value>Your reservation session expired. Please enter the details again.</value>
+  </data>
+  <data name="Message.5f54514d7624" xml:space="preserve">
+    <value>Enter a valid name, phone number and email to complete your reservation.</value>
+  </data>
+  <data name="Message.3954b0cf186c" xml:space="preserve">
+    <value>Please select a supported payment method.</value>
+  </data>
+  <data name="Message.249a61137c51" xml:space="preserve">
+    <value>Point redemption is available only for online payment. Please enter the points again.</value>
+  </data>
+  <data name="Message.9e274aaacb75" xml:space="preserve">
+    <value>Your previous request requires review. Contact the restaurant; do not submit another reservation.</value>
+  </data>
+  <data name="Message.12b10b0e341a" xml:space="preserve">
+    <value>Enter a name, phone number and guest count between 1 and 100.</value>
+  </data>
+  <data name="Message.6a63a297779a" xml:space="preserve">
+    <value>An item in your cart no longer exists. Please update your cart.</value>
+  </data>
+  <data name="Message.74d4888e6fdd" xml:space="preserve">
+    <value>Invalid branch.</value>
+  </data>
+  <data name="Message.c0aeca8910f2" xml:space="preserve">
+    <value>Please enter a valid email to receive reservation notifications.</value>
+  </data>
+  <data name="Message.9e3f0366222e" xml:space="preserve">
+    <value>Please sign in to use a promotion code.</value>
+  </data>
+  <data name="Message.eb3761541331" xml:space="preserve">
+    <value>Your available points changed. Please review Checkout.</value>
+  </data>
+  <data name="Message.bb432cded9a6" xml:space="preserve">
+    <value>The reservation time slot has expired. Contact the restaurant to reschedule before confirming.</value>
+  </data>
+  <data name="Message.d475fbdd64ea" xml:space="preserve">
+    <value>No suitable table is available for this interval. Please choose another time.</value>
+  </data>
+  <data name="Message.4c74660e2a43" xml:space="preserve">
+    <value>Promotion code removed.</value>
+  </data>
+  <data name="Message.b4e6bfe7ef8c" xml:space="preserve">
+    <value>Promotion recalculated and applied. Please review the amount before paying.</value>
+  </data>
+  <data name="Message.65dcd51a9e8e" xml:space="preserve">
+    <value>Unable to update the promotion. Please reload and review.</value>
+  </data>
+  <data name="Message.c778746dd93c" xml:space="preserve">
+    <value>Reservation order not found for payment.</value>
+  </data>
+  <data name="Message.578ab7c2ee20" xml:space="preserve">
+    <value>Invalid payment details.</value>
+  </data>
+  <data name="Message.1ce1f7010529" xml:space="preserve">
+    <value>Please select a valid payment method.</value>
+  </data>
+  <data name="Message.fee09e286602" xml:space="preserve">
+    <value>Unable to verify the payment request. Check its status; do not submit another transaction.</value>
+  </data>
+  <data name="Message.68df19887e3a" xml:space="preserve">
+    <value>MoMo no longer accepts new transactions. Existing transactions remain available for reconciliation; choose payment at the restaurant for an order without transactions.</value>
+  </data>
+  <data name="Message.9ab64c920e97" xml:space="preserve">
+    <value>Invalid payment method.</value>
+  </data>
+  <data name="Message.5528d427388c" xml:space="preserve">
+    <value>The order's reservation could not be verified.</value>
+  </data>
+  <data name="Message.bdc8fd7a53cb" xml:space="preserve">
+    <value>The transaction does not allow a method change yet. Please check the current payment status.</value>
+  </data>
+  <data name="Message.75e6efa584da" xml:space="preserve">
+    <value>A transaction has an unknown result. The payment method cannot be changed.</value>
+  </data>
+  <data name="Message.b2cb97ea5a21" xml:space="preserve">
+    <value>The order's payment is unverified. Reconciliation is required.</value>
+  </data>
+  <data name="Message.1df0bee567cd" xml:space="preserve">
+    <value>Payment has already been recorded for this order.</value>
+  </data>
+  <data name="Message.242b09804bd2" xml:space="preserve">
+    <value>This order is completed or cancelled and cannot accept payment.</value>
+  </data>
+  <data name="Message.d037494ee49c" xml:space="preserve">
+    <value>This order has counter payments. Review each receipt's history; do not create another MoMo transaction.</value>
+  </data>
+  <data name="Message.fbc007c679a4" xml:space="preserve">
+    <value>Point redemption is available only for online MoMo payments.</value>
+  </data>
+  <data name="Message.23fd7e586311" xml:space="preserve">
+    <value>Insufficient evidence to accept payment. Please check the order and existing transactions.</value>
+  </data>
+  <data name="Message.2d1a6c9b3beb" xml:space="preserve">
+    <value>A MoMo transaction is awaiting confirmation. Reconcile it before changing the method or amount.</value>
+  </data>
+  <data name="Message.6f871fdee4e3" xml:space="preserve">
+    <value>The promotion quote expired. Please apply it again.</value>
+  </data>
+  <data name="Message.1adf306c56c0" xml:space="preserve">
+    <value>The order does not have a valid total.</value>
+  </data>
+  <data name="Message.db8c1dfcc35c" xml:space="preserve">
+    <value>Membership points</value>
+  </data>
+  <data name="Message.e6836c236a10" xml:space="preserve">
+    <value>Your points covered the entire order.</value>
+  </data>
+  <data name="Message.3a1b07bf4d25" xml:space="preserve">
+    <value>The MoMo amount must be between VND 1,000 and VND 50,000,000.</value>
+  </data>
+  <data name="Message.26b22f455844" xml:space="preserve">
+    <value>Reservation completed! You will pay at the restaurant.</value>
+  </data>
+  <data name="Message.f257a865c1dc" xml:space="preserve">
+    <value>Unable to prepare the transaction. Please retry or contact the restaurant for reconciliation.</value>
+  </data>
+  <data name="Message.e7b2ae606012" xml:space="preserve">
+    <value>Unable to create the MoMo link. The request is retained for reconciliation.</value>
+  </data>
+  <data name="Message.591709962200" xml:space="preserve">
+    <value>The MoMo transaction store is unavailable.</value>
+  </data>
+  <data name="Message.b886ff172412" xml:space="preserve">
+    <value>Multiple transactions need reconciliation. Do not pay again.</value>
+  </data>
+  <data name="Message.8615bf9fcfe2" xml:space="preserve">
+    <value>MoMo payment request not found.</value>
+  </data>
+  <data name="Message.6ff1e24c14aa" xml:space="preserve">
+    <value>The MoMo result is unknown. Do not pay again; check later or contact the restaurant.</value>
+  </data>
+  <data name="Message.89f32b27b8e8" xml:space="preserve">
+    <value>MoMo payment has been reconciled and confirmed.</value>
+  </data>
+  <data name="Message.cc100d84f3b8" xml:space="preserve">
+    <value>MoMo verified that the transaction failed. You may select another payment method.</value>
+  </data>
+  <data name="Message.4c514fc8af5b" xml:space="preserve">
+    <value>MoMo confirmed receipt of funds; the restaurant must reconcile points or order details. Do not pay again.</value>
+  </data>
+  <data name="Message.52e6faf5ca41" xml:space="preserve">
+    <value>The transaction is still pending with MoMo. Do not pay again.</value>
+  </data>
+  <data name="Message.953f2a751ac6" xml:space="preserve">
+    <value>Reconciliation could not be completed. Please check again later; do not pay again.</value>
+  </data>
+  <data name="Message.eed1ab3d1e5f" xml:space="preserve">
+    <value>Invalid payment response.</value>
+  </data>
+  <data name="Message.3bb9d54a8e9d" xml:space="preserve">
+    <value>MoMo payment confirmed.</value>
+  </data>
+  <data name="Message.e106f36aae18" xml:space="preserve">
+    <value>The MoMo transaction failed. You may retry payment.</value>
+  </data>
+  <data name="Message.470d3999a5e9" xml:space="preserve">
+    <value>MoMo confirmed receipt of funds; the restaurant must reconcile the transaction. Do not pay again.</value>
+  </data>
+  <data name="Message.2993654f3d27" xml:space="preserve">
+    <value>Waiting for payment confirmation from MoMo. Please check again later.</value>
+  </data>
+  <data name="Message.b00488f3cce9" xml:space="preserve">
+    <value>Payment verified. The restaurant has received your request and will confirm table assignment separately.</value>
+  </data>
+  <data name="Message.f1a98ce246d8" xml:space="preserve">
+    <value>Invalid point amount.</value>
+  </data>
+  <data name="Message.d6483724ec5f" xml:space="preserve">
+    <value>The order's reservation was not found.</value>
+  </data>
+  <data name="Message.016f343ad546" xml:space="preserve">
+    <value>Points were finalized in payment history; the snapshot cannot be changed. Please use the finalized point amount.</value>
+  </data>
+  <data name="Message.743f00348e58" xml:space="preserve">
+    <value>Customer verification is required to redeem points.</value>
+  </data>
+  <data name="Message.93c7e200d6c0" xml:space="preserve">
+    <value>Your available points changed.</value>
+  </data>
+  <data name="Message.2b36a7ea996b" xml:space="preserve">
+    <value>Invalid cart data.</value>
+  </data>
+  <data name="Message.1dc669b35c05" xml:space="preserve">
+    <value>The monetary data requires review.</value>
+  </data>
+  <data name="Message.12c29e73b26d" xml:space="preserve">
+    <value>Customer details were not found for membership benefits.</value>
+  </data>
+  <data name="Message.55568d4b1abf" xml:space="preserve">
+    <value>Sign in and activate your membership card to earn and redeem points.</value>
+  </data>
+  <data name="Message.6c4c9ad05542" xml:space="preserve">
+    <value>Your membership card is temporarily suspended. Contact reception to reactivate it.</value>
+  </data>
+  <data name="Message.334c89ff5f8d" xml:space="preserve">
+    <value>You have no reward points to redeem.</value>
+  </data>
+  <data name="Message.567a587f9bbc" xml:space="preserve">
+    <value>Invalid requested points.</value>
+  </data>
+  <data name="Message.da1ccde5e845" xml:space="preserve">
+    <value>Customer not found for point calculation.</value>
+  </data>
+  <data name="Message.6649ea7901e3" xml:space="preserve">
+    <value>You do not have a membership card for point redemption.</value>
+  </data>
+  <data name="Message.ead7904bb60d" xml:space="preserve">
+    <value>Your membership card is suspended; points cannot be redeemed.</value>
+  </data>
+  <data name="Message.aa7168329945" xml:space="preserve">
+    <value>Requested points exceed the permitted limit.</value>
+  </data>
+  <data name="Message.95a069a44f4d" xml:space="preserve">
+    <value>Insufficient points to redeem for money.</value>
+  </data>
+  <data name="Message.8210ed417808" xml:space="preserve">
+    <value>Domestic ATM card (via MoMo)</value>
+  </data>
+  <data name="Message.f60f011f7e11" xml:space="preserve">
+    <value>An item/Combo is no longer available. Please update your cart.</value>
+  </data>
+  <data name="Message.92b1b77cbdb9" xml:space="preserve">
+    <value>The request expired. Please reopen your cart.</value>
+  </data>
+  <data name="Message.13295c46ec13" xml:space="preserve">
+    <value>Check the delivery fee and total before placing the order.</value>
+  </data>
+  <data name="Message.4ef2208dde1a" xml:space="preserve">
+    <value>Delivery request received. COD payment has not been collected.</value>
+  </data>
+  <data name="Message.4f1e27433628" xml:space="preserve">
+    <value>The data changed. Please review it again.</value>
+  </data>
+  <data name="Message.9572893015b9" xml:space="preserve">
+    <value>Delivery request cancelled.</value>
+  </data>
+  <data name="Message.8e6a3a173a4b" xml:space="preserve">
+    <value>The order changed; please reload.</value>
+  </data>
+  <data name="Message.5a385e555d05" xml:space="preserve">
+    <value>Invalid service scope</value>
+  </data>
+  <data name="Message.9fe7a8af462f" xml:space="preserve">
+    <value>Invalid service type.</value>
+  </data>
+  <data name="Message.5517ba7e2943" xml:space="preserve">
+    <value>A Combo no longer exists; please update your cart.</value>
+  </data>
+  <data name="Message.c719fcc6becc" xml:space="preserve">
+    <value>Please update your cart or change the service type yourself; items are never removed automatically.</value>
+  </data>
+  <data name="Message.d53da85af0a1" xml:space="preserve">
+    <value>An item/Combo or component is no longer sold at this branch.</value>
+  </data>
+  <data name="Message.a5333308badc" xml:space="preserve">
+    <value>The Combo price changed. Please add it again before ordering.</value>
+  </data>
+  <data name="Message.03c2740b0482" xml:space="preserve">
+    <value>The restaurant has confirmed and assigned a table. You cannot cancel online; please contact the restaurant.</value>
+  </data>
+  <data name="Message.f2c56926fd25" xml:space="preserve">
+    <value>Please continue at Checkout; the reservation is not yet finalized.</value>
+  </data>
+  <data name="Message.51298a6eb67d" xml:space="preserve">
+    <value>Self-cancellation is not enabled. Please contact the restaurant.</value>
+  </data>
+  <data name="Message.ba8765eb709f" xml:space="preserve">
+    <value>Self-cancellation configuration is unverified. Please contact the restaurant.</value>
+  </data>
+  <data name="Message.88b02b64ec61" xml:space="preserve">
+    <value>This older reservation lacks sufficient evidence for self-cancellation. Please contact the restaurant.</value>
+  </data>
+  <data name="Message.4277f423e91f" xml:space="preserve">
+    <value>Confirmation evidence requires restaurant review. Self-cancellation is unavailable.</value>
+  </data>
+  <data name="Message.8a323fa652b0" xml:space="preserve">
+    <value>A table is recorded but confirmation evidence is incomplete. Please contact the restaurant.</value>
+  </data>
+  <data name="Message.f589de958e8c" xml:space="preserve">
+    <value>This reservation is no longer eligible for self-cancellation. Please contact the restaurant.</value>
+  </data>
+  <data name="Message.2bef73efdbf5" xml:space="preserve">
+    <value>This reservation already has a cancellation record.</value>
+  </data>
+  <data name="Message.cf9324d52e9a" xml:space="preserve">
+    <value>This historical order is protected; please contact the restaurant.</value>
+  </data>
+  <data name="Message.d9ed57336a3f" xml:space="preserve">
+    <value>This reservation has payment history requiring restaurant review in the Payment Ledger.</value>
+  </data>
+  <data name="Message.9ba36d9b494a" xml:space="preserve">
+    <value>Payment data could not be verified.</value>
+  </data>
+  <data name="Message.b4b2c223f41b" xml:space="preserve">
+    <value>This payment is outside the online self-cancellation workflow.</value>
+  </data>
+  <data name="Message.b8f8e828dc64" xml:space="preserve">
+    <value>The order relationship or status requires restaurant review.</value>
+  </data>
+  <data name="Message.02fee66f9430" xml:space="preserve">
+    <value>The monetary snapshot is inconsistent.</value>
+  </data>
+  <data name="Message.985dcf36adb3" xml:space="preserve">
+    <value>A final failed transaction has not been verified.</value>
+  </data>
+  <data name="Message.e34ba007e460" xml:space="preserve">
+    <value>Multiple transactions lack sufficient evidence for self-cancellation.</value>
+  </data>
+  <data name="Message.9d995fd68da8" xml:space="preserve">
+    <value>Payment or points require restaurant review.</value>
+  </data>
+  <data name="Message.c72f06a09528" xml:space="preserve">
+    <value>The pending transaction is inconsistent or does not match its snapshot.</value>
+  </data>
+  <data name="Message.f682e1ea379e" xml:space="preserve">
+    <value>Insufficient evidence of funds actually received.</value>
+  </data>
+  <data name="Message.8be1ffc24d74" xml:space="preserve">
+    <value>The successful receipt does not match order settlement.</value>
+  </data>
+  <data name="Message.e029ac3dbb48" xml:space="preserve">
+    <value>Settlement or points do not match payment evidence.</value>
+  </data>
+  <data name="Message.cfb6ad235513" xml:space="preserve">
+    <value>The receipt is unapplied but the order already has financial entries.</value>
+  </data>
+  <data name="Message.d51f81875db1" xml:space="preserve">
+    <value>Duplicate receipts require restaurant review.</value>
+  </data>
+  <data name="Message.fa90d0a205d9" xml:space="preserve">
+    <value>Checkout is no longer valid; please contact the restaurant.</value>
+  </data>
+  <data name="Message.9ef585ee7130" xml:space="preserve">
+    <value>Invalid Checkout/customer relationship.</value>
+  </data>
+  <data name="Message.b1fe0c62fa5f" xml:space="preserve">
+    <value>An item/Combo or price changed. Please contact the restaurant; do not change the snapshot.</value>
+  </data>
+  <data name="Message.d26247f33d03" xml:space="preserve">
+    <value>Combo components changed; Checkout must be reconfirmed.</value>
+  </data>
+  <data name="Message.36268dd0c9e8" xml:space="preserve">
+    <value>Insufficient evidence to change payment method; do not pay again.</value>
+  </data>
+  <data name="Message.48a3ce8951a2" xml:space="preserve">
+    <value>Please complete your customer profile before ordering delivery.</value>
+  </data>
+  <data name="Message.410f4872ef54" xml:space="preserve">
+    <value>COD delivery requires an available Payment Ledger.</value>
+  </data>
+  <data name="Message.1108410e36a8" xml:space="preserve">
+    <value>Please select COD or VNPAY.</value>
+  </data>
+  <data name="Message.b0f7320a7a6e" xml:space="preserve">
+    <value>VNPAY Sandbox is unavailable. Choose COD or contact the restaurant.</value>
+  </data>
+  <data name="Message.e828ca917bfd" xml:space="preserve">
+    <value>This branch is not accepting delivery orders.</value>
+  </data>
+  <data name="Message.878f4cf77f24" xml:space="preserve">
+    <value>Your cart is empty or contains duplicate lines.</value>
+  </data>
+  <data name="Message.708b4195451c" xml:space="preserve">
+    <value>COD not collected</value>
+  </data>
+  <data name="Message.cdd886188358" xml:space="preserve">
+    <value>VNPAY not collected</value>
+  </data>
+  <data name="Message.df920dad5c7e" xml:space="preserve">
+    <value>Invalid quantity or product type.</value>
+  </data>
+  <data name="Message.9c2907919ac3" xml:space="preserve">
+    <value>An item/Combo is no longer available at this branch.</value>
+  </data>
+  <data name="Message.b239b3097bb9" xml:space="preserve">
+    <value>Your membership card is inactive.</value>
+  </data>
+  <data name="Message.9b2181f86a70" xml:space="preserve">
+    <value>Points exceed the available balance or goods total after promotion.</value>
+  </data>
+  <data name="Message.50513d102c28" xml:space="preserve">
+    <value>VNPAY requires an amount greater than zero. Choose COD for an order with no remaining amount due.</value>
+  </data>
+  <data name="Message.cc79bff21d4f" xml:space="preserve">
+    <value>Invalid quantity.</value>
+  </data>
+  <data name="Message.4cfb9ac3083c" xml:space="preserve">
+    <value>The item/Combo is no longer available.</value>
+  </data>
+  <data name="Message.966aa7348324" xml:space="preserve">
+    <value>Request key missing. Please reopen your cart.</value>
+  </data>
+  <data name="Message.2dbd39e4af62" xml:space="preserve">
+    <value>This request key was already used for different details.</value>
+  </data>
+  <data name="Message.52ff39762246" xml:space="preserve">
+    <value>Prices or policies changed. Please review the total before ordering.</value>
+  </data>
+  <data name="Message.68c6ff06722c" xml:space="preserve">
+    <value>Another transaction requires review; COD is unavailable.</value>
+  </data>
+  <data name="Message.20ea93753b39" xml:space="preserve">
+    <value>Invalid request or notes exceed 500 characters.</value>
+  </data>
+  <data name="Message.87c323817b7e" xml:space="preserve">
+    <value>The repeated request does not match.</value>
+  </data>
+  <data name="Message.bf91fd71fece" xml:space="preserve">
+    <value>You may cancel only before the restaurant accepts the order.</value>
+  </data>
+  <data name="Message.0752a51e63dd" xml:space="preserve">
+    <value>This status transition is not allowed. Please reload the order.</value>
+  </data>
+  <data name="Message.0d577df8ca89" xml:space="preserve">
+    <value>VNPAY payment must be verified before the order can be accepted or dispatched.</value>
+  </data>
+  <data name="Message.0d74ac2f7796" xml:space="preserve">
+    <value>Enter a cancellation/delivery failure reason (up to 500 characters).</value>
+  </data>
+  <data name="Message.47a75271cef2" xml:space="preserve">
+    <value>This order has financial records or points. Financial review is required before cancellation; no automatic refund.</value>
+  </data>
+  <data name="Message.162cf564cfb7" xml:space="preserve">
+    <value>You must confirm that COD funds were actually received.</value>
+  </data>
+  <data name="Message.91e2d9ad8ae2" xml:space="preserve">
+    <value>The receipt reference does not match.</value>
+  </data>
+  <data name="Message.6090a48d8582" xml:space="preserve">
+    <value>Payment has already been collected.</value>
+  </data>
+  <data name="Message.e8c35cce7695" xml:space="preserve">
+    <value>COD may be recorded only while delivering or after delivery.</value>
+  </data>
+  <data name="Message.450459374c08" xml:space="preserve">
+    <value>Financial records or points do not match; collection is blocked to prevent duplicates.</value>
+  </data>
+  <data name="Message.63beadd5207f" xml:space="preserve">
+    <value>The reserved promotion usage is missing; review it before collecting COD.</value>
+  </data>
+  <data name="Message.b34da0156d40" xml:space="preserve">
+    <value>Reserved points cannot be redeemed.</value>
+  </data>
+  <data name="Message.f29424151310" xml:space="preserve">
+    <value>Invalid version. Please reload the order.</value>
+  </data>
+  <data name="Message.b3b8d8ac3870" xml:space="preserve">
+    <value>The order changed. Please reload before continuing.</value>
+  </data>
+  <data name="Payment.PreserveHistory" xml:space="preserve">
+    <value>Do not change historical records or collect again for funds with an existing receipt.</value>
+  </data>
+  <data name="Refund.NotCompleted" xml:space="preserve">
+    <value>Pending / review required; not counted as refunded</value>
+  </data>
+  <data name="Refund.VerifiedSuccess" xml:space="preserve">
+    <value>Refund verified successful</value>
+  </data>
+  <data name="Refund.VerifiedFailure" xml:space="preserve">
+    <value>Refund failed</value>
+  </data>
+  <data name="Message.4651e8d46a3a" xml:space="preserve">
+    <value>Invalid promotion code.</value>
+  </data>
+  <data name="Message.b07ce1115315" xml:space="preserve">
+    <value>A promotion can only be applied within an open-order transaction.</value>
+  </data>
+  <data name="Message.20f89e0a538f" xml:space="preserve">
+    <value>Promotion program not found.</value>
+  </data>
+  <data name="Message.36c9df820dc9" xml:space="preserve">
+    <value>Order not found.</value>
+  </data>
+  <data name="Message.e8df7673f2a3" xml:space="preserve">
+    <value>The order or reservation no longer allows promotion changes.</value>
+  </data>
+  <data name="Message.0faf9f066f1a" xml:space="preserve">
+    <value>This branch is inactive.</value>
+  </data>
+  <data name="Message.153a2b3e6e3b" xml:space="preserve">
+    <value>Promotions can only be changed on an open unpaid order with no transaction awaiting review.</value>
+  </data>
+  <data name="Message.34ea6a08e2e7" xml:space="preserve">
+    <value>This code does not apply to the selected service type.</value>
+  </data>
+  <data name="Message.913c8e41587c" xml:space="preserve">
+    <value>This promotion is inactive.</value>
+  </data>
+  <data name="Message.f3b0949782ef" xml:space="preserve">
+    <value>This promotion has not started.</value>
+  </data>
+  <data name="Message.ca909b25233c" xml:space="preserve">
+    <value>This promotion has expired.</value>
+  </data>
+  <data name="Message.089d08ae4ed0" xml:space="preserve">
+    <value>This code does not apply at the selected branch.</value>
+  </data>
+  <data name="Message.923d53f659d7" xml:space="preserve">
+    <value>The promotion is no longer valid or does not apply to this branch.</value>
+  </data>
+  <data name="Message.b847a69347f8" xml:space="preserve">
+    <value>This promotion no longer exists.</value>
+  </data>
+  <data name="Message.1dea3855655c" xml:space="preserve">
+    <value>Inactive</value>
+  </data>
+  <data name="Message.0e560af63841" xml:space="preserve">
+    <value>Not started</value>
+  </data>
+  <data name="Message.767d67bb4d43" xml:space="preserve">
+    <value>Active</value>
+  </data>
+  <data name="Message.12dd8b47c5b4" xml:space="preserve">
+    <value>Invalid order type.</value>
+  </data>
+  <data name="Message.8863a5cee36c" xml:space="preserve">
+    <value>Please select an active branch.</value>
+  </data>
+  <data name="Message.5df7639def2d" xml:space="preserve">
+    <value>Promotion code not found.</value>
+  </data>
+  <data name="Message.85a3aef55a26" xml:space="preserve">
+    <value>You have reached the usage limit for this promotion code.</value>
+  </data>
+  <data name="Message.4d890beda398" xml:space="preserve">
+    <value>This promotion has no remaining uses, including reserved uses.</value>
+  </data>
+  <data name="Message.95a2b1f252b1" xml:space="preserve">
+    <value>Promotion usage is already recorded for this order; reconciliation is required before further payment.</value>
+  </data>
+  <data name="Message.09d06762b8eb" xml:space="preserve">
+    <value>The customer does not match the promotion reservation.</value>
+  </data>
+  <data name="Message.a1934e9ae55a" xml:space="preserve">
+    <value>The order or quote no longer allows a promotion reservation. Please reapply the code.</value>
+  </data>
+  <data name="Message.3818d8eef7b4" xml:space="preserve">
+    <value>This order has usage reserved for another code; it must be released through the existing workflow.</value>
+  </data>
+  <data name="Message.dda68af1017b" xml:space="preserve">
+    <value>The promoted payment lacks a valid reserved use; reconciliation is required.</value>
+  </data>
+  <data name="Message.1718dff18068" xml:space="preserve">
+    <value>Promotion history contains an unverified customer; reconciliation is required before using a limited code.</value>
+  </data>
+  <data name="Message.f0301414f2cc" xml:space="preserve">
+    <value>Promoted payment history lacks sufficient evidence; reconciliation is required.</value>
+  </data>
+  <data name="Message.ca927ab50fdf" xml:space="preserve">
+    <value>Points can only be processed during full Payment Ledger settlement.</value>
+  </data>
+  <data name="Message.da8877d2efbc" xml:space="preserve">
+    <value>Customer not found for point redemption</value>
+  </data>
+  <data name="Message.ae89915a4b7e" xml:space="preserve">
+    <value>You have not registered for a membership card.</value>
+  </data>
+  <data name="Message.45141f8b6beb" xml:space="preserve">
+    <value>Points have already been redeemed for this order.</value>
+  </data>
+  <data name="Message.947ad98ca283" xml:space="preserve">
+    <value>These points cannot be redeemed.</value>
+  </data>
+  <data name="Locator.Title" xml:space="preserve">
+    <value>Find your nearest restaurant</value>
+  </data>
+  <data name="Locator.Intro" xml:space="preserve">
+    <value>One destination, many experiences. Explore KD Restaurant locations and find your best route.</value>
+  </data>
+  <data name="Locator.Search" xml:space="preserve">
+    <value>Search by branch name or address</value>
+  </data>
+  <data name="Locator.Locate" xml:space="preserve">
+    <value>Use my location</value>
+  </data>
+  <data name="Locator.Reset" xml:space="preserve">
+    <value>Reset</value>
+  </data>
+  <data name="Locator.Privacy" xml:space="preserve">
+    <value>When you request location, coordinates are sent to OSRM/FOSSGIS for routing. KD Restaurant does not store your location; the provider may log requests under its own policy.</value>
+  </data>
+  <data name="Locator.Ready" xml:space="preserve">
+    <value>Choose a branch or use your location to estimate directions.</value>
+  </data>
+  <data name="Locator.Map" xml:space="preserve">
+    <value>KD Restaurant branch map</value>
+  </data>
+  <data name="Locator.Estimates" xml:space="preserve">
+    <value>Driving estimates, not live traffic.</value>
+  </data>
+  <data name="Locator.FixMap" xml:space="preserve">
+    <value>Fix the map</value>
+  </data>
+  <data name="Locator.Nearest" xml:space="preserve">
+    <value>Nearest to you</value>
+  </data>
+  <data name="Locator.HoursMissing" xml:space="preserve">
+    <value>Opening hours being updated</value>
+  </data>
+  <data name="Locator.DistancePending" xml:space="preserve">
+    <value>Use your location to see distance</value>
+  </data>
+  <data name="Locator.CoordinatesMissing" xml:space="preserve">
+    <value>No verified coordinates; open Google Maps by address</value>
+  </data>
+  <data name="Locator.ViewMap" xml:space="preserve">
+    <value>View Map</value>
+  </data>
+  <data name="Locator.Call" xml:space="preserve">
+    <value>Call</value>
+  </data>
+  <data name="Locator.Google" xml:space="preserve">
+    <value>Open Google Maps</value>
+  </data>
+  <data name="Locator.Book" xml:space="preserve">
+    <value>Book a table</value>
+  </data>
+  <data name="Locator.Empty" xml:space="preserve">
+    <value>No matching branches found.</value>
+  </data>
+  <data name="Locator.Minutes" xml:space="preserve">
+    <value>min</value>
+  </data>
+  <data name="Locator.Straight" xml:space="preserve">
+    <value>Straight-line distance</value>
+  </data>
+  <data name="Locator.Driving" xml:space="preserve">
+    <value>Estimated driving distance</value>
+  </data>
+  <data name="Locator.NoRoute" xml:space="preserve">
+    <value>No driving route available</value>
+  </data>
+  <data name="Locator.TileError" xml:space="preserve">
+    <value>Map tiles could not load. The list, phone and directions links remain available.</value>
+  </data>
+  <data name="Locator.MapError" xml:space="preserve">
+    <value>The map is unavailable. Please use the list and Google Maps links below.</value>
+  </data>
+  <data name="Locator.NeedLocation" xml:space="preserve">
+    <value>Branch selected. Choose Use my location to calculate a route from you.</value>
+  </data>
+  <data name="Locator.Routing" xml:space="preserve">
+    <value>Finding your route…</value>
+  </data>
+  <data name="Locator.RouteReady" xml:space="preserve">
+    <value>{0} · {1}</value>
+  </data>
+  <data name="Locator.RouteError" xml:space="preserve">
+    <value>Unable to retrieve a route. Use Google Maps on the branch card; no artificial route is drawn.</value>
+  </data>
+  <data name="Locator.Unsupported" xml:space="preserve">
+    <value>Your browser does not support location. You can still browse the branches.</value>
+  </data>
+  <data name="Locator.Locating" xml:space="preserve">
+    <value>Requesting location permission…</value>
+  </data>
+  <data name="Locator.YourLocation" xml:space="preserve">
+    <value>Your location</value>
+  </data>
+  <data name="Locator.Measuring" xml:space="preserve">
+    <value>Calculating driving distances to the branches…</value>
+  </data>
+  <data name="Locator.Fallback" xml:space="preserve">
+    <value>Routing is unavailable. All distances below are straight-line distances, not driving distances.</value>
+  </data>
+  <data name="Locator.Measured" xml:space="preserve">
+    <value>Branches are sorted by estimated driving distance. Live traffic is not included.</value>
+  </data>
+  <data name="Locator.Denied" xml:space="preserve">
+    <value>Location permission was denied. The branch list and map remain available.</value>
+  </data>
+  <data name="Locator.LocationTimeout" xml:space="preserve">
+    <value>Location timed out. Please try again when ready.</value>
+  </data>
+  <data name="Locator.LocationError" xml:space="preserve">
+    <value>Your location could not be retrieved. Search branches by name or address instead.</value>
+  </data>
+  <data name="Locator.BookingError" xml:space="preserve">
+    <value>Unable to select the branch. Please review your cart or Checkout draft.</value>
+  </data>
+  <data name="Locator.NoCoordinates" xml:space="preserve">
+    <value>No valid branch coordinates are configured. You can still call, book or open Google Maps by address.</value>
+  </data>
+</root>

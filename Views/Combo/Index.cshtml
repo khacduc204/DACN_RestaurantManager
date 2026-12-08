@@ -1,0 +1,95 @@
+@model List<KD_Restaurant.Models.tblCombo>
+@{
+    ViewData["Title"] = L.Message("Combo");
+    var branches = ViewBag.Branches as List<KD_Restaurant.Models.tblBranch> ?? new();
+    int? selectedBranch = ViewBag.BranchId;
+}
+@section Styles {
+    <link rel="stylesheet" href="~/assets/css/combo.css" asp-append-version="true" />
+}
+<div class="kd-combo-page">
+    <header class="combo-hero">
+        <div class="container text-center">
+            <h1>Combo KD Restaurant</h1><p>@L["Ui.ChooseAComboToEnjoyTogether"]</p>
+            <nav aria-label="@L["Ui.Breadcrumb"]"><ol class="breadcrumb justify-content-center mb-0">
+                <li class="breadcrumb-item"><a asp-controller="Menu" asp-action="Index">@L["Ui.Menu"]</a></li>
+                <li class="breadcrumb-item active" aria-current="page">@L["Promotion.Combos"]</li>
+            </ol></nav>
+        </div>
+    </header>
+    <section class="combo-catalog" aria-labelledby="combo-list-title">
+        <div class="container">
+            <div class="combo-toolbar">
+                <div><h2 id="combo-list-title">@L["Ui.AvailableCombos"]</h2><p>@L["Ui.TheComboPriceIncludesTheComponentsListedBelow"]</p></div>
+                <a asp-controller="Cart" asp-action="Index" class="btn btn-outline-dark rounded-pill"><i class="bi bi-cart3 me-2" aria-hidden="true"></i>@L["Ui.ViewCart"]</a>
+            </div>
+            <form method="get" class="combo-filter" data-combo-filter>
+                <div class="combo-filter-field">
+                    <label for="combo-branch" class="form-label">@L["Ui.Branch"]</label>
+                    <select id="combo-branch" name="branchId" class="form-select">
+                        <option value="">@L["Ui.AllBranches"]</option>
+                        @foreach (var branch in branches)
+                        { <option value="@branch.IdBranch" selected="@(selectedBranch == branch.IdBranch)">@branch.BranchName</option> }
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-outline-dark rounded-pill">@L["Ui.Apply"]</button>
+            </form>
+            @if (Model.Count == 0)
+            {
+                <div class="combo-empty text-center" role="status">
+                    <i class="bi bi-basket2" aria-hidden="true"></i><h3>@L["Ui.NoMatchingCombos"]</h3>
+                    <p>@L["Ui.PleaseChooseAnotherBranchOrExploreIndividualDishes"]</p>
+                    <a asp-controller="Menu" asp-action="Index" class="btn btn-warning rounded-pill">@L["Ui.ViewMenu"]</a>
+                </div>
+            }
+            else
+            {
+                <div class="row g-4">
+                @foreach (var combo in Model)
+                {
+                    var branchLabel = combo.ApplyToAllBranches ? L.Message("Toàn chuỗi") : L.Message("Áp dụng tại: ") + string.Join(", ", combo.Branches.Select(b => branches.FirstOrDefault(x => x.IdBranch == b.IdBranch)?.BranchName ?? $"#{b.IdBranch}"));
+                    <div class="col-12 col-md-6 col-xl-4 d-flex">
+                        <article class="featured-dish-card combo-card" aria-labelledby="combo-title-@combo.IdCombo">
+                            <div class="dish-thumb">
+                                @if (!string.IsNullOrWhiteSpace(combo.Image))
+                                { <img src="@Url.Content(combo.Image)" alt="@combo.Name" loading="lazy" decoding="async" data-combo-image /> }
+                                <div class="combo-image-placeholder" data-combo-image-fallback hidden="@(!string.IsNullOrWhiteSpace(combo.Image))">
+                                    <i class="bi bi-basket2" aria-hidden="true"></i><span>@combo.Name</span>
+                                </div>
+                                <span class="combo-kind">@L["Promotion.Combos"]</span>
+                            </div>
+                            <div class="dish-body">
+                                <p class="dish-category">@branchLabel</p>
+                                <p class="small text-muted">@L.Message(KD_Restaurant.Services.ComboCatalog.ScopeLabel(combo.OrderTypeScope))</p>
+                                <h3 class="dish-title" id="combo-title-@combo.IdCombo">@combo.Name</h3>
+                                @if (!string.IsNullOrWhiteSpace(combo.Description)) { <p class="dish-desc">@combo.Description</p> }
+                                <details class="combo-components" open>
+                                    <summary>@L["Ui.ComboComponents"]</summary>
+                                    <ul>@foreach (var item in combo.Items) { <li><span>@item.MenuItem.Title</span><strong>× @item.Quantity</strong></li> }</ul>
+                                </details>
+                                <div class="dish-actions">
+                                    <p class="combo-price">@combo.Price.ToString("N0") <span>@L["Ui.VNDCombo"]</span></p>
+                                    <form asp-controller="Cart" asp-action="AddCombo" method="post" data-combo-purchase>
+                                        <input type="hidden" name="id" value="@combo.IdCombo" />
+                                        <input type="hidden" name="branchId" value="@selectedBranch" />
+                                        <label for="combo-quantity-@combo.IdCombo" class="form-label">@L["Ui.ComboQuantity"]</label>
+                                        <div class="combo-quantity">
+                                            <button type="button" class="btn" data-combo-step="-1" aria-label="@L.Get("Combo.Reduce", combo.Name)" aria-controls="combo-quantity-@combo.IdCombo" disabled><i class="bi bi-dash" aria-hidden="true"></i></button>
+                                            <input type="number" name="quantity" id="combo-quantity-@combo.IdCombo" min="1" step="1" value="1" required class="form-control" />
+                                            <button type="button" class="btn" data-combo-step="1" aria-label="@L.Get("Combo.Increase", combo.Name)" aria-controls="combo-quantity-@combo.IdCombo"><i class="bi bi-plus" aria-hidden="true"></i></button>
+                                        </div>
+                                        <button type="submit" class="btn btn-warning rounded-pill fw-semibold combo-add"><i class="bi bi-cart-plus me-2" aria-hidden="true"></i>@L["Ui.AddToCart"]</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+                }
+                </div>
+            }
+        </div>
+    </section>
+</div>
+@section Scripts {
+    <script src="~/assets/js/combo.js" asp-append-version="true" defer></script>
+}

@@ -1,0 +1,14 @@
+@model KD_Restaurant.ViewModels.CustomerChromeViewModel
+<footer id="footer" class="kd-footer kd-chrome">
+    <div class="kd-shell kd-footer-grid">
+        <div class="kd-footer-brand"><a href="/" class="kd-wordmark"><span>KD</span><span>RESTAURANT<small>THE ART OF DINING</small></span></a><p>@L["Ui.RefinedFlavours"]<br />@L["Ui.MemorableMoments"]</p><a class="kd-text-link" asp-controller="About" asp-action="Index">@L["Ui.OurStory"] <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a><div class="kd-footer-socials"><a href="https://www.facebook.com/khacduc204" target="_blank" rel="noopener" aria-label="Facebook KD Restaurant"><i class="bi bi-facebook" aria-hidden="true"></i></a><a href="https://www.instagram.com/khacduc204/" target="_blank" rel="noopener" aria-label="Instagram KD Restaurant"><i class="bi bi-instagram" aria-hidden="true"></i></a></div></div>
+        <div><h2>@L["Ui.Explore"]</h2><a asp-controller="Menu" asp-action="Index">@L["Ui.Menu"]</a><a asp-controller="Combo" asp-action="Index">@L["Promotion.Combos"]</a><a asp-controller="Home" asp-action="StoreLocator">@L["Ui.OurRestaurants"]</a><a asp-controller="About" asp-action="Index">@L["Ui.AboutUs"]</a></div>
+        <div><h2>@L["Ui.ForYou"]</h2><a asp-controller="Cart" asp-action="Index">@L["Footer.BookCart"]</a><a asp-controller="Cart" asp-action="Index" asp-route-orderType="2">@L["Ui.HomeDelivery"]</a><a asp-controller="Reservations" asp-action="Index">@L["Ui.ReservationHistory"]</a><a asp-controller="Delivery" asp-action="Index">@L["Ui.MyDeliveryOrders"]</a><a asp-controller="Account" asp-action="Profile">@L["Ui.Account"]</a></div>
+        <div><h2>@L["Ui.VisitKD"]</h2><p>@(Model.Branches.FirstOrDefault()?.Address ?? L.Message("Xem thông tin từng chi nhánh"))</p><p>@Model.Restaurant?.OpeningDay<br />@L.Message(Model.Hours)</p>
+            @if (!string.IsNullOrWhiteSpace(Model.Hotline)) { <a href="tel:@Model.Hotline">@Model.Hotline</a> }
+            @if (!string.IsNullOrWhiteSpace(Model.Email)) { <a href="mailto:@Model.Email">@Model.Email</a> }
+            <p class="kd-footer-note">@L["Ui.DeliveryAvailabilityIsCheckedSeparatelyAtCheckout"]</p>
+        </div>
+    </div>
+    <div class="kd-shell kd-footer-bottom"><span>© @DateTime.Now.Year KD Restaurant</span><span>@L["Ui.TheArtOfDiningWeather"] <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0)</span><span>@L["Ui.InterfaceBasedOn"] <a href="https://bootstrapmade.com/" target="_blank" rel="noopener">BootstrapMade</a></span></div>
+</footer>

@@ -1,0 +1,37 @@
+﻿@model KD_Restaurant.ViewModels.DeliveryCheckoutPage
+@using KD_Restaurant.Models
+@{ ViewData["Title"]=L.Message("Đặt giao hàng"); }
+<link rel="stylesheet" href="~/assets/css/booking-domain.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/assets/css/booking-customer-pages.css" asp-append-version="true" />
+<section class="booking-domain kd-booking-page container kd-delivery">
+<header class="booking-row booking-page-heading"><div><span class="booking-eyebrow">KD RESTAURANT</span><h1>@L["Ui.DeliveryCheckout"]</h1><p>@L["Ui.ReviewYourItemsAddressAndTotalChooseCODOr"]</p></div><a class="btn btn-outline-primary" asp-controller="Cart" asp-action="Index">@L["Ui.DineInEditCart"]</a></header>
+<div asp-validation-summary="All" class="text-danger" role="alert"></div>
+@if(Model.Items.Count==0){<div class="booking-empty"><h2>@L["Ui.YourCartHasNoItems"]</h2><a class="btn btn-primary" asp-controller="Menu" asp-action="Index">@L["Ui.ChooseDishesAndCombos"]</a></div>}
+else if(Model.Branches.Count==0){<div class="booking-empty"><h2>@L["Ui.NoBranchIsAcceptingDeliveryOrders"]</h2><p>@L["Ui.PleaseChooseDineInOrReturnLater"]</p></div>}
+else {
+<div class="booking-panel mb-4"><div class="table-responsive"><table class="table"><thead><tr><th>@L["Ui.DishCombo"]</th><th>@L["Ui.Quantity"]</th><th>@L["Ui.PriceInCart"]</th></tr></thead><tbody>
+@foreach(var item in Model.Items){<tr><td>@item.Title @if(item.IdCombo.HasValue){<small class="d-block">@item.ComponentSummary</small>}</td><td>@item.Quantity</td><td>@item.Price.ToString("N0") ₫</td></tr>}
+</tbody></table></div><p class="small mb-0">@L["Ui.PricesAndAvailabilityAreRecheckedByTheServerWhen"]</p></div>
+<form asp-action="Checkout" method="post" data-delivery-submit class="booking-panel">
+<input asp-for="Form.RequestKey" type="hidden" />
+<div class="row g-3">
+<div class="col-md-6"><label asp-for="Form.BranchId" class="form-label">@L["Ui.DeliveryBranch"]</label><select asp-for="Form.BranchId" class="form-select" required><option value="">@L["Ui.SelectABranch"]</option>@foreach(var b in Model.Branches){<option value="@b.IdBranch">@b.BranchName</option>}</select><span asp-validation-for="Form.BranchId" class="text-danger"></span></div>
+<div class="col-md-6"><label asp-for="Form.RecipientName" class="form-label">@L["Ui.RecipientName"]</label><input asp-for="Form.RecipientName" class="form-control" maxlength="200" required autocomplete="name"/><span asp-validation-for="Form.RecipientName" class="text-danger"></span></div>
+<div class="col-md-6"><label asp-for="Form.Phone" class="form-label">@L["Ui.Phone"]</label><input asp-for="Form.Phone" class="form-control" type="tel" maxlength="30" required autocomplete="tel"/><span asp-validation-for="Form.Phone" class="text-danger"></span></div>
+<div class="col-md-6"><label asp-for="Form.Address" class="form-label">@L["Ui.DeliveryAddress"]</label><input asp-for="Form.Address" class="form-control" maxlength="1000" required autocomplete="street-address"/><span asp-validation-for="Form.Address" class="text-danger"></span></div>
+<div class="col-md-6"><label asp-for="Form.Mode" class="form-label">@L["Ui.DeliveryTime"]</label><select asp-for="Form.Mode" class="form-select"><option value="1">@L["Delivery.Immediate"]</option><option value="2">@L["Ui.ScheduledDelivery"]</option></select></div>
+<div class="col-md-6"><label asp-for="Form.ScheduledLocal" class="form-label">@L["Ui.DeliveryScheduleVietnamTime"]</label><input asp-for="Form.ScheduledLocal" type="datetime-local" step="1800" class="form-control"/><small>@L["Ui.ChooseMinutes00Or30DuringOpeningHoursLeave"]</small></div>
+<div class="col-md-6"><label asp-for="Form.PromotionCode" class="form-label">@L["Ui.PromotionCode"]</label><input asp-for="Form.PromotionCode" class="form-control" maxlength="50" list="delivery-promotions"/><datalist id="delivery-promotions">@foreach(var p in Model.Offers){<option value="@p.Code">@p.Name</option>}</datalist><small>@L["Ui.OnlyCodesValidForDeliveryBothServiceTypesAnd"]</small></div>
+<div class="col-md-6"><label asp-for="Form.Points" class="form-label">@L["Ui.PointsToRedeem"]</label><input asp-for="Form.Points" type="number" min="0" step="1" class="form-control"/><span asp-validation-for="Form.Points" class="text-danger"></span></div>
+<div class="col-12"><label asp-for="Form.Note" class="form-label">@L["Ui.Notes"]</label><textarea asp-for="Form.Note" class="form-control" rows="2" maxlength="1000"></textarea></div>
+</div>
+@if(Model.Quote is {} q){
+<div class="border rounded p-3 my-4" aria-live="polite"><h2 class="h5">@L["Ui.VerifiedOrderTotal"]</h2><dl class="row mb-0"><dt class="col-7">@L["Ui.GoodsTotal"]</dt><dd class="col-5 text-end">@q.Goods.ToString("N0") ₫</dd><dt class="col-7">@L["Ui.Promotion"]</dt><dd class="col-5 text-end">−@q.Promotion.ToString("N0") ₫</dd><dt class="col-7">@L["Ui.PointsRedemption"]</dt><dd class="col-5 text-end">−@q.Redeem.ToString("N0") ₫</dd><dt class="col-7">@L["Ui.DeliveryFee"]</dt><dd class="col-5 text-end">@(q.Fee==0?L.Message("Miễn phí giao"):q.Fee.ToString("N0")+" ₫")</dd><dt class="col-7">@L["Ui.TotalPayable"]</dt><dd class="col-5 text-end fw-bold">@q.Payable.ToString("N0") ₫</dd></dl><small>@L.Get("Delivery.Points", q.AvailablePoints)</small></div>
+}
+<div class="my-3"><label asp-for="Form.PaymentChoice" class="form-label">@L["Ui.PaymentMethod"]</label><select asp-for="Form.PaymentChoice" class="form-select" required><option value="1">@L["Ui.CODPayOnDelivery"]</option><option value="2">@L["Ui.VNPAYOnlinePayment"]</option></select><small>@L["Ui.CODIsRecordedOnlyWhenMoneyIsCollectedVNPAY"]</small></div>
+<div class="d-flex flex-wrap gap-2"><button class="btn btn-outline-primary" name="Form.ConfirmOrder" value="false">@L["Ui.CheckDeliveryFeeAndTotal"]</button>
+@if(Model.Quote!=null){<button class="btn btn-primary" name="Form.ConfirmOrder" value="true" data-delivery-confirm>@L["Ui.DeliveryCheckout"]</button>}</div>
+<p class="small mt-3 mb-0" data-delivery-loading hidden>@L["Ui.ProcessingPleaseDoNotSubmitAgain"]</p>
+</form>}
+</section>
+@section Scripts {<script src="~/assets/js/delivery.js" asp-append-version="true"></script>}

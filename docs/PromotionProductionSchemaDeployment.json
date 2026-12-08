@@ -1,0 +1,226 @@
+﻿{
+    "Script":  "docs/sql/KD_Restaurant_PromotionFullQuota_FinalReview.sql",
+    "Sha256":  "F6ADC7FC5E779C9BAA06E8CA4D9DA46346FB0FC681BAD128592BF9765B585140",
+    "ExistingBackup":  "C:\\Program Files\\Microsoft SQL Server\\MSSQL16.SQLEXPRESS\\MSSQL\\Backup\\KD_Restaurant_Pre_ProductionPromotion_20261129_104719_808_a925aeea66cd4778bc4be2260c970c25.bak",
+    "NewBackupCreated":  false,
+    "DdlCommitted":  true,
+    "BusinessDmlExecuted":  false,
+    "HistoryWritten":  false,
+    "DemoScriptExecuted":  false,
+    "Error":  null,
+    "Identity":  [
+                     {
+                         "ServerName":  "KHACDUC204\\SQLEXPRESS",
+                         "DatabaseName":  "KD_Restaurant",
+                         "State":  "ONLINE",
+                         "Transactions":  0,
+                         "CapturedAtUtc":  "2026-11-29T11:09:49.5055906"
+                     }
+                 ],
+    "ProtectedBefore":  [
+                            {
+                                "ObjectName":  "Order4043",
+                                "Digest":  "9D8C496E2917DE938C7382FE615DF51389214C5A65014BC29BE55F91E49B67FA"
+                            },
+                            {
+                                "ObjectName":  "Payment4043",
+                                "Digest":  "9F4E90FC2097400DC3F6EA58427DD899D84243FE78C747274A5BB5F2CA97A7AC"
+                            },
+                            {
+                                "ObjectName":  "Snapshot4043",
+                                "Digest":  "B833743D053478C50630287B6FBB8FEF3712894D61C45B5CC0BB8549F0476FAE"
+                            },
+                            {
+                                "ObjectName":  "Booking4053",
+                                "Digest":  "01CCCB3FF4ABF54FFFD7D3DCCB0889D197EA2189356AE242AF1647655C71B54A"
+                            },
+                            {
+                                "ObjectName":  "OrderLines4043",
+                                "Digest":  "C28E77EBF4ACDE49C59B3210D20986C9A610E6E3BADFD315E8472B24C032EA1B"
+                            }
+                        ],
+    "ProtectedAfter":  [
+                           {
+                               "ObjectName":  "Order4043",
+                               "Digest":  "9D8C496E2917DE938C7382FE615DF51389214C5A65014BC29BE55F91E49B67FA"
+                           },
+                           {
+                               "ObjectName":  "Payment4043",
+                               "Digest":  "9F4E90FC2097400DC3F6EA58427DD899D84243FE78C747274A5BB5F2CA97A7AC"
+                           },
+                           {
+                               "ObjectName":  "Snapshot4043",
+                               "Digest":  "B833743D053478C50630287B6FBB8FEF3712894D61C45B5CC0BB8549F0476FAE"
+                           },
+                           {
+                               "ObjectName":  "Booking4053",
+                               "Digest":  "01CCCB3FF4ABF54FFFD7D3DCCB0889D197EA2189356AE242AF1647655C71B54A"
+                           },
+                           {
+                               "ObjectName":  "OrderLines4043",
+                               "Digest":  "C28E77EBF4ACDE49C59B3210D20986C9A610E6E3BADFD315E8472B24C032EA1B"
+                           }
+                       ],
+    "ProtectedObjectsUnchanged":  true,
+    "HistoryUnchanged":  true,
+    "Columns":  [
+                    {
+                        "TableName":  "tblPromotion",
+                        "name":  "MaxUsesPerCustomer",
+                        "DataType":  "int",
+                        "is_nullable":  true,
+                        "is_identity":  false,
+                        "default_object_id":  0,
+                        "scale":  0
+                    },
+                    {
+                        "TableName":  "tblPromotion",
+                        "name":  "MaxTotalUses",
+                        "DataType":  "int",
+                        "is_nullable":  true,
+                        "is_identity":  false,
+                        "default_object_id":  0,
+                        "scale":  0
+                    },
+                    {
+                        "TableName":  "tblPromotionUsage",
+                        "name":  "IdOrder",
+                        "DataType":  "int",
+                        "is_nullable":  false,
+                        "is_identity":  false,
+                        "default_object_id":  0,
+                        "scale":  0
+                    },
+                    {
+                        "TableName":  "tblPromotionUsage",
+                        "name":  "IdPromotion",
+                        "DataType":  "int",
+                        "is_nullable":  false,
+                        "is_identity":  false,
+                        "default_object_id":  0,
+                        "scale":  0
+                    },
+                    {
+                        "TableName":  "tblPromotionUsage",
+                        "name":  "IdCustomer",
+                        "DataType":  "int",
+                        "is_nullable":  false,
+                        "is_identity":  false,
+                        "default_object_id":  0,
+                        "scale":  0
+                    },
+                    {
+                        "TableName":  "tblPromotionUsage",
+                        "name":  "State",
+                        "DataType":  "tinyint",
+                        "is_nullable":  false,
+                        "is_identity":  false,
+                        "default_object_id":  0,
+                        "scale":  0
+                    },
+                    {
+                        "TableName":  "tblPromotionUsage",
+                        "name":  "CreatedAtUtc",
+                        "DataType":  "datetime2",
+                        "is_nullable":  false,
+                        "is_identity":  false,
+                        "default_object_id":  0,
+                        "scale":  7
+                    },
+                    {
+                        "TableName":  "tblPromotionUsage",
+                        "name":  "UpdatedAtUtc",
+                        "DataType":  "datetime2",
+                        "is_nullable":  false,
+                        "is_identity":  false,
+                        "default_object_id":  0,
+                        "scale":  7
+                    }
+                ],
+    "ForeignKeys":  [
+                        {
+                            "name":  "FK_tblPromotionUsage_tblCustomer_IdCustomer",
+                            "is_disabled":  false,
+                            "is_not_trusted":  false,
+                            "delete_referential_action_desc":  "NO_ACTION"
+                        },
+                        {
+                            "name":  "FK_tblPromotionUsage_tblOrder_IdOrder",
+                            "is_disabled":  false,
+                            "is_not_trusted":  false,
+                            "delete_referential_action_desc":  "NO_ACTION"
+                        },
+                        {
+                            "name":  "FK_tblPromotionUsage_tblPromotion_IdPromotion",
+                            "is_disabled":  false,
+                            "is_not_trusted":  false,
+                            "delete_referential_action_desc":  "NO_ACTION"
+                        }
+                    ],
+    "Checks":  [
+                   {
+                       "name":  "CK_tblPromotion_MaxTotalUses",
+                       "definition":  "([MaxTotalUses] IS NULL OR [MaxTotalUses]\u003e(0))",
+                       "is_disabled":  false,
+                       "is_not_trusted":  false
+                   },
+                   {
+                       "name":  "CK_tblPromotion_MaxUsesPerCustomer",
+                       "definition":  "([MaxUsesPerCustomer] IS NULL OR [MaxUsesPerCustomer]\u003e(0))",
+                       "is_disabled":  false,
+                       "is_not_trusted":  false
+                   },
+                   {
+                       "name":  "CK_tblPromotionUsage_State",
+                       "definition":  "([State]=(2) OR [State]=(1) OR [State]=(0))",
+                       "is_disabled":  false,
+                       "is_not_trusted":  false
+                   },
+                   {
+                       "name":  "CK_tblPromotionUsage_Time",
+                       "definition":  "([UpdatedAtUtc]\u003e=[CreatedAtUtc])",
+                       "is_disabled":  false,
+                       "is_not_trusted":  false
+                   }
+               ],
+    "Indexes":  [
+                    {
+                        "name":  "IX_tblPromotionUsage_IdCustomer",
+                        "is_primary_key":  false,
+                        "is_unique":  false,
+                        "is_disabled":  false,
+                        "filter_definition":  null
+                    },
+                    {
+                        "name":  "IX_tblPromotionUsage_IdOrder",
+                        "is_primary_key":  false,
+                        "is_unique":  true,
+                        "is_disabled":  false,
+                        "filter_definition":  "([State]\u003c(2))"
+                    },
+                    {
+                        "name":  "IX_tblPromotionUsage_IdPromotion_IdCustomer_State",
+                        "is_primary_key":  false,
+                        "is_unique":  false,
+                        "is_disabled":  false,
+                        "filter_definition":  null
+                    },
+                    {
+                        "name":  "PK_tblPromotionUsage",
+                        "is_primary_key":  true,
+                        "is_unique":  true,
+                        "is_disabled":  false,
+                        "filter_definition":  null
+                    }
+                ],
+    "FinalState":  [
+                       {
+                           "DatabaseState":  "ONLINE",
+                           "Transactions":  0,
+                           "UsageRows":  0,
+                           "Payment2State":  0,
+                           "Order4043HasPaymentTime":  0,
+                           "CapturedAtUtc":  "2026-11-29T11:09:50.5766707"
+                       }
+                   ]
+}

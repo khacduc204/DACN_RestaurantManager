@@ -1,0 +1,147 @@
+@model PaymentLedgerPageViewModel
+@using KD_Restaurant.Services
+@{
+    ViewData["Title"] = "Quản lý thanh toán";
+    string Money(long value) => value.ToString("N0") + " ₫";
+    string Time(DateTime? utc) => utc.HasValue ? PromotionCatalogService.ToLocal(utc.Value).ToString("dd/MM/yyyy HH:mm:ss") : "Chưa ghi nhận";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/admin/assets/css/payment-ledger.css" asp-append-version="true" />
+}
+<section class="payment-ledger" aria-labelledby="ledger-title">
+    <header class="pagetitle d-flex justify-content-between align-items-start flex-wrap gap-3">
+        <div><h1 id="ledger-title">Quản lý thanh toán @if(Model.OrderId > 0){<span>· Order #@Model.OrderId</span>}</h1>
+            @if(Model.OrderId > 0){<p class="text-muted mt-2 mb-0">Booking #@Model.BookingId · @Model.BranchName</p>}
+        </div>
+        @if(Model.OrderId > 0){
+            <div class="d-flex gap-2 flex-wrap">
+                <a class="btn btn-outline-secondary" asp-area="Admin" asp-controller="Bookings" asp-action="CurrentOrder" asp-route-bookingId="@Model.BookingId" asp-route-orderId="@Model.OrderId">Quay lại Order</a>
+                <a class="btn btn-outline-primary" asp-action="Index" asp-route-orderId="@Model.OrderId">Tải lại số liệu</a>
+                @if(Model.CanPrintInvoice){<a class="btn btn-outline-dark" asp-area="Admin" asp-controller="Bookings" asp-action="Invoice" asp-route-bookingId="@Model.BookingId" asp-route-orderId="@Model.OrderId">In hóa đơn</a>}
+            </div>
+        }
+    </header>
+    @if(Model.Error != null){
+        <div class="alert alert-danger" role="alert">@Model.Error Không được thu tiền dựa trên dữ liệu chưa xác minh.</div>
+    } else {
+        @if(TempData["LedgerNotice"] is string notice){<div class="alert alert-success" role="status">@notice</div>}
+        @if(TempData["LedgerError"] is string error){<div class="alert alert-danger" role="alert">@error</div>}
+        <div id="ledger-feedback" class="alert d-none" role="alert" aria-live="assertive" tabindex="-1"></div>
+        <div class="ledger-status mb-3">
+            <span class="badge text-bg-@Model.StateClass">@Model.StateLabel</span>
+            <span class="text-muted small">Số liệu tại @Time(Model.NowUtc) (UTC+7). Tải lại để cập nhật.</span>
+        </div>
+        @if(!Model.HasLedger){<div class="alert alert-info">Order chưa có khoản thu Payment Ledger. Lịch sử legacy/MoMo không được chuyển hoặc tạo bù tại đây.</div>}
+        @if(Model.ShowAmounts && Model.Summary is {} totals){
+            <div class="ledger-metrics mb-4" aria-label="Nghĩa vụ thanh toán">
+                <article class="card"><div class="card-body"><h2>Tổng phải thu</h2><strong>@Money(totals.Payable)</strong></div></article>
+                <article class="card"><div class="card-body"><h2>Đã xác nhận</h2><strong class="text-success">@Money(totals.Confirmed)</strong></div></article>
+                <article class="card"><div class="card-body"><h2>Đang chờ xử lý</h2><strong class="text-warning-emphasis">@Money(totals.Held)</strong></div></article>
+                <article class="card ledger-balance"><div class="card-body"><h2>Còn phải thu</h2><strong>@Money(totals.Remaining)</strong></div></article>
+            </div>
+            @if(Model.HasLedger && !totals.Verified){<div class="alert alert-danger">Dữ liệu ledger chưa được xác minh. Các số liệu là bản ghi cần kiểm tra, không phải xác nhận thanh toán. Mọi thao tác thu thêm và điều chỉnh bị khóa.</div>}
+            @if(totals.Held > 0){<p class="text-muted">Còn phải thu bao gồm khoản đang giữ/chờ xử lý. Không thu thêm khi chưa rõ kết quả các khoản này.</p>}
+        }
+        <div class="card mb-4"><div class="card-body pt-4">
+            <h2 class="h5">Ghi nhận khoản thu</h2>
+            @if(Model.CanCollect && Model.Summary is {} collect){
+                <p class="text-muted">Có thể ghi nhận nhiều khoản tiền mặt và chuyển khoản. Order chỉ hoàn tất thanh toán khi service xác minh đã thu đủ.</p>
+                <p>Được thu thêm tối đa: <strong>@Money(collect.Available)</strong></p>
+                @if(Model.CanStartVnpay)
+                {
+                    <form asp-area="Admin" asp-controller="PaymentLedger" asp-action="Vnpay" method="post" asp-antiforgery="true" class="mb-3">
+                        <input type="hidden" name="orderId" value="@Model.OrderId" /><input type="hidden" name="requestKey" value="@Guid.NewGuid()" />
+                        <label for="vnpay-amount" class="form-label">Số tiền phân bổ cho VNPAY (VND)</label>
+                        <input id="vnpay-amount" name="amount" class="form-control mb-2" type="number" min="1" max="@collect.Available" step="1" inputmode="numeric" required />
+                        <button type="submit" class="btn btn-outline-primary">Tạo QR VNPAY cho khoản này</button>
+                        <p class="form-text">Nhập khoản VNPAY muốn thu, tối đa @Money(collect.Available). Có thể kết hợp nhiều khoản Cash, chuyển khoản và VNPAY trên cùng Order. Chờ xác minh giao dịch hiện tại trước khi thu tiếp.</p>
+                    </form>
+                }
+                <form asp-area="Admin" asp-controller="PaymentLedger" asp-action="Confirm" method="post" asp-antiforgery="true" class="ledger-form" data-ledger-form data-ledger-collect data-confirm-message="Xác nhận đã kiểm tra và thực nhận khoản tiền này?">
+                    <input type="hidden" name="orderId" value="@Model.OrderId" />
+                    <input type="hidden" name="requestKey" value="@Model.RequestKey" />
+                    <input type="hidden" name="ui" value="true" />
+                    <div class="row g-3">
+                        <div class="col-md-5"><label for="collect-method" class="form-label">Phương thức</label>
+                            <select id="collect-method" name="method" class="form-select" required data-ledger-method>
+                                <option value="0">Tiền mặt</option><option value="1">Chuyển khoản</option>
+                            </select>
+                        </div>
+                        <div class="col-md-7"><label for="collect-amount" class="form-label">Số tiền thực nhận (VND)</label>
+                            <input id="collect-amount" name="amount" class="form-control" type="number" min="1" max="@collect.Available" step="1" inputmode="numeric" required aria-describedby="collect-amount-help" />
+                            <div class="form-text" id="collect-amount-help">Chỉ nhập khoản tiền đã nhận trong lần này, không nhập tổng tiền nhiều lần.</div>
+                        </div>
+                        <div class="col-12"><label for="collect-evidence" class="form-label">Mã giao dịch / thông tin tham chiếu <span data-bank-required>(bắt buộc khi chuyển khoản)</span></label>
+                            <input id="collect-evidence" name="evidence" class="form-control" maxlength="200" data-ledger-evidence aria-describedby="collect-evidence-help" />
+                            <div class="form-text" id="collect-evidence-help">Ghi mã tham chiếu đã kiểm tra. Không nhập mật khẩu, OTP, thông tin đăng nhập hoặc số thẻ đầy đủ. Không tải ảnh hoặc tự xác nhận từ ảnh khách gửi.</div>
+                        </div>
+                        <div class="col-12"><div class="form-check">
+                            <input id="collect-verified" name="receivedVerified" value="true" type="checkbox" required class="form-check-input" />
+                            <label for="collect-verified" class="form-check-label">Tôi đã kiểm tra và xác nhận nhà hàng thực sự nhận được số tiền trên.</label>
+                        </div></div>
+                        <div class="col-12"><button class="btn btn-primary" type="submit"><i class="bi bi-check2-circle me-1" aria-hidden="true"></i>Xác nhận khoản thu</button></div>
+                    </div>
+                </form>
+            } else {<p class="text-muted mb-0">@Model.CollectionNotice</p>}
+        </div></div>
+        <div class="card mb-4"><div class="card-body pt-4">
+            <h2 class="h5">Các khoản thanh toán</h2>
+            <p class="text-muted">Điều chỉnh Cash ↔ chuyển khoản trong tối đa 60 phút từ lúc xác nhận khoản thu, khi có quyền và các điều kiện nghiệp vụ cho phép. Khoản thu VNPAY/MoMo không được đổi phương thức; lịch sử gốc và audit được giữ nguyên.</p>
+            <p class="text-muted small">Chỉ khoản “Đã xác nhận” được cộng vào tổng đã thu. Phân loại hiện tại có thể khác phương thức gốc sau điều chỉnh; biên nhận gốc được giữ nguyên.</p>
+            <div class="table-responsive"><table class="table align-middle ledger-table">
+                <caption>Biên nhận Payment Ledger · thời gian UTC+7</caption>
+                <thead><tr><th scope="col">Mã khoản thu / tham chiếu</th><th scope="col">Phương thức</th><th scope="col" class="text-end">Số tiền</th><th scope="col">Trạng thái</th><th scope="col">Người và thời gian xác nhận</th><th scope="col">Điều chỉnh</th></tr></thead>
+                <tbody>
+                @if(Model.Receipts.Count == 0){<tr><td colspan="6" class="text-center text-muted py-4">Chưa có khoản thu Payment Ledger.</td></tr>}
+                @foreach(var row in Model.Receipts){var p=row.Payment;var status=PaymentLedgerPageViewModel.Status(p.Status);var key=p.Id.ToString("N");
+                    <tr>
+                        <td><code class="ledger-id">@p.Id</code><div class="text-break mt-1">@(string.IsNullOrWhiteSpace(p.Evidence) ? "Không có tham chiếu" : p.Evidence)</div></td>
+                        <td>@PaymentLedgerPageViewModel.Method(row.CurrentMethod)<div class="small text-muted">Gốc: @PaymentLedgerPageViewModel.Method(p.PaymentMethod)</div>
+                            @if(Model.VnpayAttempts.TryGetValue(p.Id,out var attemptId)){
+                                if(p.Evidence?.StartsWith("COUNTER_VNPAY:",StringComparison.Ordinal)==true){<a asp-action="VnpayQr" asp-route-id="@attemptId" class="btn btn-sm btn-outline-primary mt-2">QR / kiểm tra VNPAY</a>}
+                                if(await Access.RouteAsync(User,"VnpayTransactions","Details")){<a asp-controller="VnpayTransactions" asp-action="Details" asp-route-id="@attemptId" class="btn btn-sm btn-outline-secondary mt-2">Giao dịch / lịch sử hoàn</a>}
+                            }
+                        </td>
+                        <td class="text-end text-nowrap fw-semibold">@Money(p.Amount)</td>
+                        <td><span class="badge text-bg-@status.Color">@status.Label</span></td>
+                        <td>@Model.Actor(p.ActorId)<div class="small text-muted">@Time(p.ConfirmedAtUtc)</div></td>
+                        <td>
+                            @if(row.DeadlineUtc.HasValue){<div class="small mb-2">Xác nhận gốc: @Time(p.ConfirmedAtUtc)<br />Hạn điều chỉnh: @Time(row.DeadlineUtc)<br /><strong>@row.RemainingLabel</strong></div>}
+                            @if(row.ShowAdjustment){
+                                <details class="ledger-adjust"><summary>Điều chỉnh phân loại</summary>
+                                    <form asp-area="Admin" asp-controller="PaymentLedger" asp-action="Adjust" method="post" asp-antiforgery="true" class="mt-3 ledger-form" data-ledger-form data-confirm-message="Thêm audit điều chỉnh phân loại? Số tiền và biên nhận gốc được giữ nguyên; thao tác này không chuyển hoặc hoàn tiền.">
+                                        <input type="hidden" name="orderId" value="@Model.OrderId" /><input type="hidden" name="paymentId" value="@p.Id" />
+                                        <input type="hidden" name="revision" value="@row.Revision" /><input type="hidden" name="requestKey" value="@row.RequestKey" /><input type="hidden" name="ui" value="true" />
+                                        <label class="form-label" for="method-@key">Phân loại mới</label>
+                                        <select class="form-select mb-2" id="method-@key" name="method" required>
+                                            @if(row.CurrentMethod==LedgerMethod.Cash){<option value="1">Chuyển khoản</option>}else{<option value="0">Tiền mặt</option>}
+                                        </select>
+                                        <label class="form-label" for="reason-@key">Lý do bắt buộc</label><textarea id="reason-@key" name="reason" class="form-control mb-2" maxlength="500" required rows="2"></textarea>
+                                        <label class="form-label" for="evidence-@key">Bằng chứng / tham chiếu bắt buộc</label><input id="evidence-@key" name="evidence" class="form-control mb-2" maxlength="200" required />
+                                        <div class="form-check mb-2"><input type="checkbox" class="form-check-input" required id="ack-@key" /><label class="form-check-label" for="ack-@key">Tôi xác nhận điều chỉnh chỉ thay đổi phân loại khoản thu.</label></div>
+                                        <button type="submit" class="btn btn-outline-primary btn-sm">Xác nhận điều chỉnh</button>
+                                    </form>
+                                </details>
+                            }else{<span class="small text-muted">@row.AdjustmentNotice</span>}
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table></div>
+        </div></div>
+        <div class="card"><div class="card-body pt-4">
+            <h2 class="h5">Lịch sử điều chỉnh</h2>
+            <div class="table-responsive"><table class="table align-middle ledger-table">
+                <caption>Audit được lưu thêm, không ghi đè biên nhận gốc · thời gian UTC+7</caption>
+                <thead><tr><th scope="col">Khoản thu / phiên bản</th><th scope="col">Trước → Sau</th><th scope="col">Người thực hiện / thời gian</th><th scope="col">Lý do / bằng chứng</th><th scope="col">Xác nhận gốc / số tiền</th></tr></thead>
+                <tbody>
+                    @if(Model.Summary?.Adjustments.Count is not > 0){<tr><td colspan="5" class="text-muted text-center py-4">Chưa có điều chỉnh.</td></tr>}
+                    @foreach(var a in (Model.Summary?.Adjustments ?? Array.Empty<OrderPaymentAdjustment>()).OrderByDescending(a=>a.AdjustedAtUtc)){
+                        <tr><td><code class="ledger-id">@a.IdOrderPayment</code><div>Phiên bản @a.Revision</div></td><td>@PaymentLedgerPageViewModel.Method(a.BeforeMethod) → @PaymentLedgerPageViewModel.Method(a.AfterMethod)</td><td>@Model.Actor(a.ActorId)<div class="small text-muted">@Time(a.AdjustedAtUtc)</div></td><td class="text-break">@a.Reason<div class="small text-muted">@a.Evidence</div></td><td>@Time(a.OriginalConfirmedAtUtc)<div>@Money(a.Amount)</div></td></tr>
+                    }
+                </tbody>
+            </table></div>
+        </div></div>
+    }
+</section>
+@section Scripts {<script src="~/admin/assets/js/payment-ledger.js" asp-append-version="true"></script>}

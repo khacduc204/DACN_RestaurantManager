@@ -1,0 +1,267 @@
+<link rel="stylesheet" href="~/admin/assets/css/booking-service.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/assets/css/booking-domain.css" asp-append-version="true" />
+@using System.Linq
+@using KD_Restaurant.ViewModels
+@model CurrentOrderListViewModel
+@{
+    ViewData["Title"] = Model.Title;
+    var heading = Model.Title;
+    var description = Model.Description;
+    var highlightBookingId = Model.HighlightBookingId;
+    var highlightOrder = highlightBookingId.HasValue
+        ? Model.Orders.FirstOrDefault(o => o.BookingId == highlightBookingId.Value)
+        : null;
+    var branchOptions = Model.Branches ?? Enumerable.Empty<SelectOption>();
+    var hasBranches = branchOptions.Any();
+
+    string FormatDuration(TimeSpan span)
+    {
+        if (span < TimeSpan.Zero)
+        {
+            span = TimeSpan.Zero;
+        }
+
+        var totalHours = (int)span.TotalHours;
+        return $"{totalHours:00}:{span.Minutes:00}:{span.Seconds:00}";
+    }
+}
+
+<div class="pagetitle">
+    <h1>@heading</h1>
+    <nav>
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a asp-area="Admin" asp-controller="Home" asp-action="Index">Dashboard</a></li>
+            <li class="breadcrumb-item active">@heading</li>
+        </ol>
+    </nav>
+</div>
+
+<section class="section booking-domain">
+    <form method="get" class="booking-panel booking-filters"><label>Mã Booking / Order hoặc tên khách<input class="form-control" name="search" value="@Model!.SearchTerm" /></label><label>Chi nhánh<select name="branchId" class="form-select"><option value="">Trong phạm vi được cấp</option>@foreach(var branch in branchOptions) { <option value="@branch.Id" selected="@(Model!.SelectedBranchId==branch.Id)">@branch.Name</option> }</select></label><button class="btn btn-primary">Tìm kiếm</button><a class="btn btn-outline-secondary" asp-action="Index">Đặt lại</a></form>
+    <nav class="booking-pagination" aria-label="Phân trang phục vụ">@for(var p=Math.Max(1,Model!.Page-2);p<=Math.Min(Model!.TotalPages,Model!.Page+2);p++) { <a class="btn @(p==Model!.Page ? "btn-primary" : "btn-light")" asp-action="Index" asp-route-page="@p" asp-route-search="@Model!.SearchTerm" asp-route-branchId="@Model!.SelectedBranchId">@p</a> }</nav>
+    <div class="card shadow-sm">
+        <div class="card-body">
+            @if (highlightOrder != null)
+            {
+                var manageUrl = Url.Action("CurrentOrder", "Bookings", new { area = "Admin", bookingId = highlightOrder.BookingId, orderId = highlightOrder.OrderId });
+                <div class="alert alert-primary d-flex flex-wrap justify-content-between align-items-center gap-3 highlight-alert" role="alert">
+                    <div>
+                        <strong>@highlightOrder.CustomerName</strong> vừa được check-in. Bạn có thể bắt đầu ghi nhận món và tính thời gian phục vụ.
+                    </div>
+                    @if (Model.CanOpenBookingPages)
+                    {
+                    <div class="d-flex gap-2">
+                        <a class="btn btn-light btn-sm" href="@Url.Action("Index", "Bookings", new { area = "Admin" })">
+                            <i class="bi bi-arrow-left"></i> Quay về lịch đặt bàn
+                        </a>
+                        @if (!highlightOrder.HasAmbiguousOrders)
+                        {
+                        <a class="btn btn-dark btn-sm" href="@manageUrl">
+                            <i class="bi bi-pencil-square"></i> Mở đơn
+                        </a>
+                        }
+                    </div>
+                    }
+                </div>
+            }
+            <div class="d-flex justify-content-between flex-wrap align-items-center mb-4">
+                <div>
+                    <h5 class="mb-1">@heading</h5>
+                    <div class="text-muted">@description</div>
+                </div>
+                @if (!Model.IsHistory)
+                {
+                    <div class="d-flex gap-2 flex-wrap">
+                        <button type="button" class="btn btn-dark" security-action="CreateWalkIn" data-action="create-walkin" disabled="@(!hasBranches)">
+                            <i class="bi bi-person-walking me-1"></i>Ghi nhận khách đến
+                        </button>
+                        @if (Model.CanOpenBookingPages)
+                        {
+                        <a class="btn btn-primary" asp-area="Admin" asp-controller="Bookings" asp-action="Index">
+                            <i class="bi bi-plus-circle me-1"></i>Quản lý lịch đặt bàn
+                        </a>
+                        }
+                    </div>
+                }
+            </div>
+
+            @if (Model.Orders.Any())
+            {
+                <div class="row g-3">
+                    @foreach (var order in Model.Orders)
+                    {
+                        var isHighlight = highlightBookingId.HasValue && highlightBookingId.Value == order.BookingId;
+                        <div class="col-xl-4 col-md-6">
+                            <div class="order-card h-100 @(isHighlight ? "order-card--focus" : string.Empty)" data-booking-card data-booking-id="@order.BookingId">
+                                @if (order.HasAmbiguousOrders)
+                                {
+                                    <div class="text-muted" data-order-identity="ambiguous">Chọn từng đơn để xem trạng thái và nghĩa vụ thanh toán.</div>
+                                }
+                                <div class="d-flex justify-content-between align-items-start mb-3">
+                                    <div>
+                                        <div class="text-muted small">Khách hàng</div>
+                                        <h5 class="mb-0">@order.CustomerName</h5>
+                                        <div class="text-muted">@order.CustomerPhone</div>
+                                    </div>
+                                    <span class="badge @order.StatusBadgeClass">@order.StatusName</span>
+                                </div>
+                                <div class="order-meta mb-3">
+                                    <div><strong>Bàn:</strong> @(order.TableName ?? "Chưa xếp")</div>
+                                    <div><strong>Ngày:</strong> @order.BookingDate.ToString("dd/MM/yyyy")</div>
+                                    <div><strong>Giờ:</strong> @order.TimeSlot</div>
+                                    <div><strong>Khách:</strong> @(order.Guests ?? 0)</div>
+                                </div>
+                                @if (order.TimeIn.HasValue)
+                                {
+                                    var timerId = $"timer-{order.BookingId}";
+                                    <div class="order-timer mb-3">
+                                        <div class="text-muted small">Thời gian phục vụ</div>
+                                        @if (!order.TimeOut.HasValue && !Model.IsHistory)
+                                        {
+                                            <div class="fw-semibold text-danger live-timer"
+                                                 data-start="@order.TimeIn.Value.ToString("o")"
+                                                 id="@timerId">Đang tính...</div>
+                                        }
+                                        else if (order.TimeOut.HasValue)
+                                        {
+                                            var duration = order.TimeOut.Value - order.TimeIn.Value;
+                                            <div class="fw-semibold">@FormatDuration(duration)</div>
+                                            <div class="text-muted small">Hoàn tất @order.TimeOut.Value.ToString("HH:mm dd/MM")</div>
+                                        }
+                                    </div>
+                                }
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <span class="text-muted">Tạm tính</span>
+                                    <strong class="text-primary">@(order.HasKnownTotal ? order.TotalAmount.ToString("N0") + " ₫" : "Chưa xác định")</strong>
+                                </div>
+                                @if (Model.CanOpenBookingPages)
+                                {
+                                <div class="d-flex flex-wrap gap-2">
+                                    @foreach (var orderId in order.AvailableOrderIds)
+                                    {
+                                        <a class="btn btn-outline-primary" asp-area="Admin" asp-controller="Bookings"
+                                           asp-action="CurrentOrder" asp-route-bookingId="@order.BookingId" asp-route-orderId="@orderId">Đơn #@orderId</a>
+                                    }
+                                    @if (order.AvailableOrderIds.Count == 0)
+                                    {
+                                    <a class="btn btn-outline-primary w-50"
+                                       asp-area="Admin"
+                                       asp-controller="Bookings"
+                                       asp-action="CurrentOrder"
+                                       asp-route-bookingId="@order.BookingId" asp-route-orderId="@order.OrderId">
+                                        <i class="bi bi-eye"></i>
+                                        @(Model.IsHistory ? "Xem đơn" : "Quản lý")
+                                    </a>
+                                    }
+                                    @if (Model.IsHistory && order.OrderId.HasValue)
+                                    {
+                                        <a class="btn btn-success w-50"
+                                           asp-area="Admin"
+                                           asp-controller="Bookings"
+                                           asp-action="Invoice"
+                                           asp-route-bookingId="@order.BookingId" asp-route-orderId="@order.OrderId">
+                                            <i class="bi bi-printer"></i>
+                                            Hoá đơn
+                                        </a>
+                                    }
+                                    else if (order.CanCheckout)
+                                    {
+                                        <a class="btn btn-success w-50"
+                                           asp-area="Admin"
+                                           asp-controller="Bookings"
+                                           asp-action="CurrentOrder"
+                                           asp-route-bookingId="@order.BookingId" asp-route-orderId="@order.OrderId">
+                                            <i class="bi bi-cash-coin"></i>
+                                            Thanh toán
+                                        </a>
+                                    }
+                                </div>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-5 text-muted">
+                    @if (Model.IsHistory)
+                    {
+                        <div>Chưa có Booking đang phục vụ.</div>
+                    }
+                    else
+                    {
+                        <div>Không có đơn nào đang phục vụ.</div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+@if (!Model.IsHistory)
+{
+    <div class="modal fade" id="walkInModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Ghi nhận khách đến</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                </div>
+                <form asp-area="Admin" asp-controller="Book" asp-action="CreateWalkIn" method="post" id="walkInForm">
+                    @Html.AntiForgeryToken()
+                    <div class="modal-body">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Tên khách (tuỳ chọn)</label>
+                                <input class="form-control" name="CustomerName" placeholder="Ví dụ: Nguyễn Văn A" />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Số điện thoại</label>
+                                <input class="form-control" name="CustomerPhone" placeholder="0978 xxx xxx" />
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Số khách</label>
+                                <input class="form-control" type="number" name="Guests" value="2" min="1" max="50" data-walkin-guests />
+                            </div>
+                            <div class="col-md-8">
+                                <label class="form-label">Chi nhánh phục vụ</label>
+                                <select class="form-select" name="BranchId" data-walkin-branch @(hasBranches ? "required" : "disabled")>
+                                    <option value="">-- Chọn chi nhánh --</option>
+                                    @foreach (var branch in branchOptions)
+                                    {
+                                        <option value="@branch.Id">@branch.Name</option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Chọn bàn</label>
+                                <select class="form-select" name="TableId" data-walkin-table disabled="@(!hasBranches)">
+                                    <option value="">@(hasBranches ? "Chọn chi nhánh để hiển thị bàn trống" : "Chưa có chi nhánh hoạt động")</option>
+                                </select>
+                                <small class="text-muted">Hệ thống sẽ tự lọc bàn trống phù hợp số khách.</small>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Ghi chú</label>
+                                <textarea class="form-control" name="Note" rows="2" placeholder="Ví dụ: khách đi lẻ, ưu tiên món nhanh..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Huỷ</button>
+                        <button type="submit" class="btn btn-primary" disabled="@(!hasBranches)">
+                            <i class="bi bi-arrow-right-circle me-1"></i>Bắt đầu ghi nhận
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+}
+
+
+
+@section Scripts {
+    <div id="bookingServiceConfig" hidden data-tables-api="@Url.Action("AvailableTables", "Bookings", new { area="Admin" })" data-highlight="@highlightBookingId" data-can-open="@Model.CanOpenBookingPages.ToString().ToLowerInvariant()"></div>
+<script src="~/admin/assets/js/booking-service.js" asp-append-version="true" defer></script>
+}

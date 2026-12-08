@@ -1,0 +1,47 @@
+@model KD_Restaurant.ViewModels.MomoReconciliationViewModel
+@{
+    ViewData["Title"] = "Đối soát MoMo";
+}
+<div class="pagetitle"><h1>Đối soát MoMo</h1></div>
+@if (TempData["ReconcileMessage"] is string message)
+{
+    <div class="alert alert-info" role="status">@message</div>
+}
+<section class="section">
+    <div class="card"><div class="card-body pt-4">
+        <p>Kiểm tra giao dịch chưa hoàn tất trước khi thu tiền tại quầy. Giao dịch đã nhận tiền nhưng cần kiểm tra nghiệp vụ phải được đối chiếu số điểm, thực đơn và trạng thái đơn; không thu lại toàn bộ tiền.</p>
+        @if (!Model.Available)
+        {
+            <div class="alert alert-warning">Tính năng đối soát MoMo chưa sẵn sàng.</div>
+        }
+        else
+        {
+            <p class="text-muted">Đang hiển thị @Model.Payments.Count / @Model.Total giao dịch cần kiểm tra, theo thứ tự cũ nhất.</p>
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead><tr><th scope="col">Đơn</th><th scope="col">Tiền MoMo</th><th scope="col">Điểm dự kiến</th><th scope="col">Trạng thái</th><th scope="col">Khởi tạo</th><th scope="col">Thao tác</th></tr></thead>
+                    <tbody>
+                    @foreach (var payment in Model.Payments)
+                    {
+                        <tr>
+                            <td>#@payment.OrderId</td>
+                            <td>@payment.Amount.ToString("N0") ₫</td>
+                            <td>@payment.RedeemPoints</td>
+                            <td>@payment.Status</td>
+                            <td>@payment.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                            <td><form asp-area="Admin" asp-controller="MomoPayments" asp-action="Reconcile" method="post">
+                                <input type="hidden" name="id" value="@payment.Id" />
+                                <button class="btn btn-outline-primary btn-sm" type="submit">Kiểm tra lại</button>
+                            </form></td>
+                        </tr>
+                    }
+                    @if (Model.Payments.Count == 0)
+                    {
+                        <tr><td colspan="6" class="text-center text-muted">Không có giao dịch cần đối soát.</td></tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div></div>
+</section>

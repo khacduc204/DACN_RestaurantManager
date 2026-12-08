@@ -1,0 +1,33 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>a8b005f0-03b6-4132-a9f1-2a0750d75f61</UserSecretsId>
+  </PropertyGroup>
+
+<ItemGroup>
+  <PackageReference Include="Microsoft.AspNetCore.Mvc.Razor.RuntimeCompilation" Version="8.0.5" />
+  <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="9.0.5">
+    <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    <PrivateAssets>all</PrivateAssets>
+  </PackageReference>
+  <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="9.0.5" />
+  <PackageReference Include="Microsoft.VisualStudio.Web.CodeGeneration.Design" Version="8.0.7" />
+  <PackageReference Include="QRCoder" Version="1.6.0" />
+  <PackageReference Include="SlugGenerator" Version="2.0.2" />
+</ItemGroup>
+
+<ItemGroup>
+  <Compile Remove="Tests/**/*.cs" />
+  <Content Remove="Tests/**" />
+  <None Remove="Tests/**" />
+  <Content Update="appsettings.Development.json" CopyToPublishDirectory="Never" />
+  <Content Update="docs/**" CopyToPublishDirectory="Never" />
+  <Folder Include="Areas\Admin\Controllers\" />
+  <Folder Include="Areas\Admin\Data\" />
+  <Folder Include="Areas\Admin\Models\" />
+</ItemGroup>
+
+</Project>

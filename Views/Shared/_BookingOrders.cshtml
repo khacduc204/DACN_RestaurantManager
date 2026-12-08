@@ -1,0 +1,26 @@
+﻿@model IReadOnlyList<KD_Restaurant.ViewModels.BookingOrderReadViewModel>
+@using KD_Restaurant.Services
+@inject Microsoft.Extensions.Options.IOptions<KD_Restaurant.Options.VnpayOptions> VnpaySettings
+@inject Microsoft.Extensions.Options.IOptions<KD_Restaurant.Options.PaymentLedgerOptions> LedgerSettings
+@{ var admin = ViewData["AdminBookingOrders"] is true; }
+<div class="booking-domain booking-order-list">
+@if (Model.Count == 0) { <div class="booking-empty"><i class="bi bi-cup-hot" aria-hidden="true"></i><h3>@L["Ui.NoDishesOrdered"]</h3><p>@L["Ui.YouHaveNotOrderedDishesForThisReservationThere"]</p></div> }
+@foreach (var order in Model) {
+<article class="booking-panel" id="booking-order-@order.Id"><header class="booking-row"><div><span class="booking-eyebrow">@L["Ui.SEPARATEORDER"]</span><h3>#@order.Id</h3><p class="text-muted">@order.CreatedAt.ToString("dd/MM/yyyy HH:mm")</p></div><span class="booking-status" data-payment-state="@order.Readiness">@order.StateLabel</span></header>
+@if (order.Warning != null) { <p class="alert alert-warning" role="alert">@order.Warning</p> }
+@if(!admin&&User.IsInRole("Customer")&&VnpaySettings.Value.Enabled&&LedgerSettings.Value.Enabled){<a asp-controller="Vnpay" asp-action="Index" asp-route-orderId="@order.Id" class="btn btn-outline-primary mb-3">@L["Ui.VNPAYPaymentStatus2"]</a>}
+<div class="table-responsive"><table class="table align-middle"><thead><tr><th>@L["Ui.Dish"]</th><th>@L["Ui.Quantity"]</th><th>@L["Ui.SellingPriceSnapshot"]</th><th>@L["Ui.LineTotal"]</th></tr></thead><tbody>
+@foreach (var item in order.Items) { <tr><td>@if(item.ImageUrl != null && Url.IsLocalUrl(item.ImageUrl)) { <img src="@Url.Content(item.ImageUrl)" width="48" height="48" alt="@item.ItemName" loading="lazy" class="rounded me-2" /> }@item.ItemName</td><td>@item.Quantity</td><td>@(item.Price?.ToString("N0") ?? L.Message("Chưa ghi nhận")) ₫</td><td>@item.Amount.ToString("N0") ₫</td></tr> }
+@if (order.Items.Count == 0) { <tr><td colspan="4">@L["Booking.ItemsInProgress"]</td></tr> }
+</tbody></table></div>
+@if(order.Payments.Count>0) { <details class="mb-3"><summary>@L.Get("Booking.MomoHistory", order.Payments.Count)</summary><ul>
+@foreach(var attempt in order.Payments) { <li>#@attempt.Id · @attempt.Amount.ToString("N0") ₫ · @(attempt.State == KD_Restaurant.Models.MomoPaymentState.Succeeded && order.Readiness == OrderReadiness.Paid ? "Thành công đã xác minh" : attempt.State == KD_Restaurant.Models.MomoPaymentState.Failed ? "MoMo đánh dấu thất bại" : attempt.State == KD_Restaurant.Models.MomoPaymentState.Pending ? "Đang chờ xử lý" : "Cần đối soát / chưa hoàn tất áp dụng") · mã kết quả @(attempt.ResultCode?.ToString() ?? "chưa có")</li> }
+</ul></details> }
+<dl class="booking-money"><dt>@L["Ui.OriginalPriceSnapshot"]</dt><dd>@(order.Original?.ToString("N0") ?? L.Message("Chưa xác minh")) ₫</dd><dt>@L["Ui.GoodsAtAgreedSellingPrices"]</dt><dd>@(order.Goods?.ToString("N0") ?? L.Message("Chưa xác minh")) ₫</dd>
+<dt>@L.Get("Money.Promotion", order.Code)</dt><dd>−@order.Promotion.ToString("N0") ₫</dd><dt>@L.Get("Booking.RedeemStatus", order.Readiness == OrderReadiness.Paid ? L["Booking.Recorded"] : L["Booking.Estimated"])</dt><dd>−@order.Redeem.ToString("N0") ₫</dd><dt>@L["Ui.AmountPayable"]</dt><dd><strong>@(order.Payable?.ToString("N0") ?? L.Message("Chưa xác minh")) ₫</strong></dd><dt>@L["Ui.Method"]</dt><dd>@(order.Method ?? L.Message("Chưa chọn"))</dd></dl>
+@if (admin) {
+@if(order.Cancellations.Count>0) { <details class="mb-3"><summary>@L.Get("Booking.CancelHistory", order.Id)</summary>@foreach(var audit in order.Cancellations) { <p>@audit.TimeDisplay · @audit.ActorDisplay · @audit.ReasonDisplay</p> }</details> }
+<div class="booking-actions"><a class="btn btn-outline-secondary" asp-area="Admin" asp-controller="Bookings" asp-action="CurrentOrder" asp-route-bookingId="@order.BookingId" asp-route-orderId="@order.Id">@L.Get("Booking.Manage", order.Id)</a>
+@if (order.Readiness == OrderReadiness.Paid) { <a class="btn btn-outline-primary" asp-area="Admin" asp-controller="Bookings" asp-action="Invoice" asp-route-bookingId="@order.BookingId" asp-route-orderId="@order.Id">@L.Get("Booking.Invoice", order.Id)</a> }</div> }
+</article> }
+</div>

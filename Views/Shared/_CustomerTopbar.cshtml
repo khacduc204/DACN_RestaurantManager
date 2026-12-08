@@ -1,0 +1,29 @@
+﻿@model KD_Restaurant.ViewModels.CustomerChromeViewModel
+<div class="kd-topbar">
+    <div class="kd-shell kd-topbar-inner">
+        <form class="kd-location kd-branch-form" action="/Cart/SelectDisplayBranch" method="post" data-kd-branch-form>
+            @Html.AntiForgeryToken()
+            <i class="bi bi-geo-alt" aria-hidden="true"></i>
+            <label class="visually-hidden" for="kd-display-branch">@L["Ui.SelectABranch"]</label>
+            <select id="kd-display-branch" name="branchId" data-kd-branch-select data-current="@Model.SelectedBranchId" aria-describedby="kd-branch-message">
+                @foreach (var branch in Model.Branches)
+                {
+                    <option value="@branch.IdBranch" selected="@(branch.IdBranch == Model.SelectedBranchId)">@branch.BranchName</option>
+                }
+            </select>
+            <button class="visually-hidden" type="submit">@L["Ui.SelectABranch"]</button>
+            <span id="kd-branch-message" role="alert" data-kd-branch-message hidden></span>
+        </form>
+        <div class="kd-topbar-live">
+            <partial name="_CustomerLanguage" />
+            <span data-kd-weather data-url="@Url.Action("Weather", "Home")" title="@L["Ui.WeatherByOpenMeteo"]"><i class="bi bi-cloud-sun" aria-hidden="true"></i><span>@L["Ui.LoadingWeather"]</span></span>
+            <time data-kd-clock aria-label="@L["Ui.VietnamTime"]">@L["Ui.VietnamTime"]</time>
+            <button type="button" class="kd-theme-toggle" data-kd-theme-toggle aria-label="@L["Ui.SwitchLightOrDarkTheme"]" title="@L["Ui.SwitchLightOrDarkTheme"]" aria-pressed="false"><i class="bi bi-moon" aria-hidden="true"></i></button>
+            <span data-kd-hours data-open="@Model.Restaurant?.OpenTime?.ToString(@"hh\:mm")" data-close="@Model.Restaurant?.CloseTime?.ToString(@"hh\:mm")" data-days="@Model.Restaurant?.OpeningDay">@L.Message(Model.Hours)</span>
+        </div>
+        @if (!string.IsNullOrWhiteSpace(Model.Hotline))
+        {
+            <a class="kd-hotline" data-kd-hotline href="tel:@Model.Hotline"><i class="bi bi-telephone" aria-hidden="true"></i><span>@Model.Hotline</span></a>
+        }
+    </div>
+</div>

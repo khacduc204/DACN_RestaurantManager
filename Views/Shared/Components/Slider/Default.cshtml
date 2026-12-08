@@ -1,0 +1,49 @@
+﻿
+@model List<KD_Restaurant.Models.tblSlider>
+<section id="hero" class="kd-hero" aria-label="Banner KD Restaurant">
+@if (Model.Count == 0)
+{
+    <div class="kd-shell kd-banner-empty"><p>@L["Ui.ThereAreNoActiveBannersToDisplay"]</p><div class="kd-actions"><a class="kd-button kd-button-gold" href="/Cart">@L["Ui.BookATableNow"]</a><a class="kd-button kd-button-outline" href="/Menu">@L["Ui.ExploreTheMenu"]</a><a class="kd-hero-delivery" href="/Cart?orderType=2">@L["Ui.HomeDelivery2"]</a></div></div>
+}
+else
+{
+    <div id="hero-carousel" class="carousel slide carousel-fade" data-kd-slider data-bs-interval="7000" data-bs-ride="false" aria-roledescription="@L["Slider.Role"]" aria-label="@L["Ui.RestaurantOffersAndInformation"]">
+        <div class="carousel-inner">
+        @for (var i = 0; i < Model.Count; i++)
+        {
+            var slide = Model[i];
+            <article class="carousel-item @(i == 0 ? "active" : "")" data-banner-id="@slide.IdSlider" aria-label="Banner @(i + 1) / @Model.Count">
+                <div class="kd-banner-media">
+                    @if (!string.IsNullOrWhiteSpace(slide.ImagePath))
+                    {
+                        <img class="kd-hero-backdrop" src="@Url.Content(slide.ImagePath)" alt="" aria-hidden="true" loading="@(i == 0 ? "eager" : "lazy")" />
+                        <img class="kd-hero-image" src="@Url.Content(slide.ImagePath)" alt="@(slide.Title ?? "Banner nhà hàng")" loading="@(i == 0 ? "eager" : "lazy")" fetchpriority="@(i == 0 ? "high" : "auto")" data-kd-banner-image />
+                    }
+                    <p class="kd-banner-image-error" hidden="@(!string.IsNullOrWhiteSpace(slide.ImagePath))">@L["Ui.TheBannerImageCouldNotBeLoaded"]</p>
+                </div>
+                <div class="kd-hero-shade" aria-hidden="true"></div>
+                <div class="kd-shell kd-hero-content">
+                    <p class="kd-eyebrow">@L["Ui.KDRESTAURANTTHEARTOFDINING"]</p>
+                    @if(i == 0) { <h1>@slide.Title</h1> } else { <h2>@slide.Title</h2> }
+                    @if (!string.IsNullOrWhiteSpace(slide.Description)) { <p class="kd-hero-description">@slide.Description</p> }
+                    <div class="kd-actions"><a class="kd-button kd-button-gold" href="/Cart">@L["Ui.BookATableNow"] <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a><a class="kd-button kd-button-outline" href="/Menu">@L["Ui.ExploreTheMenu"]</a><a class="kd-hero-delivery" href="/Cart?orderType=2"><i class="bi bi-bag" aria-hidden="true"></i> @L["Ui.HomeDelivery2"]</a></div>
+                </div>
+            </article>
+        }
+        </div>
+        @if (Model.Count > 1)
+        {
+            <div class="kd-shell kd-banner-controls"><button type="button" data-bs-target="#hero-carousel" data-bs-slide="prev" aria-label="@L["Ui.PreviousBanner"]"><i class="bi bi-arrow-left" aria-hidden="true"></i></button>
+                <div class="kd-banner-pagination" aria-label="@L["Ui.ChooseBanner"]">
+                    @for(var i = 0; i < Model.Count; i++)
+                    {
+                        <button type="button" data-bs-target="#hero-carousel" data-bs-slide-to="@i" class="@(i==0?"active":"")" aria-current="@(i==0?"true":"false")" aria-label="@L.Get("Slider.Go", i+1)"></button>
+                    }
+                </div>
+                <button type="button" data-bs-target="#hero-carousel" data-bs-slide="next" aria-label="@L["Ui.NextBanner"]"><i class="bi bi-arrow-right" aria-hidden="true"></i></button>
+                <button type="button" data-kd-slider-pause aria-label="@L["Ui.PauseBannerRotation"]" aria-pressed="false"><i class="bi bi-pause" aria-hidden="true"></i></button>
+            </div>
+        }
+    </div>
+}
+</section>

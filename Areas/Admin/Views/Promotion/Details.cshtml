@@ -1,0 +1,26 @@
+@model KD_Restaurant.Models.tblPromotion
+@using KD_Restaurant.Services
+@{ ViewData["Title"] = Model.Name; var used = (int?)ViewBag.UsageCount ?? 0; var historyCount = ((int?)ViewBag.UsageRedeemed ?? 0) + ((int?)ViewBag.UsageReserved ?? 0) + ((int?)ViewBag.UsageReleased ?? 0); }
+<div class="pagetitle"><h1>@Model.Name</h1><p class="text-muted">@Model.Code · @PromotionCatalogService.Status(Model, DateTime.UtcNow)</p></div>
+<div class="card"><div class="card-body pt-4"><dl class="row">
+    <dt class="col-md-3">Hình thức phục vụ</dt><dd class="col-md-9">@(Model.OrderTypeScope==1?"Ăn tại nhà hàng":Model.OrderTypeScope==2?"Giao hàng":"Ăn tại nhà hàng và giao hàng")</dd>
+    <dt class="col-md-3">Mô tả</dt><dd class="col-md-9">@Model.Description</dd>
+    <dt class="col-md-3">Ưu đãi</dt><dd class="col-md-9">@(Model.DiscountType == KD_Restaurant.Models.PromotionDiscountType.Percentage ? $"{Model.PercentValue:0.##}%" : $"{Model.FixedAmount:N0} ₫")</dd>
+    <dt class="col-md-3">Tiền món tối thiểu</dt><dd class="col-md-9">@Model.MinOrderAmount.ToString("N0") ₫</dd>
+    <dt class="col-md-3">Trần giảm</dt><dd class="col-md-9">@(Model.MaxDiscountAmount.HasValue ? Model.MaxDiscountAmount.Value.ToString("N0") + " ₫" : "Không đặt trần")</dd>
+    <dt class="col-md-3">Hiệu lực (UTC+7)</dt><dd class="col-md-9">@PromotionCatalogService.ToLocal(Model.StartAtUtc).ToString("dd/MM/yyyy HH:mm") → @PromotionCatalogService.ToLocal(Model.EndAtUtc).ToString("dd/MM/yyyy HH:mm")</dd>
+    <dt class="col-md-3">Phạm vi</dt><dd class="col-md-9">@(Model.ApplyToAllBranches ? "Toàn chuỗi" : string.Join(", ", Model.Branches.Select(b => b.Branch.BranchName)))</dd>
+    <dt class="col-md-3">Đơn đang lưu snapshot</dt><dd class="col-md-9">@used</dd>
+    <dt class="col-md-3">Giới hạn mỗi khách</dt><dd class="col-md-9">@(Model.MaxUsesPerCustomer?.ToString() ?? "Không giới hạn") · trên toàn chuỗi</dd>
+    <dt class="col-md-3">Lượt đã ghi nhận sau thanh toán</dt><dd class="col-md-9">@ViewBag.UsageRedeemed</dd>
+    <dt class="col-md-3">Tổng hạn mức chương trình</dt><dd class="col-md-9">@(Model.MaxTotalUses?.ToString() ?? "Không giới hạn")</dd>
+    <dt class="col-md-3">Lượt chiếm hạn mức đã xác minh</dt><dd class="col-md-9">@ViewBag.TotalOccupied</dd>
+    <dt class="col-md-3">Tổng lượt còn khả dụng</dt><dd class="col-md-9">@(((int?)ViewBag.TotalRemaining)?.ToString() ?? "Không giới hạn") · đã trừ lượt giữ hợp lệ; không đồng nghĩa lượt thanh toán thành công.</dd>
+    <dt class="col-md-3">Lượt đang giữ trong ledger</dt><dd class="col-md-9">@ViewBag.UsageReserved · không đồng nghĩa thanh toán thành công; hạn giữ được kiểm tra lại khi sử dụng.</dd>
+    <dt class="col-md-3">Lượt đã giải phóng</dt><dd class="col-md-9">@ViewBag.UsageReleased</dd>
+    <dt class="col-md-3">Snapshot cũ chưa có ledger</dt><dd class="col-md-9">@ViewBag.LegacySnapshots · không tự coi là lượt đã dùng; bộ kiểm tra đối soát xác minh khi áp dụng giới hạn.</dd>
+</dl><div class="d-flex gap-2 flex-wrap"><a asp-action="Edit" asp-route-id="@Model.IdPromotion" class="btn btn-primary">Chỉnh sửa</a><a asp-action="Index" class="btn btn-outline-secondary">Danh sách</a>
+<form asp-action="ToggleStatus" method="post"><input type="hidden" name="id" value="@Model.IdPromotion" /><input type="hidden" name="active" value="@((!Model.IsActive).ToString().ToLowerInvariant())" /><input type="hidden" name="rowVersion" value="@Convert.ToBase64String(Model.RowVersion)" /><button class="btn btn-outline-warning">@(Model.IsActive ? "Ngừng hoạt động" : "Kích hoạt")</button></form>
+@if (used == 0 && historyCount == 0) { <form asp-action="Delete" method="post" onsubmit="return confirm('Xóa chương trình chưa được sử dụng này?');"><input type="hidden" name="id" value="@Model.IdPromotion" /><input type="hidden" name="rowVersion" value="@Convert.ToBase64String(Model.RowVersion)" /><button class="btn btn-outline-danger">Xóa chương trình chưa dùng</button></form> }
+else { <span class="text-muted align-self-center">Đã được sử dụng: chỉ cho phép ngừng hoạt động.</span> }
+</div></div></div>

@@ -1,0 +1,7 @@
+@model KD_Restaurant.ViewModels.RestaurantStatisticsViewModel
+@{ Layout = null; }
+<!doctype html>
+<html lang="vi">
+<head><meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" /><title>Không thể tải báo cáo</title><link rel="stylesheet" href="~/admin/assets/vendor/bootstrap/css/bootstrap.min.css" /></head>
+<body class="bg-light"><main class="container py-5 report-error"><div class="card p-4 mx-auto"><h1 class="h4">Không thể tải báo cáo</h1><div class="alert alert-danger mt-3" role="alert">@Model.Error</div><p class="text-muted">Không hiển thị số liệu thay thế khi dữ liệu chưa được xác minh.</p><a href="@Url.Action("Index", "Home", new { area = "Admin" })" class="btn btn-primary align-self-start">Mở lại bộ lọc</a></div></main></body>
+</html>

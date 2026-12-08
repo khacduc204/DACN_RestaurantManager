@@ -1,0 +1,45 @@
+
+    .invoice-card {
+        border-radius: 24px;
+        border: none;
+        box-shadow: 0 20px 60px rgba(15, 23, 42, 0.12);
+    }
+
+    .invoice-block .label {
+        text-transform: uppercase;
+        font-size: 0.75rem;
+        letter-spacing: 0.08em;
+        color: #6b7280;
+    }
+
+    .invoice-block .value {
+        font-weight: 600;
+        font-size: 1.1rem;
+        color: #111827;
+    }
+
+    .invoice-total .label {
+        text-transform: uppercase;
+        color: #6b7280;
+        letter-spacing: 0.08em;
+    }
+
+    .invoice-total .amount {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #0f172a;
+    }
+
+    @media print {
+        .pagetitle, nav, .btn, a.btn {
+            display: none !important;
+        }
+
+        body {
+            background: #fff;
+        }
+
+        .invoice-card {
+            box-shadow: none;
+        }
+    }

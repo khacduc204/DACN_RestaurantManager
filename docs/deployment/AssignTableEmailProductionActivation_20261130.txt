@@ -1,0 +1,207 @@
+KD_RESTAURANT — PRODUCTION ACTIVATION: ASSIGNTABLE / CONFIRMATION / EMAIL OUTBOX
+Ngày 30/11/2026, giờ Việt Nam UTC+7.
+Phê duyệt: nội dung đính kèm 5db29107-b7c6-4c45-8c91-322ec94242f5 của chủ dự án.
+
+KẾT LUẬN: ĐÃ TRIỂN KHAI PACKAGE PRODUCTION VÀ SMTP ĐÃ CHẤP NHẬN 3 EMAIL.
+CHƯA NGHIỆM THU ĐẦY ĐỦ BROWSER/INBOX; không tuyên bố toàn bộ nghiệp vụ đã ACCEPTED.
+
+1. PHẠM VI VÀ DATABASE
+
+Đích đã xác minh trực tiếp bằng SELECT:
+KHACDUC204\SQLEXPRESS / KD_Restaurant, ONLINE trước và sau triển khai.
+Không database test/rollback được dùng làm đích triển khai.
+Chỉ Worker hiện có cập nhật trạng thái/attempt/lease/receipt Outbox theo nghiệp vụ gửi email
+đã được phê duyệt. Không DDL, migration, Seeder hoặc DML thủ công vào bảng nghiệp vụ.
+Không sửa Booking/Order/Payment/refund/points/promotion hoặc cấp quyền.
+
+2. BACKUP TRƯỚC PUBLISH/RESTART
+
+Backup full gần nhất trước lượt này: KD_Restaurant_Pre_BookingSelfCancel_20261129_171336_915_72bc25b00b854996901bc7274adfa694.bak,
+hoàn tất giờ server00:13:37 ngày30/11, copy-only/checksum. Đã có dữ liệu mới sau backup đó,
+vì vậy tạo backup full mới thay vì chỉ dựa bản cũ.
+
+Backup mới:
+C:\Program Files\Microsoft SQL Server\MSSQL16.SQLEXPRESS\MSSQL\Backup\KD_Restaurant_Pre_AssignTableEmail_20261130_190920_347_68fa83b2bb14484fa352c7a2ae0575e7.bak
+Kích thước file: 18.047.488 bytes.
+Bắt đầu UTC12:09:20.1971254; hoàn tất backup/verify UTC12:09:20.9402677 ngày30/11.
+Tương ứng khoảng19:09:20 giờ Việt Nam, trước publish/restart.
+BACKUP DATABASE WITH COPY_ONLY,CHECKSUM,NOINIT: PASS.
+RESTORE VERIFYONLY FROM đúng file WITH CHECKSUM: PASS.
+Tên timestamp/GUID mới; kiểm tra file chưa tồn tại cả local và SQL Server trước backup.
+Không ghi đè backup cũ, không restore/replace database. Không restore thử backup mới trong lượt này.
+Bằng chứng: AssignTableEmailProductionBackup_20261130.json trong cùng thư mục.
+
+3. PREFLIGHT OUTBOX TRƯỚC KÍCH HOẠT
+
+Đọc toàn bộ Outbox, gồm các trạng thái Pending/Sending/Sent/Failed/NeedsReview/Suppressed.
+Thực tế chỉ có3 EventType1, cả3 Pending và AttemptCount0; các trạng thái khác0.
+Không có EventType2 hoặc3, Sending chưa hết lease, unknown hoặc thư đã thử gửi cần retry.
+
+| Booking | OutboxId | Trước | Recipient | Nội dung/confirmation |
+|---|---|---|---|---|
+| 4061 | 21c89720-88dc-490b-accb-b5d57d26996e | Pending,0 | Hợp lệ | PASS |
+| 4060 | af877825-c3e6-4fb1-9eeb-40f79fe53455 | Pending,0 | Hợp lệ | PASS |
+| 4062 | 32d497d6-e090-4688-a14b-ebf44858bfc9 | Pending,0 | Hợp lệ | PASS |
+
+Mỗi Pending được kiểm tra Booking tồn tại/active, branch active, trạng thái phù hợp,
+confirmation có actor/time/bàn, bàn cùng branch và hiện còn khớp bàn snapshot.
+Subject/body snapshot khớp mã Booking, branch, ngày giờ, số khách và bàn được xác nhận.
+Địa chỉ recipient hợp lệ; không in địa chỉ/body/subject đầy đủ vào log hoặc báo cáo.
+Mỗi Booking/EventType đúng1 dòng; không xóa/sửa/backfill hoặc tạo event để vượt preflight.
+Hậu kiểm riêng recipient bằng Booking.Email hiện tại: cả3 PASS.
+Bằng chứng: AssignTableEmailProductionPreflight_20261130.json và AssignTableEmailPostflight_20261130.json.
+
+4. PROCESS CŨ / MỚI VÀ PACKAGE
+
+Instance cũ, đúng owner5123 trước dừng:
+PID12584; C:\Program Files\dotnet\dotnet.exe.
+DLL: D:\DACN\KD_Restaurant\KD_Restaurant\bin\Release\net8.0\KD_Restaurant.dll.
+Environment Development; content root D:\DACN\KD_Restaurant\KD_Restaurant.
+SHA256 DLL cũ:
+A813915EF2118E1A1D23EB14B2A983ECA4EA9541E15BEA4FCFCB3EA945885E66
+Startup cũ có SelfCancel=True, boundary4059, Worker=False.
+Đã đối chiếu PID/command line/hash trước khi dừng đúng instance này.
+
+Publish Release mới sang thư mục riêng:
+D:\DACN\KD_Restaurant\KD_Restaurant\bin\ProductionPublish\20261130_AssignTableEmail_190940
+Build output trung gian riêng: bin/AssignTablePublishBuild.
+Lệnh publish: dotnet publish KD_Restaurant.csproj -c Release --no-restore
+  -p:OutputPath=bin/AssignTablePublishBuild/ -o <package-mới> --nologo -v minimal
+Publish PASS; không build/publish đè DLL/package đang phục vụ.
+Không chạy lại test lớn; dùng kết quả105 checks cô lập và build Release đã đạt ở giai đoạn trước.
+
+Instance mới:
+PID27672; executable C:\Program Files\dotnet\dotnet.exe.
+DLL: <package-mới>\KD_Restaurant.dll.
+SHA256:
+FF4DDC1987536602FF47CD174A81CFBC83480B1ECBB6830F0C31F78D978AF07C
+Environment: Production.
+Content root và working directory do Start-Process thiết lập: package mới ở trên.
+Bắt đầu UTC12:11:17.9181348 ngày30/11, tương ứng19:11:17 giờ Việt Nam.
+URL: http://localhost:5123. Listener hậu kiểm thuộc đúng PID27672.
+Chỉ khởi chạy một instance mới; instance cũ đã dừng trước đó. Không replay activation.
+
+5. EFFECTIVE CONFIG VÀ BẢO VỆ SECRET
+
+Startup log trực tiếp của instance mới:
+SelfCancel=True, LegacyBoundary=4059, OutboxWorker=True, SmtpConfigured=True, EmailEventTypes=1,2.
+Worker startup: Enabled=True, PollSeconds10, LeaseMinutes3, MaxAttempts3, SendTimeoutSeconds30.
+Log cũng xác nhận Hosting environment: Production và content root đúng package.
+Không chỉ dựa file JSON để kết luận workflow options.
+
+Production package giữ RunSeederOnStartup=false, PaymentDemo.Enabled=false,
+MomoPayment.NewPaymentsEnabled=false. Command line thêm
+--DatabaseMaintenance:RunSeederOnStartup=false, không có override trái ngược.
+Seeder false được đối chiếu bằng command line/config; không có dòng log riêng giả lập rằng
+ứng dụng đã ghi RunSeeder=False. Startup workflow/Worker có log trực tiếp như trên.
+Default Options không đổi, boundary vẫn4059, không dùng MAX(IdBooking).
+
+SMTP: smtp.gmail.com:587, EnableSsl=true. Credential lấy từ User environment đã tồn tại,
+chỉ đưa vào environment của process mới; không thay giá trị credential, không ghi secret
+vào script/report/log. Các trường SMTP credential kế thừa từ source được loại khỏi JSON
+trong PACKAGE MỚI để environment cung cấp; không sửa config source/package cũ.
+Biến môi trường tạm trong process công cụ được khôi phục sau khi khởi chạy.
+Không tạo sender hoặc Worker thứ hai, không gửi SMTP trực tiếp trong AssignTable.
+
+6. SMTP THỰC TẾ VÀ ĐỐI CHIẾU SQL
+
+Worker đã claim từng Event1 hợp lệ, gửi bằng SmtpEmailSender và ghi receipt sau gửi.
+Không test email ngoài Outbox, không tạo mail mới, không retry hoặc gửi lại Sent.
+
+| Booking | LastAttemptAtUtc | SentAtUtc | Cuối | Attempts |
+|---|---|---|---|---|
+| 4061 | 2026-11-30T12:11:25.5529812 | 2026-11-30T12:11:32.3080918 | Sent=2 | 1 |
+| 4060 | 2026-11-30T12:11:42.3257160 | 2026-11-30T12:11:46.6665957 | Sent=2 | 1 |
+| 4062 | 2026-11-30T12:11:56.6940787 | 2026-11-30T12:12:01.2052247 | Sent=2 | 1 |
+
+Giờ nhận SMTP chấp nhận tương ứng Việt Nam:19:11:32,19:11:46 và19:12:01 ngày30/11.
+SQL đối chiếu UTC12:12:02.9923622: cả3 Sent, attempt1, LastErrorCodeNULL.
+Tổng sau xử lý: Pending0; Sending0; Sent3; Failed0; NeedsReview0; Suppressed0.
+Không có dấu hiệu event trùng; Event1 mỗi Booking vẫn1 dòng.
+Sent ở đây là SMTP Gmail chấp nhận theo SendMailAsync thành công, không phải xác nhận Inbox.
+Đã nhờ chủ dự án kiểm tra Inbox/Spam của recipient snapshot. Kết quả Inbox đang chờ xác nhận.
+
+Bằng chứng: AssignTableEmailProductionResult_20261130.json.
+Log stdout: docs/runtime/AssignTableEmailProduction_20261130_191115_175.stdout.log.
+Log stderr tương ứng0 bytes khi hậu kiểm.
+Log claim/result chỉ chứa OutboxId/event/attempt/state/error code; không recipient/body/subject/secret.
+
+7. ĐỐI CHIẾU DỮ LIỆU NGHIỆP VỤ
+
+So sánh row count + CHECKSUM_AGG(BINARY_CHECKSUM(*)) trước/sau:
+| Bảng | Rows trước/sau | Checksum khớp |
+|---|---|---|
+| tblBooking | 46/46 | Có |
+| tblOrder | 44/44 | Có |
+| tblOrder_detail | 76/76 | Có |
+| tblMomoPayment | 2/2 | Có |
+| tblPointHistory | 5/5 | Có |
+| tblPromotionUsage | 1/1 | Có |
+| tblBookingConfirmation | 3/3 | Có |
+| BookingCancellation | 1/1 | Có |
+| tblBookingRefundRequest | 0/0 | Có |
+| tblTables | 9/9 | Có |
+| __EFMigrationsHistory | 1/1 | Có |
+
+Không phát hiện thay đổi ngoài Outbox trong các bảng đối chiếu; Codex không thực hiện
+DML nghiệp vụ. SQL checksum là đối chiếu nhanh, không thay thế audit/hash mật mã từng dòng.
+Chỉ trạng thái gửi của3 Outbox thay đổi theo Worker được phê duyệt.
+Không gọi MoMo/query/reconcile/callback giả, không refund/điểm/doanh thu, không sửa4043/3043.
+Bằng chứng: AssignTableBusinessStateBefore/After_20261130.json và
+AssignTableEmailBusinessStateComparison_20261130.json trong thư mục này.
+
+8. NGHIỆM THU NGHIỆP VỤ VÀ HTTP
+
+SQL hậu kiểm4060/4061/4062:
+- Booking vẫn Reserved=1, active, IdTable4/7/5 tương ứng.
+- Confirmation references hợp lệ; recipient snapshot bằng Booking.Email cho cả3.
+- Chứng từ xác nhận không bị thay đổi khi gửi thư. Policy trong package giữ CONFIRMED;
+  việc email Pending/Sent/Failed không tham gia mở quyền tự hủy.
+
+Kiểm thử giai đoạn trước:105 checks LocalDB/capture đã chứng minh POST khách tạo→hủy,
+AssignTable→chặn hủy, Failed vẫn chặn, retry không trùng, rollback không tạo evidence/email,
+owner/account/AntiForgery/race. Không chạy lại hoặc dùng fixture làm production evidence.
+
+GET vận hành sau triển khai:
+/Account/Login:200.
+/Reservations/Details/4062:302 khi chưa đăng nhập.
+/Admin/Bookings/Details/4062:302 khi chưa đăng nhập.
+/Admin/BookingWorkflow?bookingId=4062:302 khi chưa đăng nhập.
+Các302 chỉ xác nhận yêu cầu đăng nhập, không chứng minh view/permission theo phiên thật.
+
+Không có Booking mới sau4059 vừa không bàn vừa không confirmation tại lần SELECT hậu kiểm
+(NewUnassignedBookings=0). Không tự tạo Booking hoặc hủy Booking thật để nghiệm thu.
+Chưa tự đăng nhập bằng tài khoản thật, chưa có authenticated browser acceptance cho customer/
+nhân viên. Khả năng nhà hàng hủy theo quyền/guard được giữ nguyên nhưng chưa thao tác thật.
+
+9. SỰ CỐ CÔNG CỤ VÀ CÁCH XỬ LÝ
+
+Các helper preflight/backup read-only ban đầu gặp lỗi so sánh DBNull/boolean, encoding script,
+kiểu trả về xp_fileexist và alias SQL RowCount. Đã sửa công cụ rồi kiểm tra lại bằng SELECT
+độc lập; không phải dữ liệu branch/content sai hoặc BACKUP SQL thất bại. Không có business DML.
+BACKUP/VERIFY thực sự chỉ chạy một lượt sau kiểm tra đường dẫn đạt và đều thành công.
+
+Sau khi khởi chạy PID27672, vòng theo dõi trong activation helper gặp null do stdout file còn
+rỗng ở thời điểm đầu. Helper thoát phần theo dõi, không restart/replay và không giả kết quả.
+Đã xác minh instance vẫn chạy, startup đúng và có email đầu tiên Sent; tiếp tục monitoring
+chỉ đọc qua MonitorAssignTableEmail.ps1, cuối cùng xác nhận cả3 Sent. Không phát sinh SMTP
+Failed/unknown hoặc lần gửi thứ hai. Đã sửa null handling helper nhưng KHÔNG chạy lại activation.
+Receipt activation ban đầu phản ánh bước theo dõi chưa hoàn tất; ProductionResult JSON mới
+là bằng chứng hậu kiểm hoàn tất, không sửa receipt cũ thành công giả.
+
+10. RỦI RO CÒN LẠI / CÁCH VẬN HÀNH
+
+- Inbox/Spam và browser theo tài khoản thật còn chờ chủ dự án nghiệm thu; không cần gửi lại
+  email Sent để thử Inbox. Nếu không thấy thư, kiểm tra delivery/Spam trước; không auto retry.
+- Worker hiện được phép xử lý email mới hợp lệ theo nghiệp vụ. Failed/NeedsReview không tự
+  retry; unknown cần acknowledgment theo policy hiện có, không sửa Outbox để né quy trình.
+- Chuyển bàn trước gửi giữ chính sách suppress snapshot cũ; không triển khai mail cập nhật bàn.
+- Email LateReceipt/EventType3 vẫn hoãn. Không chạy proposal DDL hoặc cơ chế thay thế.
+- Instance hiện là package Production riêng. F5/dotnet run bằng source/Development không tự
+  nạp file workflow của package này và có thể gây trùng port/sai instance; không chạy thêm
+  instance Worker trên cùng database. Dùng đúng package/environment/content root đã ghi nhận.
+- Không tự chạy lại ActivateAssignTableEmail.ps1; receipt guard ngăn replay. Các thay đổi
+  vận hành sau này phải kiểm tra PID/lease/queue hiện tại và có phạm vi phê duyệt phù hợp.
+
+KẾT THÚC: PRODUCTION ACTIVATED / 3 SMTP-ACCEPTED.
+Chưa tuyên bố END-TO-END ACCEPTED khi chưa có Inbox và authenticated browser evidence.

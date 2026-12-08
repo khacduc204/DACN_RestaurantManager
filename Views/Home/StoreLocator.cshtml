@@ -1,0 +1,45 @@
+@model KD_Restaurant.ViewModels.StoreLocatorViewModel
+@{ ViewData["Title"]=L["Locator.Title"]; }
+@section Styles {
+<link rel="stylesheet" href="~/assets/vendor/leaflet/leaflet.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/assets/css/store-locator.css" asp-append-version="true" />
+}
+<section class="kd-locator" data-store-locator>
+    <div class="kd-locator-shell">
+        <div class="kd-locator-hero"><p class="kd-locator-eyebrow">KD RESTAURANT</p><h1>@L["Locator.Title"]</h1><p>@L["Locator.Intro"]</p></div>
+        <div class="kd-locator-toolbar">
+            <div class="kd-locator-search"><label for="locator-search" class="visually-hidden">@L["Locator.Search"]</label><i class="bi bi-search" aria-hidden="true"></i><input id="locator-search" type="search" maxlength="200" placeholder="@L["Locator.Search"]" data-locator-search /></div>
+            <button type="button" class="btn btn-primary" data-locator-locate><i class="bi bi-geo-alt" aria-hidden="true"></i> @L["Locator.Locate"]</button>
+            <button type="button" class="btn btn-outline-secondary" data-locator-reset>@L["Locator.Reset"]</button>
+        </div>
+        <p class="kd-locator-privacy">@L["Locator.Privacy"]</p>
+        <p class="kd-locator-status" data-locator-status role="status" aria-live="polite">@L["Locator.Ready"]</p>
+        <div class="kd-locator-grid">
+            <div class="kd-locator-map-panel"><div id="store-map" class="kd-locator-map" role="region" aria-label="@L["Locator.Map"]"></div><p class="kd-locator-attribution">@L["Locator.Estimates"] <a href="https://routing.openstreetmap.de/about.html" target="_blank" rel="noopener">OSRM / FOSSGIS</a> · <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener">@L["Locator.FixMap"]</a></p></div>
+            <div class="kd-locator-list" data-locator-list>
+            @foreach(var branch in Model.Branches) {
+                var query=branch.Latitude.HasValue&&branch.Longitude.HasValue?$"{branch.Latitude.Value.ToString(System.Globalization.CultureInfo.InvariantCulture)},{branch.Longitude.Value.ToString(System.Globalization.CultureInfo.InvariantCulture)}":$"{branch.Name} {branch.Address}";
+                <article class="kd-locator-card" data-branch-id="@branch.Id">
+                    <span class="kd-locator-nearest" data-nearest hidden>@L["Locator.Nearest"]</span>
+                    <h2>@branch.Name</h2><p><i class="bi bi-geo-alt" aria-hidden="true"></i> @branch.Address</p>
+                    @if(!string.IsNullOrWhiteSpace(branch.Phone)){<p><i class="bi bi-telephone" aria-hidden="true"></i> @branch.Phone</p>}
+                    <p><i class="bi bi-clock" aria-hidden="true"></i> @(branch.Hours??L["Locator.HoursMissing"])</p>
+                    <p class="kd-locator-distance" data-distance>@(branch.Latitude.HasValue?L["Locator.DistancePending"]:L["Locator.CoordinatesMissing"])</p>
+                    <div class="kd-locator-actions">
+                        <button type="button" class="btn btn-outline-secondary" data-locator-route disabled="@(!branch.Latitude.HasValue)">@L["Locator.ViewMap"]</button>
+                        @if(!string.IsNullOrWhiteSpace(branch.Phone)){<a class="btn btn-outline-secondary" href="tel:@branch.Phone">@L["Locator.Call"]</a>}
+                        <a class="btn btn-outline-secondary" href="https://www.google.com/maps/dir/?api=1&amp;destination=@Uri.EscapeDataString(query)&amp;travelmode=driving" target="_blank" rel="noopener noreferrer" data-google-map>@L["Locator.Google"]</a>
+                        <form action="/Cart/SelectDisplayBranch" method="post" data-locator-book>@Html.AntiForgeryToken()<input type="hidden" name="branchId" value="@branch.Id"/><button class="btn btn-primary" type="submit">@L["Locator.Book"]</button></form>
+                    </div>
+                </article>
+            }
+            </div>
+        </div>
+        <p class="kd-locator-empty" data-locator-empty hidden>@L["Locator.Empty"]</p>
+    </div>
+    <script type="application/json" data-locator-data>@Json.Serialize(Model.Branches)</script>
+</section>
+@section Scripts {
+<script src="~/assets/vendor/leaflet/leaflet.js" asp-append-version="true"></script>
+<script src="~/assets/js/store-locator.js" asp-append-version="true"></script>
+}

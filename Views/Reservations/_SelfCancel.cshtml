@@ -1,0 +1,15 @@
+﻿@model KD_Restaurant.ViewModels.CustomerBookingReadViewModel
+<div class="booking-panel" data-self-cancel-code="@Model.SelfCancelCode">
+    <p><strong>@L["Ui.Confirmation"]</strong> @Model.ConfirmationLabel</p>
+    <p><strong>@L["Ui.Payment2"]</strong> @Model.PaymentLabel</p>
+    <p><strong>@L["Ui.Refund"]</strong> @Model.RefundLabel</p>
+    @if(Model.CanSelfCancel)
+    {
+        <form asp-controller="Reservations" asp-action="Cancel" method="post" onsubmit="return confirm('Bạn có chắc chắn muốn hủy đặt bàn này không? Nếu đã thanh toán online, hệ thống sẽ ghi nhận yêu cầu hoàn tiền theo quy trình của nhà hàng.');">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="id" value="@Model.Id" />
+            <button type="submit" class="btn btn-outline-danger">@L["Ui.CancelReservation"]</button>
+        </form>
+    }
+    else if(!string.IsNullOrEmpty(Model.SelfCancelMessage)){<p class="small text-muted">@L.Message(Model.SelfCancelMessage)</p>}
+</div>

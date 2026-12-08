@@ -1,0 +1,92 @@
+# .NET generated output, including nested test projects
+**/bin/
+**/obj/
+**/.artifacts/
+/Tests/PaymentChecks/.runtime8/
+**/.vs/
+*.csproj.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Test output and caches; keep test source, fixtures and SQL proposals
+**/TestResults/
+**/coverage/
+**/Coverage/
+**/coverage-report/
+**/playwright-report/
+**/test-results/
+**/blob-report/
+**/__pycache__/
+*.pyc
+*.trx
+*.coverage
+*.coveragexml
+coverage.cobertura.xml
+coverage.opencover.xml
+*.log
+*.tmp
+*.temp
+*.dmp
+
+# Generated packages and browser artifacts (not wwwroot assets)
+/artifacts/
+/publish/
+/Publish/
+/screenshots/
+/browser-artifacts/
+
+# Local runtime configuration: preserve files on this machine.
+# Copy the corresponding *.example.json files after cloning.
+/appsettings.json
+/appsettings.Development.json
+/appsettings.Production.json
+appsettings.*.local.json
+appsettings.*.Local.json
+secrets.json
+.env
+.env.*
+!.env.example
+*.pfx
+*.p12
+*.key
+
+# Database files, backups and archives are never source assets
+*.bak
+*.trn
+*.mdf
+*.ldf
+*.ndf
+*.bacpac
+*.zip
+*.7z
+*.rar
+
+# Local deployment evidence can contain customer/payment data.
+# Keep deployment tools, SQL, instructions and configuration examples.
+/docs/runtime/*.json
+/docs/*Evidence*.json
+/docs/*Preflight*.json
+/docs/*Postflight*.json
+/docs/*Verification*.json
+/docs/*Baseline*.json
+/docs/*Backup*.json
+/docs/*DataCheck*.json
+/docs/*HttpSmoke*.json
+/docs/*Audit*.json
+/docs/*ExceptionBefore.json
+/docs/*ExceptionAfter.json
+/docs/*ConcurrencyData.json
+/docs/*SmtpTest.json
+/docs/*Assignments_*.json
+/docs/deployment/*State*.json
+/docs/deployment/*Comparison*.json
+/docs/deployment/*Preflight*.json
+/docs/deployment/*Postflight*.json
+/docs/deployment/*Result*.json
+/docs/deployment/*Backup*.json
+/docs/deployment/*Receipt*.json
+/docs/deployment/*OldInstance*.json
+/docs/sql/*Deployment.json
+/docs/sql/*Verification.json
+/docs/sql/*Postflight.json

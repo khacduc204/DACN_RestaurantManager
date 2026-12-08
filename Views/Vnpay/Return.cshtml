@@ -1,0 +1,92 @@
+﻿@using KD_Restaurant.Services
+@{
+    ViewData["Title"] = L.Message("Kết quả VNPAY");
+    var state = ViewData["ReturnState"] as VnpayReturnState;
+    var resultTone = state?.Received == true ? (state.OrderFullyPaid ? "success" : "partial")
+        : state?.State is "Failed" or "Expired" ? "failed" : "pending";
+}
+<link rel="stylesheet" href="~/assets/css/booking-domain.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/assets/css/booking-customer-pages.css" asp-append-version="true" />
+<section class="booking-domain kd-booking-page container">
+<div class="booking-panel kd-result-card" data-result="@resultTone">
+    <header class="kd-result-heading">
+        <span class="kd-result-icon" aria-hidden="true"><i class="bi @(resultTone == "success" ? "bi-check-circle" : resultTone == "partial" ? "bi-check2-circle" : resultTone == "failed" ? "bi-x-circle" : "bi-hourglass-split")"></i></span>
+        <div><span class="booking-eyebrow">@L["Ui.KDRESTAURANTPAYMENT"]</span><h1>@L["Ui.VNPAYPaymentResult"]</h1></div>
+    </header>
+    @if(ViewData["SandboxDemo"] is true){<p class="text-muted small">@L["Ui.VNPAYTestingModeForThisGraduationProjectThisIs"]</p>}
+    @if (state?.Received == true)
+    {
+        <div class="alert alert-success" role="status">Khoản thu VNPAY đã được máy chủ xác minh thành công.
+            @if(state.OrderFullyPaid){<span>@L["Ui.TheOrderHasBeenFullyPaid"]</span>}
+            else if(state.OrderAmountsVerified){<span>@L.Get("Payment.PartialReceipt", state.Remaining.ToString("N0"))</span>}
+            else{<span>@L["Ui.TheOrderPaymentTotalRequiresASeparateReview"]</span>}
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-warning" role="status">@(state?.State == "NeedsReview" ? L.Message("Nhà hàng đang kiểm tra giao dịch. Vui lòng chưa thanh toán thêm.") : state?.State is "Failed" or "Expired" ? L.Message("Thanh toán chưa thành công. Bạn có thể thử lại hoặc chọn thanh toán tại nhà hàng khi đơn đủ điều kiện.") : L.Message("Đang xác minh thanh toán. Vui lòng chưa thanh toán lại hoặc đổi phương thức."))</div>
+    }
+    @if(state != null)
+    {
+        <div class="kd-amount-block">
+            <span class="text-muted">@(state.ReceivedAmount.HasValue ? L.Message("Số tiền đã thu và xác minh") : L.Message("Số tiền giao dịch đang kiểm tra"))</span>
+            <strong class="kd-amount">@((state.ReceivedAmount ?? state.RequestedAmount).ToString("N0")) <span class="fs-5">@L["Ui.VND"]</span></strong>
+            @if(!state.ReceivedAmount.HasValue){<span class="small text-muted">@L["Ui.RequestedAmountNotASuccessfulReceipt"]</span>}
+        </div>
+        <dl class="row kd-transaction-details">
+            <dt class="col-sm-4">@L["Ui.OrderReference"]</dt><dd class="col-sm-8">#@state.OrderId @(state.IsDelivery?L["Payment.DeliveryLabel"]:L.Get("Payment.BookingReference", state.BookingId))</dd>
+            <dt class="col-sm-4">@L["Ui.VNPAYRequestReference"]</dt><dd class="col-sm-8 text-break">@state.TxnRef</dd>
+            <dt class="col-sm-4">@L["Ui.VNPAYTransactionReference"]</dt><dd class="col-sm-8 text-break">@(state.TransactionNo ?? L.Message("Chưa có mã giao dịch đã ghi nhận"))</dd>
+            <dt class="col-sm-4">@L["Ui.Method"]</dt><dd class="col-sm-8">VNPAY</dd>
+            <dt class="col-sm-4">@L["Ui.RequestedTransactionAmount"]</dt><dd class="col-sm-8">@state.RequestedAmount.ToString("N0") đ</dd>
+            <dt class="col-sm-4">@L["Ui.VerifiedReceipt"]</dt><dd class="col-sm-8">@(state.ReceivedAmount.HasValue ? state.ReceivedAmount.Value.ToString("N0") + " đ" : L.Message("Chưa xác minh thu thành công"))</dd>
+            <dt class="col-sm-4">@L["Ui.OrderStatus"]</dt><dd class="col-sm-8">@(state.OrderFullyPaid ? L.Message("Đã thanh toán toàn bộ") : state.OrderAmountsVerified ? L.Message("Chưa thanh toán toàn bộ") : L.Message("Chưa xác minh tổng thanh toán"))</dd>
+            @if(state.OrderAmountsVerified){
+                <dt class="col-sm-4">@L["Ui.TotalDue"]</dt><dd class="col-sm-8">@state.OrderPayable.ToString("N0") đ</dd>
+                <dt class="col-sm-4">@L["Ui.TotalCollectedPending"]</dt><dd class="col-sm-8">@state.ConfirmedTotal.ToString("N0") đ / @state.HeldTotal.ToString("N0") đ</dd>
+                <dt class="col-sm-4">@L["Ui.RemainingAmountDue"]</dt><dd class="col-sm-8">@state.Remaining.ToString("N0") đ</dd>
+            }
+        </dl>
+    }
+    <p class="text-muted">@L["Ui.TheResultIsUpdatedAfterTheServerVerifiesIt"]</p>
+    @if (ViewData["CallbackVerified"] is not true)
+    {
+        <p class="alert alert-warning">@L["Ui.ThePaymentOutcomeCouldNotBeCheckedViewYour"]</p>
+    }
+    @if (state != null && !state.Received && (state.State is "Created" or "Pending") && ViewData["QueryTxnRef"] is string reference)
+    {
+        <form asp-area="" asp-controller="Vnpay" asp-action="ReturnQuery" method="post" asp-antiforgery="true" class="vnpay-query" data-auto-query="@(ViewData["SandboxDemo"] is true?"false":"true")">
+            <input type="hidden" name="txnRef" value="@reference" />
+            <button class="btn btn-outline-primary" type="submit">@L["Ui.CheckResultWithVNPAY"]</button>
+            <p role="status" class="query-status" aria-live="polite">@L["Ui.PreparingServerSideVerification"]</p>
+        </form>
+    }
+    <div class="kd-actions">
+    @if (User.IsInRole("Customer"))
+    {
+        if (state != null)
+        {
+            if(state.IsDelivery){<a asp-area="" asp-controller="Delivery" asp-action="Details" asp-route-id="@state.OrderId" class="btn btn-primary">@L["Ui.TrackDeliveryOrder"]</a>}
+            else if(state.CanContinueBooking){<a asp-area="" asp-controller="Cart" asp-action="Success" asp-route-id="@state.OrderId" class="btn btn-success">@L["Ui.ContinueToReservationSuccess"]</a>}
+            if(state.CanRetry&&!state.IsDelivery){
+                <a asp-area="" asp-controller="Cart" asp-action="Checkout" asp-route-id="@state.OrderId" class="btn btn-outline-primary">@L["Ui.TryAgainPayAtTheRestaurant"]</a>
+            }
+            <a asp-area="" asp-controller="Vnpay" asp-action="Index" asp-route-orderId="@state.OrderId" class="btn btn-primary">@L["Ui.ViewOrderStatus"]</a>
+            @if(!state.IsDelivery){<a asp-area="" asp-controller="Reservations" asp-action="Details" asp-route-id="@state.BookingId" class="btn btn-outline-secondary">@L["Ui.ViewReservationDetails"]</a>}
+        }
+        else { <a asp-area="" asp-controller="Reservations" asp-action="Index" class="btn btn-primary">@L["Ui.MyReservations"]</a> }
+    }
+    else if (state != null)
+    {
+        @if(state.IsDelivery){<a asp-area="Admin" asp-controller="Delivery" asp-action="Details" asp-route-id="@state.OrderId" class="btn btn-primary">@L["Ui.ManageDeliveryOrder"]</a>}
+        else{<a asp-area="Admin" asp-controller="PaymentLedger" asp-action="Index" asp-route-orderId="@state.OrderId" class="btn btn-primary">@(state.OrderFullyPaid ? L.Message("Quay lại quản lý thanh toán") : L.Message("Quản lý thanh toán · kiểm tra / thu phần còn lại"))</a>}
+    }
+    else
+    {
+        <p>@L["Ui.SignInWithTheAccountThatOwnsThisOrder"]</p>
+        <a asp-area="" asp-controller="Home" asp-action="Index" class="btn btn-outline-primary">@L["Ui.Home"]</a>
+    }
+    </div>
+</div>
+</section>
+@section Scripts { <script src="~/assets/js/vnpay-query.js" asp-append-version="true"></script> }

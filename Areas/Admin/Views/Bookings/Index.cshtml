@@ -1,0 +1,31 @@
+@model KD_Restaurant.ViewModels.BookingManagementViewModel
+@using KD_Restaurant.Services
+@{ ViewData["Title"] = "Quản lý đặt bàn"; }
+<a asp-action="Counter" class="btn btn-outline-primary mb-3" security-action="Create">Tạo Booking tại quầy · chọn món và khuyến mãi</a>
+<link rel="stylesheet" href="~/assets/css/booking-domain.css" asp-append-version="true" />
+<section class="booking-domain" id="bookingWorkspace" data-tables-api="@Url.Action("AvailableTables", "Bookings", new { area="Admin" })" data-check-in-url="@Url.Action("CheckIn", "Bookings", new { area="Admin" })">
+<header class="booking-row mb-4"><div><span class="booking-eyebrow">VẬN HÀNH NHÀ HÀNG</span><h1>Quản lý đặt bàn</h1><p class="text-muted">Ưu tiên lịch cần xử lý. Trạng thái đặt bàn và thanh toán được theo dõi riêng.</p></div><div class="booking-actions"><a class="btn btn-outline-secondary" asp-action="History">Lịch sử</a><button class="btn btn-primary" security-action="Create" data-bs-toggle="modal" data-bs-target="#bookingCreateModal">+ Tạo Booking</button></div></header>
+<div id="bookingAlert" role="status" aria-live="polite"></div>
+<div class="booking-kpis">@foreach (var item in Model.Kpis) { <article class="booking-panel booking-kpi"><span class="text-muted">@BookingOperations.Filters[item.Key]</span><strong>@item.Value</strong><span class="small text-muted">Trong phạm vi chi nhánh</span></article> }</div>
+<form method="get" class="booking-panel booking-filters" id="bookingFilterForm">
+<label>Nhóm vận hành<select class="form-select" name="view">@foreach(var item in BookingOperations.Filters) { <option value="@item.Key" selected="@(Model.View==item.Key)">@item.Value</option> }</select></label>
+<label>Chi nhánh<select class="form-select" name="branchId"><option value="">Các chi nhánh được cấp</option>@foreach(var branch in Model.Branches) { <option value="@branch.Id" selected="@(Model.SelectedBranchId==branch.Id)">@branch.Name</option> }</select></label>
+<label>Ngày hẹn<input class="form-control" type="date" name="date" value="@(Model.HasDateFilter ? Model.SelectedDate.ToString("yyyy-MM-dd") : "")" /></label>
+<label>Mã Booking, tên hoặc số điện thoại<input class="form-control" name="search" maxlength="150" value="@Model.Search" /></label>
+<button class="btn btn-primary">Áp dụng</button><a class="btn btn-outline-secondary" asp-action="Index">Đặt lại</a></form>
+<div class="booking-panel"><div class="booking-row mb-3"><h2>@BookingOperations.Filters[Model.View]</h2><span>@Model.TotalCount Booking · trang @Model.Page/@Model.TotalPages</span></div>
+@if (Model.Bookings.Count==0) { <div class="booking-empty"><h3>Không có Booking phù hợp</h3><p>Đổi bộ lọc để xem lịch sử hoặc các lịch hẹn khác.</p></div> }
+else { <div class="table-responsive"><table class="table align-middle"><thead><tr><th>Booking / Khách</th><th>Chi nhánh / Bàn</th><th>Lịch hẹn</th><th>Khách</th><th>Order / Thanh toán</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>
+@foreach(var booking in Model.Bookings) { <tr><td><strong>#@booking.Id</strong><div>@booking.CustomerName</div><small class="text-muted">@booking.CustomerPhone</small></td><td>@booking.BranchName<div class="small text-muted">@(booking.TableName ?? "Chưa phân bàn")</div></td><td>@booking.BookingDate.ToString("dd/MM/yyyy")<div>@booking.TimeSlot</div></td><td>@booking.Guests</td><td>
+@if(booking.HasDataIssue) { <span class="text-warning">Có liên kết Order cần đối soát</span> }
+else if (booking.Orders.Count==0) { <span>Chưa đặt món</span> } else { <div>@booking.Orders.Count Order riêng</div><small>@(booking.Orders.All(o=>o.Readiness is OrderReadiness.Paid or OrderReadiness.Voided) ? "Đã xử lý nghĩa vụ Order" : "Còn đơn / giao dịch cần xử lý")</small> }
+</td><td><span class="booking-status">@booking.StatusName</span>@if(booking.IsOverdue) { <div class="booking-status booking-overdue mt-2">Quá hạn / chờ xử lý</div> }</td><td><div class="booking-actions">
+<a class="btn btn-outline-primary btn-sm" asp-action="Details" asp-route-id="@booking.Id">Chi tiết</a>
+@if(booking.StatusId==1 && booking.StatusKey!="unknown") { <button class="btn btn-outline-secondary btn-sm" security-action="AssignTable" data-action="assign-table" data-booking-id="@booking.Id" data-branch-id="@booking.BranchId" data-date="@booking.BookingDate.ToString("yyyy-MM-dd")" data-time-slot="@booking.TimeSlot" data-min-seats="@booking.Guests">Phân / đổi bàn</button>
+@if(booking.TableId.HasValue) { <button class="btn btn-outline-success btn-sm" security-action="CheckIn" data-action="check-in" data-booking-id="@booking.Id" data-order-id="@booking.OrderId" data-table-id="@booking.TableId">Check-in</button> } }
+@if(booking.CanCancel) { <button class="btn btn-outline-danger btn-sm" security-action="Cancel" data-action="cancel-booking" data-booking-id="@booking.Id" data-customer="@booking.CustomerName">Hủy</button> }
+</div></td></tr> }
+</tbody></table></div> }
+<nav class="booking-pagination" aria-label="Phân trang Booking">@for(var p=Math.Max(1,Model.Page-2); p<=Math.Min(Model.TotalPages,Model.Page+2);p++) { <a asp-action="Index" asp-route-view="@Model.View" asp-route-search="@Model.Search" asp-route-branchId="@Model.SelectedBranchId" asp-route-date="@(Model.HasDateFilter ? Model.SelectedDate.ToString("yyyy-MM-dd") : null)" asp-route-page="@p" class="btn @(p==Model.Page ? "btn-primary" : "btn-light")" aria-current="@(p==Model.Page ? "page" : null)">@p</a> }</nav>
+</div><partial name="_BookingActionModals" model="Model" /></section>
+@section Scripts { <script src="~/assets/js/booking-time.js" asp-append-version="true" defer></script><script src="~/admin/assets/js/booking-workspace.js" asp-append-version="true" defer></script> }

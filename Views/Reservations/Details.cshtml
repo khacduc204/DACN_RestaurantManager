@@ -1,0 +1,9 @@
+﻿@model KD_Restaurant.ViewModels.CustomerBookingReadViewModel
+@{ ViewData["Title"] = $"Đặt bàn #{Model.Id}"; }
+<link rel="stylesheet" href="~/assets/css/booking-domain.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/assets/css/booking-customer-pages.css" asp-append-version="true" />
+<section class="booking-domain kd-booking-page container"><a asp-action="Index" class="btn btn-outline-secondary mb-4">@L["Ui.BackToMyHistory"]</a><header class="booking-panel"><div class="booking-row"><div><span class="booking-eyebrow">@L["Ui.RESERVATIONDETAILS"]</span><h1>@L.Get("Reservation.Id", Model.Id)</h1></div><span class="booking-status" data-booking-status="@Model.Status">@L.Message(Model.Status)</span></div><p>@Model.Branch · @Model.Date.ToString("dd/MM/yyyy") · @Model.Time</p><p>@L.Get("Reservation.Guests", Model.Guests) · @(Model.Table ?? L.Message("Chưa phân bàn"))</p></header>
+@if (Model.HasInconsistentOrders) { <p class="alert alert-warning">@L["Ui.AnOrderLinkRequiresRestaurantReviewNoOtherCustomer"]</p> }
+@if(TempData["BookingCancellationMessage"] is string message){<div class="alert alert-info" role="status">@message</div>}
+<partial name="_SelfCancel" model="Model" />
+<h2>@L["Ui.OrdersForThisReservation"]</h2><partial name="_BookingOrders" model="Model.Orders" /></section>

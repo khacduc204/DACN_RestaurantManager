@@ -1,0 +1,43 @@
+﻿{
+    "Status":  "COMMITTED",
+    "Server":  "KHACDUC204\\SQLEXPRESS",
+    "Database":  "KD_Restaurant",
+    "ScriptHash":  "4BAB10AA28A4DC5E8A8F30D2729088EC172C38CD81C389D633406DED737050B4",
+    "OldColumnsCountsHistoryUnchanged":  true,
+    "Tables":  [
+                   {
+                       "Table":  "tblOrderPayment",
+                       "Columns":  22,
+                       "Indexes":  3
+                   },
+                   {
+                       "Table":  "tblOrderPaymentAdjustment",
+                       "Columns":  13,
+                       "Indexes":  5
+                   },
+                   {
+                       "Table":  "tblVnpayIpnEvent",
+                       "Columns":  9,
+                       "Indexes":  1
+                   },
+                   {
+                       "Table":  "tblVnpayPayment",
+                       "Columns":  20,
+                       "Indexes":  6
+                   },
+                   {
+                       "Table":  "tblVnpayRefund",
+                       "Columns":  18,
+                       "Indexes":  6
+                   },
+                   {
+                       "Table":  "tblVnpayRefundAudit",
+                       "Columns":  6,
+                       "Indexes":  2
+                   }
+               ],
+    "WebsiteUrl":  "https://localhost:7069",
+    "WebsitePid":  16864,
+    "LedgerEnabled":  true,
+    "VnpayOutboundConfigured":  false
+}

@@ -1,0 +1,727 @@
+KD_RESTAURANT — PAYMENT ARCHITECTURE REVIEW
+VNPAY / MULTI-PAYMENT / ĐIỀU CHỈNH PHÂN LOẠI KHOẢN THU TRONG 1 GIỜ
+Ngày khảo sát: 30/11/2026. Phạm vi: REVIEW ONLY — CHƯA TRIỂN KHAI.
+
+1. TỔNG QUAN VÀ KẾT LUẬN THIẾT KẾ
+
+Ứng dụng hiện có hai lớp thanh toán khác nhau:
+(a) Luồng thật đang hoạt động: thu đủ tiền mặt trên Order hoặc một receipt MoMo được áp dụng
+    vào Order; có nhiều lần thử MoMo nhưng không phải nhiều khoản thu hợp lệ cộng dồn.
+(b) Luồng demo: tblPaymentTender + tblPaymentMethodAdjustment và TenderPaymentService hỗ trợ
+    Cash/ATM TEST, thu từng phần, audit đổi phương thức60 phút. Gate giới hạn DB demo cô lập.
+
+SELECT database thật xác nhận CHƯA CÓ hai bảng tender/audit demo. Không có bảng VNPAY.
+Không thể bật demo gate, dùng Method=AtmTest hoặc đổi IsTest để tạo thanh toán VNPAY thật.
+
+Đề xuất: thêm ledger production gắn Order và adapter VNPAY, tái sử dụng cấu trúc receipt,
+snapshot, request key, revision audit và guard đã có. Giữ nguyên dữ liệu/adapter MoMo cũ.
+Không tạo một ledger riêng cho Cash và một ledger khác cho VNPAY; cùng một nghĩa vụ Order
+phải qua bộ tính tổng, khóa và settlement chung. Demo vẫn là demo, không tham gia thu thật.
+
+Tên đề xuất: tblOrderPayment, tblVnpayPayment, tblOrderPaymentAdjustment.
+Đây là ba bảng bổ sung ĐỀ XUẤT, chưa tạo model/migration/script/DDL. Hai bảng demo chưa được
+triển khai không bị replay để tận dụng. Tái sử dụng thiết kế/code thuần của chúng, không ép
+contract IsTest=1 vào tiền thật. Nếu chủ dự án muốn tái dùng chính tên tblPaymentTender,
+phải duyệt lại toàn bộ CHECK/enum/gate/demo compatibility; không phải lựa chọn mặc định.
+
+tblOrder vẫn giữ TotalAmount/PaymentTime/PaymentMethod làm snapshot/header tương thích.
+Source-of-truth cho khoản thu mới là ledger + bằng chứng provider; header Paid chỉ là kết quả
+settlement tổng hợp. Không coi việc cập nhật PaymentMethod trên Order là sửa chứng từ thật.
+
+Ưu tiên tương thích: không backfill receipt, giờ xác nhận, actor hoặc giao dịch giả cho đơn cũ.
+Order không có ledger mới tiếp tục legacy evidence; Order đã vào ledger-mode không fallback
+sang cash legacy để lấp chỗ thiếu. MoMo lịch sử không bị đổi thành VNPAY, không bị xóa.
+
+2. SOURCE VÀ SCHEMA THỰC TẾ ĐÃ ĐỐI CHIẾU
+
+Đích SELECT: KHACDUC204\SQLEXPRESS / KD_Restaurant, ONLINE.
+Bằng chứng metadata/aggregate: docs/VnpayPaymentArchitectureReadOnlyEvidence_20261130.json.
+Không SELECT Password, token, secret, callback signature hoặc dữ liệu xác thực.
+
+| Thành phần | File/vị trí chính | Kết quả |
+|---|---|---|
+| Order | Models/tblOrder.cs; Models/KDContext.cs | int IdOrder PK, header một PaymentMethod/PaymentTime, nullable int tiền |
+| Detail | Models/tblOrder_detail.cs; Utilities/OrderMoney.cs | PriceSale/OriginalPrice/Amount snapshot; không lấy giá hiện tại để tính lại |
+| MoMo | Models/tblMomoPayment.cs; KDContext mapping; AddMomoPaymentRequests | nhiều attempt; một Pending/Order qua filtered unique; receipt unique |
+| Cash | Admin/BookingsController.cs:696–765 SettleOrderCoreAsync | thu đủ; cash nhận/thối trong Notes; TotalCost thực thu ròng |
+| Khách checkout | Controllers/CartController.cs:526–644 | amount server, request snapshot, pending lock, reserve promo |
+| IPN/Return | CartController.cs:709+ MomoReturn/MomoNotify | Return đọc; Notify xác minh trước Process |
+| Provider | Services/MomoPaymentService.cs | HMACSHA256 theo contract MoMo; không tái dùng thuật toán đó cho VNPAY |
+| Settlement | Services/MomoSettlementService.cs:Process/AcceptVerifiedResult/TryApply/MarkOrderPaid | receipt durable trước apply; closed guard; points/promo cùng settlement |
+| Demo ledger | Models/tblPaymentTender.cs; Models/KDContext.Tenders.cs | snapshot, request unique, rowversion, append-only adjustment |
+| Demo logic | Services/TenderPaymentService.cs; PaymentDemoGate.cs; TenderStore.cs | thu từng phần, 60 phút, chỉ DB demo và IsTest |
+| Bằng chứng Paid | Services/BookingFinancialEvidence.cs; BookingOrderGuards.cs | kiểm chứng header/receipt/points/snapshot; unknown fail closed |
+| Lock | Services/PaymentTransaction.cs; OrderItemEditGuard.cs | helper transaction Serializable và row locks, không phải bảng PaymentTransaction |
+| Kết thúc | Admin/BookingsController.cs:775+ FinishBooking | Serving, mọi Order Paid/Voided đã xác minh, bàn/branch hợp lệ |
+| Hóa đơn | BookingsController.Invoice:1790+; Views/Bookings/Invoice.cshtml | autoPrint chỉ khi verified Paid; header method; demo watermark |
+| Đọc tiền | Services/OrderMoneyDisplay.cs; Utilities/OrderRevenue.cs | tính/payable/recorded riêng; không double discount |
+| Điểm | Services/MembershipService.cs; Models/tblPointHistory.cs | card lock; kiểm tra Use/Earn theo ReferenceId Order |
+| Promo | Services/OrderPromotionService.cs; PromotionUsageService.cs | quote/hold/consume; Pending hoặc receipt chưa rõ không tự nhả |
+| Báo cáo | Services/RestaurantStatisticsService.cs | verified MoMo/cash/member-point; hiện chưa có VNPAY ledger aggregate |
+| Quyền | Security/PermissionCatalog.cs; AccessControl.cs; AdminResourceAccess.cs; BookingBranchAccess.cs | explicit action + current account + server branch resource |
+| Đối soát | Admin/MomoPaymentsController.cs; MomoSettlementService.ReconcileAsync | query server-side; không tin kết quả browser; không xóa khi ẩn menu |
+
+Metadata trực tiếp:
+- dbo.tblOrder.IdOrder int NOT NULL IDENTITY PK; TotalAmount/OriginalAmount/TotalCost/
+  RedeemAmount/PointsRedeemed/PointsEarned int NULL; PaymentMethod nvarchar(50) NULL
+  (sys.columns.max_length=100 bytes, không phải100 ký tự);
+  PaymentTime datetime NULL. OrderDate datetime NULL ở SQL, CLR DateTime non-nullable.
+- dbo.tblOrder_detail.Id int NOT NULL IDENTITY PK; IdOrder int NULL và Amount int NULL
+  ở SQL, trong CLR là int non-nullable. FK IdOrder→tblOrder.IdOrder trusted/enabled NO_ACTION.
+  Không sửa ba khác biệt OrderDate/Detail.IdOrder/Amount trong review này.
+- dbo.tblMomoPayment.Id bigint NOT NULL IDENTITY PK; IdOrder int NOT NULL FK NO_ACTION;
+  Amount bigint NOT NULL, State int NOT NULL; CreatedAt datetime2 NOT NULL;
+  CompletedAt datetime2 NULL; request/merchant strings và snapshot tiền theo evidence JSON.
+- Unique Momo RequestId; MomoOrderId; (PartnerCode,TransId) WHERE TransId IS NOT NULL;
+  unique IdOrder WHERE State=0. Không giả định được phép hai receipt thành công/Order.
+- dbo.tblUser.IdUser hiện int NOT NULL IDENTITY PK theo metadata lúc review này.
+  Không dùng kết luận non-identity từ kiểm kê cũ làm căn cứ sửa tài khoản.
+- tblPointHistory.ReferenceId int NULL, ChangeType nvarchar(10) NULL; chống cộng/trừ lặp
+  hiện ở service/card lock, không giả định có unique Order+kind ở SQL nếu metadata không có.
+- Các FK Order/Booking/Table/MenuItem/MoMo đang enabled/trusted trong phạm vi đã đọc.
+- OBJECT_ID dbo.tblPaymentTender và tblPaymentMethodAdjustment đều NULL. Chưa có bảng VNPAY.
+
+Migration source có17 migration thường, gồm AddDemoTendersAndMethodAudit
+20261129063301 và AddPromotionTotalLimitAndTenderAuditIntegrity20261129074656.
+History thật chỉ có20261117113258_AddOrderOriginalPriceSnapshot / EF9.0.5.
+Schema thực tế đã được bổ sung chọn lọc bằng các đợt được duyệt; history không phản ánh toàn bộ.
+TUYỆT ĐỐI không Update-Database/replay các migration pending để cài VNPAY.
+Migration tender đầu tạo CHECK IsTest=1; migration sau bổ sung composite FK/AK audit và
+MaxTotalUses. Không chạy chúng trên DB thật để 'tận dụng bảng' hoặc sửa history cho đủ.
+
+Aggregate lúc review:48 Order;25 có nhãn Tiền mặt và PaymentTime;2 attempt MoMo đều Pending,
+chưa có TransId. Một số header lịch sử có nhãn Tại nhà hàng/Chuyển khoản/Ví MoMo với
+PaymentTime nhưng thiếu receipt tương ứng trong bảng MoMo. PaymentTimePresent không đồng
+nghĩa verified Paid. Giữ trạng thái chứng minh hiện có, không hợp thức hóa bằng ledger giả.
+
+Truy vấn đã chạy và mục đích (tất cả SELECT, không SQL nghiệp vụ ghi):
+Q1 SERVERPROPERTY/DB_NAME/DATABASEPROPERTYEX: đúng target/ONLINE.
+Q2 sys.tables + sys.schemas, lọc Payment/Tender/Vnp/Order/Booking/point/promo: object tồn tại.
+Q3 sys.columns + sys.types + sys.default_constraints: datatype/length/nullability/identity/default.
+Q4 sys.indexes + sys.index_columns + sys.columns: PK/unique/index/filter/key order.
+Q5 sys.foreign_keys + sys.foreign_key_columns: nguồn/đích cột, delete action, trust/disabled.
+Q6 sys.check_constraints: định nghĩa constraint của các bảng liên quan.
+Q7 SELECT MigrationId,ProductVersion FROM dbo.__EFMigrationsHistory ORDER BY MigrationId.
+Q8 SELECT PaymentMethod,COUNT_BIG(*),SUM(CASE WHEN PaymentTime IS NOT NULL THEN 1 ELSE 0 END)
+   FROM dbo.tblOrder GROUP BY PaymentMethod: phân nhóm legacy, không suy ra receipt.
+Q9 SELECT State,COUNT_BIG(*),SUM(CASE WHEN TransId IS NOT NULL THEN 1 ELSE 0 END)
+   FROM dbo.tblMomoPayment GROUP BY State: unresolved attempts.
+Q10 SELECT OBJECT_ID(N'dbo.tblPaymentTender',N'U'),OBJECT_ID(N'dbo.tblPaymentMethodAdjustment',N'U').
+
+3. LUỒNG HIỆN TẠI VÀ HẠN CHẾ
+
+```mermaid
+flowchart TD
+    O[Order + dòng món snapshot] --> P[TotalAmount - Promotion - Redeem]
+    P --> C[Nhân viên SettleOrder Cash đủ tiền]
+    C --> L[Booking/Order/Card locks + promo reserve]
+    L --> S[MarkOrderPaid: PaymentTime + Use/Earn + promo Redeemed]
+    P --> M[Khách tạo MoMo attempt Pending, amount server]
+    M --> I[HMAC IPN hoặc đối soát server]
+    I --> R[Commit receipt PaymentReceived]
+    R --> A{Order còn hợp lệ?}
+    A -->|Có| S
+    A -->|Không| N[NeedsReview, giữ receipt, không mở lại Order]
+    S --> F[Verified Paid -> hóa đơn, doanh thu]
+    F --> B[FinishBooking khi mọi Order hoàn tất]
+    D[DB demo cô lập] --> T[Tender Cash + ATM TEST, audit60 phút]
+```
+
+Một Order thật hiện chỉ có một settlement đầy đủ. tblMomoPayment có nhiều attempt lịch sử,
+không có nghĩa hỗ trợ số tiền Cash200k + MoMo300k. Cash được thu đủ số sau promo, reset đổi
+điểm về0 ở SettleOrder hiện tại. AmountGiven là số khách đưa, tiền thối không phải doanh thu.
+TotalCost trong đường cash là số đã thu theo payable cash, không phải giá vốn món ăn.
+Giá vốn là SUM Quantity*UnitCostSnapshot; tuyệt đối không đổi ý nghĩa TotalCost thành COGS.
+
+Paid không chỉ dựa Status=1: MarkOrderPaid đặt PaymentTime, còn BookingFinancialEvidence
+kiểm chứng receipt/TotalCost/points/snapshot. Status1 vẫn tồn tại cả trước/sau thanh toán.
+GetOrderReadiness.ClassifyPayment hiện coi nhiều payment evidence cùng lúc là Unknown.
+Không ghép Cash/VNPAY vào list MomoPaymentState để vượt qua mô hình một receipt cũ.
+
+Demo đã có pattern tốt: RequestKey + payload check, tổng Succeeded, remaining, immutable
+snapshot, explicit revision, audit không ghi đè receipt. Nhưng enum chỉ Cash0/AtmTest1;
+CHECK IsTest=1; RequireAsync/gate chỉ DB KD_Demo_Isolated_. Không nới gate thành Production.
+AdjustAsync demo yêu cầu verified Paid và trong60 phút từ SucceededAtUtc; hiện đúng tại
+mốc60 phút được nhận (từ chối khi Now > deadline). Chưa có bank transfer/VNPAY thật ở đây.
+
+4. THÀNH PHẦN TÁI SỬ DỤNG VÀ PHƯƠNG ÁN TỔNG THỂ
+
+Giữ/tái sử dụng:
+- OrderMoney/PromotionMoney và snapshot bán đã chốt, không dùng OriginalAmount thay TotalAmount.
+- PaymentTransaction là helper giao dịch/lock hiện có; không tạo helper trùng tên cho bảng mới.
+- PaymentReceived→apply→NeedsReview, immutable request snapshot từ MoMo; không tái dùng HMAC
+  hoặc bảng MoMo để chứa giao dịch VNPAY.
+- AccessControl/branch lookup/current user + AntiForgery cho staff/customer POST.
+- RequestKey/payload/revision audit pattern của demo; TimeProvider cho kiểm tra deadline.
+- MarkOrderPaid core cho promotion/loyalty, sau khi thêm evidence-neutral settlement gate.
+
+Đề xuất lớp source mới (chưa tạo):
+- OrderPaymentService: khởi tạo khoản thu, Cash/BankTransfer confirmation, sum/hold/idempotency.
+- OrderPaymentEvidence: tổng hợp ledger-mode hoặc adapter legacy, trả readiness neutral.
+- OrderSettlementService: chỉ finalize khi đủ, xác minh snapshot và nghĩa vụ, apply điểm/promo
+  một lần. Có thể ban đầu trích core MarkOrderPaid từ MomoSettlementService, giữ facade MoMo.
+- PaymentMethodAdjustmentService: append-only phân loại khoản thu; không gọi settle/award.
+- VnpayOptions/IVnpayService/VnpayService: protocol/signing/parsing, không tự quyết định Paid.
+- VnpayPaymentService: xử lý attempt/IPN durable receipt và gọi common settlement.
+- Customer VnpayController.Create/Return/Ipn; staff PaymentDesk mới hoặc action production
+  tách khỏi demo. Không tháo PaymentDemoGate khỏi endpoint demo để biến thành cổng thật.
+
+Ledger-mode: khi bất kỳ payment row mới nào được tạo cho Order sạch hợp lệ, Order đó đi nhánh
+ledger cho mọi lần đọc/thu sau, kể cả mọi attempt đã Failed. Không fallback tự động về legacy.
+Giữ original Amount/Provider/Method; effective reporting method tính từ audit mới nhất.
+Provider, method, state, allocation và adjustment là năm khái niệm khác nhau.
+
+| Khái niệm | Ý nghĩa |
+|---|---|
+| OriginalMethod | Kênh thu ban đầu ghi nhận: Cash/BankTransfer/Vnpay; immutable |
+| Provider | Bằng chứng nguồn: None/Vnpay; MoMo vẫn trong adapter legacy |
+| Provider status | Pending/verified success/final failure/unknown; từ provider |
+| Allocation state | Khoản được chấp nhận cho nghĩa vụ Order; có thể review dù receipt success |
+| EffectiveMethod | Phân loại kế toán sau audit, không sửa provider hoặc tiền gốc |
+
+5. THIẾT KẾ VNPAY THEO TÀI LIỆU CHÍNH THỨC
+
+Nguồn chính thức đã tra cứu ngày30/11/2026:
+[V1] PAY gateway: https://sandbox.vnpayment.vn/apis/docs/thanh-toan-pay/pay.html
+[V2] Hướng dẫn checksum: https://sandbox.vnpayment.vn/apis/docs/chuyen-doi-thuat-toan/changeTypeHash.html
+[V3] FAQ Return/IPN: https://sandbox.vnpayment.vn/apis/docs/faqs/
+[V4] Mã lỗi: https://sandbox.vnpayment.vn/apis/docs/bang-ma-loi/
+[V5] Giới thiệu: https://sandbox.vnpayment.vn/apis/docs/gioi-thieu/
+[V6] Query/refund: https://sandbox.vnpayment.vn/apis/docs/truy-van-hoan-tien/querydr%26refund.html
+
+Các lần open trực tiếp tài liệu có timeout; nội dung được đối chiếu qua bản lập chỉ mục chính
+thức của các URL trên, không dùng blog/thư viện không chính thức làm căn cứ thuật toán.
+URL https://sandbox.vnpayment.vn/paymentv2/vpcpay.html là endpoint redirect, không phải tài
+liệu API; không gửi request pay có tham số hoặc tạo giao dịch vào endpoint trong review.
+Khi triển khai phải pin bản tài liệu/sample chính thức và có golden vectors encoding thực.
+
+Các điểm protocol đã đối chiếu [V1,V2]: PAY2.1.0, HMACSHA512; amount gửi bằng VND*100;
+sort tên tham số tăng dần trước checksum; TxnRef duy nhất; IPN là GET có HTTPS.
+Hai mã response/status đều00 mới coi receipt success. Không copy nhánh sample dùng OR
+để đánh dấu thành công khi hai trường mâu thuẫn.
+FAQ [V3] phân biệt Return chỉ hiển thị, IPN cập nhật server; tài liệu mã lỗi [V4] có trạng
+thái đảo/nghi ngờ phải review, không coi mọi non00 là đã an toàn giải phóng nghĩa vụ.
+
+VnpayOptions: Enabled=false mặc định; Environment Sandbox/Production; TmnCode; HashSecret
+qua secret store/environment; SigningKeyVersion; PaymentUrl allowlist; PublicReturnUrl;
+IPN URL public HTTPS đăng ký merchant; Version2.1.0; CurrCodeVND; Localevn; order category
+theo hợp đồng; expiry/min/max config theo merchant. Không suy ngược IPN từ ReturnUrl/browser.
+Không tự bật sandbox trên database thật. Mã test/success do browser gửi không là authority.
+
+IVnpayService đề xuất:
+BuildPaymentUrl(immutable server snapshot, trusted client IP) -> URL;
+ValidateAndParseNotification(query) -> typed verified/not verified;
+ParseReturnReadOnly(query) -> reference/status display context, không mutate;
+  Query interface chỉ để đối soát server được phép, không kích hoạt trong scope hiện tại.
+  Theo yêu cầu chỉ IPN xác nhận VNPAY, QueryDR không tự tạo allocation Confirmed/Paid thay IPN;
+  kết quả query phục vụ review, muốn thay đổi authority này phải được phê duyệt riêng.
+
+Thiết kế checksum (phải hoàn tất test-vector trước cài production):
+- Chọn các vnp_ fields hợp lệ theo version, bỏ vnp_SecureHash/vnp_SecureHashType khỏi input
+  ký callback. Reject duplicate keys/multi-value, malformed encoding, overlength/query quá lớn.
+- Sort ordinal key; dùng canonical URL-encoding đúng sample C#2.1.0 cho key/value và UTF-8;
+  quy tắc space '+', reserved percent escaping phải khớp golden vectors, không tự dùng
+  EscapeDataString rồi giả định tương đương. Build chuỗi k=v&... không trailing '&'.
+- HMACSHA512 bằng secret đúng key version; so sánh decoded hash bytes constant-time, không
+  chấp nhận format/độ dài sai. Không log secret, URL đủ query, signature hoặc raw callback.
+- AmountMinor=checked((long)amountVnd*100), invariant digits; so sánh nguyên Minor trước
+  chia, reject nonmultiple100 và overflow. Không chia/truncate trước validation amount.
+- TxnRef random alphanumeric riêng từng attempt (GUID N phù hợp giới hạn), không chỉ IdOrder.
+- CreateDate/ExpireDate format protocol GMT+7 từ UTC server; internal lưu UTC, PayDate raw
+  giữ riêng và parse timezone rõ; không dùng DateTime.Now mơ hồ làm UTC.
+
+IPN anonymous GET là ngoại lệ ghi dữ liệu của protocol, không dùng customer cookie/AntiForgery
+làm authentication; HMAC + persisted request/merchant/amount là bắt buộc. Bypass authorization
+chỉ endpoint provider, không mở Create/Collect/Adjust. Rate limit/HTTPS/body-query limits và
+log safe correlation. Allowlist IP chỉ bổ sung, không thay chữ ký. localhost5123 một mình
+không nhận được IPN public: cần public HTTPS endpoint/registration được duyệt khi triển khai.
+
+Sau signature: so TmnCode/environment, TxnRef tồn tại, expected amount/currency và immutable
+OrderInfo nếu contract trả về; transaction number hợp lệ/duy nhất, response/status, PayDate.
+Merchant sai/unknown reference không được ACK success. IPN không dựa user hiện còn đăng nhập.
+Receipt bị lặp chỉ ACK sau kiểm tra nó khớp chứng từ đã lưu, không vì State đã Paid mà bỏ
+qua signature/amount/provider ID khác.
+
+RspCode JSON theo [V1,V4]:00 sau ghi nhận durable thành công;02 khi đúng receipt đã xử lý;
+01 unknown reference;04 amount mismatch;97 invalid checksum;99 lỗi persistence khác.
+Không trả00 trước commit. Receipt đã lưu nhưng apply settlement chưa đạt có thể ACK durable
+receipt và chuyển NeedsReview; cần service phục hồi nội bộ, không đợi browser quay về.
+DB error trước durable commit trả99, không nhận là Paid. Không tự đặt timer giả Failed.
+
+6. LUỒNG KHÁCH ONLINE TOÀN BỘ ORDER
+
+1) POST Create có AntiForgery, authenticated active customer đúng Order/Booking; không dựa
+   email/phone làm ownership. Giữ grant đọc guest tách khỏi quyền trả tiền mới theo thiết kế
+   ưu tiên đăng nhập; guest checkout VNPAY nếu muốn phải được duyệt policy riêng.
+2) Trong Serializable khóa Booking→Order, xác minh branch/lifecycle, không void/closed,
+   tiền/snapshot hợp lệ và chưa Paid; chặn unresolved MoMo hoặc ledger cũ chưa đối soát.
+3) Server tính P, không nhận amount từ client. OnlineCustomer chỉ khởi tạo amount=P,
+   không Cash allocation, không trả phần còn lại của Order đã split tại quầy.
+4) Khóa/card và kiểm tra điểm nếu có yêu cầu đổi theo policy được duyệt; reserve promo,
+   freeze snapshot, tạo ledger Pending + VNPAY request chung transaction. Commit.
+5) Sau commit tạo redirect URL từ snapshot; khách thực hiện VNPAY. Network không nằm trong
+   transaction SQL. Retry cùng RequestKey/payload trả cùng attempt; không tạo giao dịch mới.
+6) Return đọc verified DB status cho đúng quyền; nếu chưa IPN thì hiển thị đang xác minh,
+   tuyệt đối không gọi MarkPaid từ query browser.
+7) IPN hợp lệ ghi receipt durable rồi common apply; đủ P và không bất thường thì Paid,
+   apply promo/points một lần. Receipt đến sau hủy/đóng: NeedsReview, không reopen/Paid.
+
+P=0 do điểm/promo: không tạo payment Amount0 hoặc URL VNPAY; dùng nhánh zero-pay settlement
+hiện có sau guard được duyệt. Giới hạn minimum VNPAY theo merchant; FAQ hiện nói5000VND [V3].
+Nếu số phải thu nhỏ hơn limit, không tự nâng số tiền để đủ minimum; chọn phương án hợp lệ khác.
+
+7. THU TẠI NHÀ HÀNG VÀ SPLIT CASH + VNPAY
+
+Nhân viên cần permission settle, current active account, branch assignment active theo
+Order.Booking.IdBranch, Booking còn phù hợp và chưa kết thúc. Admin thường không bypass;
+Super Admin theo cấu hình đã xác nhận; không tự cấp grant Manager/Staff trong triển khai.
+
+Cash100%: server xác định remaining; nhân viên xác nhận đã nhận thực tế. AmountGiven có thể
+lớn hơn nhưng ledger chỉ ghi net allocation và tiền thối riêng; không ghi gross tender thành
+doanh thu. Append receipt Cash/ProviderNone Confirmed rồi kiểm tra full settlement.
+VNPAY100% tại quầy: ledger Pending toàn remaining từ server; nhân viên chuyển/hiển thị link
+cho khách nhưng không tự xác nhận success, không cung cấp OTP/thông tin thẻ qua ứng dụng.
+BankTransfer thủ công: nhân viên có quyền kiểm tra chứng từ nhà hàng, reference/evidence,
+confirm received; không tự tin screenshot/nội dung khách nhập. Provider=None, không VNPAY.
+
+Split P500.000: nhân viên xác nhận Cash200.000 và tạo VNPAY Pending300.000 theo cùng batch
+request key và snapshot; từng khoản có ID riêng. Cash không có bằng chứng thật thì không
+được tự ghi chỉ vì form yêu cầu split. Nếu tạo link thất bại nhưng transaction Cash đã commit,
+cash receipt vẫn còn. Nếu SQL chưa commit Cash thì UI không được khẳng định đã ghi nhận.
+
+Trong scope đầu nên cho tối đa một online attempt unresolved/Order, với cùng một server gate
+chung cho cash và VNPAY; vẫn cho nhiều khoản confirmed kế tiếp nhưng không cho thu vượt
+available. Khi có Pending/NeedsReview, UI ưu tiên khóa collect mới để tránh cash lấy chỗ
+đã dành cho gateway. Có thể thu Cash + tạo Pending chung transaction như ví dụ trên.
+
+Nếu VNPAY failed có bằng chứng terminal: cash200.000 giữ nguyên; remaining300.000 chưa trả;
+cho tạo attempt mới hoặc thu cash sau xác minh đã giải phóng hold. Không đánh Paid, không
+xóa/đảo cash để giả như giao dịch chưa xảy ra. Đóng tab/Return cancel không là terminal proof.
+Hết URL expiry hoặc IPN retry timeout không tự chứng minh không bị trừ tiền: giữ hold/review
+cho tới kết quả được đối soát đúng cơ chế server. Không tự gọi API trong review này.
+
+8. CÔNG THỨC, TRẠNG THÁI, IDEMPOTENCY VÀ CONCURRENCY
+
+G=TotalAmount (giá bán snapshot), D=PromotionDiscount, R=RedeemAmount,
+P=max(G-D-R,0). Không dùng OriginalAmount thay G, không gộp D vào R.
+C=SUM Amount allocation Confirmed hợp lệ; không cộng Pending/Failed/Cancelled/NeedsReview.
+H=SUM khoản còn giữ chỗ Pending/ReceivedUnallocated/NeedsReview theo snapshot, không cộng
+trùng một receipt cả provider và ledger. Available=P-C-H, reject nếu âm hoặc evidence sai.
+Remaining=P-C khi C<=P; nếu C>P là bất thường, không dùng max(0,...) che overpayment.
+
+Paid chỉ khi C=P, không unresolved/review/dispute, snapshot khớp, points/promo hợp lệ,
+chưa void/closed và có ít nhất món theo nghiệp vụ; P0 xử lý riêng. PaymentTime chỉ đặt lần
+đầu đủ tiền. Không Paid theo một provider success nếu mới thu được một phần.
+
+State ledger đề xuất, độc lập enum demo/MoMo:
+0Pending;1Confirmed;2Failed;3Cancelled;4NeedsReview;5ReceivedUnallocated.
+ProviderReceiptState: Pending/Success/FinalFailure/NeedsReview, không đồng nghĩa ledger.
+Success receipt phải lưu dù Order đã đóng hoặc amount không còn allocatable. Trường hợp
+đó giữ ReceivedUnallocated/NeedsReview, không credited C và không mất bằng chứng tiền nhận.
+Không thể bảo đảm khách không chuyển/trả thừa ngoài hệ thống; bảo đảm hệ thống không tạo
+allocation vượt P. Mọi receipt thừa/late/conflict phải review, không bỏ receipt hoặc sửa tiền.
+
+Mỗi mutation mới: lookup IDs read-only, Serializable Booking→Order→payment rows, Card khi
+cần, promotion locks theo thứ tự đã thống nhất. Đừng giữ Order U rồi chờ Booking X trái
+chiều với Finish/Cancel. PaymentTransaction hiện đã có helper; cần điều chỉnh các entrypoint
+mới theo cùng lock graph và test regression, không đại tu MoMo trong cùng bước đầu.
+Không giữ SQL transaction khi gọi cổng. RequestKey scoped operation+actor+payload được kiểm
+tra phía server; unique DB là lớp cuối. RowVersion/revision phát hiện form cũ, không thay
+Order lock. Hai nhân viên đọc remaining cùng lúc chỉ một transaction được cấp chỗ tương ứng.
+
+IPN duplicate: TxnRef request unique + providerTransaction unique, cùng amount/merchant;
+duplicate khớp chỉ trả status, không cộng thêm allocation/điểm. Callback đồng thời serialize.
+Receipt commit trước settlement cho phép apply retry nội bộ mà không mất tiền. Thành công
+đã ghi không bị callback thất bại cũ ghi đè. Provider ID trùng ở hai Order →review/error.
+
+9. ĐIỀU CHỈNH PHÂN LOẠI TRONG 1 GIỜ
+
+Đề xuất mốc: ConfirmedAtUtc là lần ĐẦU server xác minh và lưu khoản thu thành công; provider
+PayDate lưu riêng. Không dùng OrderDate, attempt.CreatedAt hoặc thời điểm điều chỉnh lần trước.
+Không reset window bởi IPN trùng, reapply settlement, đổi phương thức hoặc refresh UI.
+Quy tắc biên đề xuất phù hợp code demo: ConfirmedAtUtc <= serverNow <= ConfirmedAtUtc+60min.
+Đúng mốc60min được phép; thêm1tick không phép. Dùng TimeProvider và datetime2(7); reject
+future clock/inconsistent evidence. Khóa/read lại server tại thời điểm quyết định, không UI timer.
+Nếu muốn deadline tính theo PayDate ngân hàng thay lần nhận IPN cần phê duyệt riêng trước
+implementation vì IPN trễ có thể thay đổi khoảng thời gian thực tế được điều chỉnh.
+
+Guard: permission adjust + settle module/branch/account active, Order ledger verified Paid,
+payment Confirmed, không reconcile/dispute/refund/review, có reason trim1..500, expected
+revision, evidence cho manual bank. Chỉ thay phân loại, không Amount/Provider/Receipt/
+ConfirmedAt/PaymentTime/total/points/quota. Đã Finished nhưng trong giờ và không đóng sổ:
+có thể cho sửa phân loại có quyền, không mở Booking; lựa chọn này cần duyệt mục17.
+
+Một khoản của Order nhiều khoản được điều chỉnh riêng theo PaymentId/IdOrder composite FK;
+không đổi tất cả các dòng cùng lúc hoặc cộng lại doanh thu. Before lấy từ latest audit,
+không từ form. Append audit Revision+1 trong transaction Order lock; request replay trả cùng
+kết quả cũ khi payload khớp, dù request đến lại sau giờ; không append một sửa mới ngoài giờ.
+
+| Trường hợp | Chính sách đề xuất |
+|---|---|
+| Cash↔BankTransfer thủ công | Có thể phân loại sửa sai trong giờ, phải có chứng từ phù hợp; giữ original cash receipt và audit |
+| Cash→VNPAY không có IPN thật | TỪ CHỐI; không tạo provider success bằng nhãn |
+| VNPAY thật success→Cash/BankTransfer | TỪ CHỐI ở chức năng đổi method thông thường; không che receipt thật |
+| VNPAY Pending/unknown→Cash | TỪ CHỐI; cần terminal proof/review trước thu thay thế |
+| Cash ghi nhầm nhưng sau đó có VNPAY thật | Review ngoại lệ đối chiếu hai receipt; không đổi label/merge để giả tổng tiền đúng |
+| VNPAY thật success, chỉ sửa ghi chú nội bộ | Không sửa provider/method; có thể audit note riêng theo quyền, ngoài method correction |
+| Khoản đã đối soát/hoàn/tranh chấp | Từ chối correction thường; quy trình kế toán riêng có duyệt |
+| Quá60 phút/không có UTC evidence | Từ chối, không suy giờ cũ từ OrderDate |
+
+Yêu cầu 'được chọn Cash→VNPAY hoặc VNPAY→Cash' không đồng nghĩa mọi lựa chọn đều thực hiện
+được. Đổi kênh TIỀN THẬT cần refund/thu lại/đối soát có chứng từ, là quy trình tài chính khác,
+không thể thực hiện bằng nhãn trong1 giờ. Scope đầu an toàn hỗ trợ manual classification
+Cash↔BankTransfer, giữ hard reject cho provider contradiction và trình rõ lý do.
+
+10. SCHEMA ĐỀ XUẤT CHI TIẾT — KHÔNG PHẢI DDL THỰC THI
+
+10.1 dbo.tblOrderPayment — mỗi khoản/attempt phân bổ cho một Order
+
+| Cột | Kiểu SQL đề xuất | Null | Ý nghĩa |
+|---|---|---|---|
+| Id | uniqueidentifier | NO | PK GUID do app tạo |
+| IdOrder | int | NO | FK tblOrder.IdOrder |
+| RequestKey | uniqueidentifier | NO | Idempotency batch do server kiểm soát |
+| RequestLine | tinyint | NO | dòng trong split batch; unique RequestKey+RequestLine |
+| Channel | tinyint | NO | 0OnlineCustomer,1InStoreStaff |
+| OriginalMethod | tinyint | NO | 0Cash,1BankTransfer,2Vnpay; KHÁC enum AtmTest |
+| Provider | tinyint | NO | 0None,1Vnpay; MoMo adapter cũ chưa ghi ở đây |
+| AllocationState | tinyint | NO | 0..5 theo mục8 |
+| Amount | int | NO | số VND nguyên, cùng giới hạn OrderMoney hiện tại |
+| Currency | char(3) | NO | VND |
+| GoodsSnapshot | int | NO | G |
+| PromotionSnapshot | int | NO | D |
+| RedeemSnapshot | int | NO | R |
+| PointsSnapshot | int | NO | điểm dự kiến đổi |
+| PayableSnapshot | int | NO | P; không cập nhật sau ghi |
+| CreatedByUserId | int | NO | customer/staff khởi tạo, FK tblUser |
+| ConfirmedByUserId | int | YES | staff confirm manual; provider IPN không giả user |
+| CreatedAtUtc | datetime2(7) | NO | server timestamp |
+| ConfirmedAtUtc | datetime2(7) | YES | first verified allocation confirmation, giữ nguyên |
+| EvidenceReference | nvarchar(200) | YES | reference chứng từ manual, không credentials |
+| Reference | nvarchar(80) | NO | mã nội bộ unique, không chứa PII |
+| IsDisputed | bit | NO | default0 chỉ cho dòng mới |
+| RefundedAtUtc | datetime2(7) | YES | thông tin chặn correction; không auto refund |
+| ReconciledAtUtc | datetime2(7) | YES | đánh dấu đóng sổ, không giả khi chưa đối soát |
+| RowVersion | rowversion | NO | optimistic guard |
+
+PK Id; AK(Id,IdOrder) cho composite audit FK; UQ(RequestKey,RequestLine), UQ Reference;
+IX(IdOrder,AllocationState) INCLUDE Amount/ConfirmedAtUtc; IX(CreatedByUserId,CreatedAtUtc).
+FK Order/creator/confirmer NO_ACTION; không cascade xóa chứng từ.
+CHECK Amount>0, snapshots>=0, CAST(G AS bigint)-D-R=P>=Amount; D<=G, R<=G-D;
+CurrencyVND; code enums có tập xác định; methodCash/BankTransfer→ProviderNone,
+methodVnpay→ProviderVnpay; Confirmed state cần ConfirmedAt không trước CreatedAt;
+manual Confirmed cần Confirmer, bank cần EvidenceReference không trống.
+Check timestamp cho state cần viết cụ thể tránh buộc xóa ConfirmedAt khi phát sinh dispute;
+dispute dùng cột riêng, không đảo receipt confirmed thành Failed.
+Số tiền tổng nhiều dòng <=P/consistent snapshots là invariant qua Order lock/service,
+KHÔNG thể biểu diễn bằng CHECK đơn hàng; không tuyên bố CHECK đã bảo đảm aggregate.
+
+10.2 dbo.tblVnpayPayment — request và receipt provider, không phải khoản doanh thu thứ hai
+
+| Cột | Kiểu SQL đề xuất | Null | Ý nghĩa |
+|---|---|---|---|
+| PaymentId | uniqueidentifier | NO | PK/FK tblOrderPayment.Id, one-to-one |
+| Environment | tinyint | NO | 0Sandbox,1Production, tách uniqueness theo môi trường |
+| TmnCode | varchar(8) | NO | merchant public code theo contract |
+| TxnRef | varchar(100) | NO | immutable alphanumeric reference |
+| RequestedAmountMinor | bigint | NO | VND*100, so exact trước chia |
+| Currency | char(3) | NO | VND |
+| ApiVersion | varchar(8) | NO | pin2.1.0 |
+| SigningKeyVersion | nvarchar(32) | NO | nhãn key rotation, KHÔNG secret |
+| OrderInfoSnapshot | nvarchar(255) | NO | mô tả an toàn, không PII |
+| CreatedAtUtc | datetime2(7) | NO | lúc persist request |
+| ExpiresAtUtc | datetime2(7) | NO | hết URL, không tự nghĩa là Failed |
+| ReceiptState | tinyint | NO | pending/success/final failure/review |
+| TransactionNo | varchar(15) | YES | numeric string giữ nguyên provider identifier |
+| BankCode | varchar(20) | YES | chỉ khi provider trả |
+| BankTranNo | nvarchar(255) | YES | không chứa thẻ/tài khoản đầy đủ |
+| CardType | varchar(20) | YES | metadata provider |
+| ResponseCode | char(2) | YES | code xác minh gần nhất hợp lệ |
+| TransactionStatus | char(2) | YES | provider status |
+| PayDateRaw | char(14) | YES | chuỗi provider timezone được giữ |
+| ProviderPaidAtUtc | datetime2(7) | YES | parse timestamp sau validation |
+| FirstVerifiedReceiptAtUtc | datetime2(7) | YES | server receipt durable, không reset |
+| AppliedAtUtc | datetime2(7) | YES | accepted allocation/settlement application marker |
+| LastVerifiedAtUtc | datetime2(7) | YES | kiểm tra lặp, không reset correction window |
+| LastErrorCode | nvarchar(100) | YES | safe code, không raw exception |
+| RowVersion | rowversion | NO | chống ghi đè callback |
+
+UQ(Environment,TmnCode,TxnRef); UQ(Environment,TmnCode,TransactionNo) WHERE TransactionNo
+IS NOT NULL (chỉ gán số receipt hữu hiệu; sentinel0 ở failure giữ raw status thay gán chung0).
+IX(ReceiptState,CreatedAtUtc); FK PaymentId NO_ACTION.
+CHECK RequestedAmountMinor>0 và chia hết100; limits protocol; expiry>created; success
+đòi đủ transaction number và verified timestamp. Service so amount/currency/method với
+ledger vì CHECK không tham chiếu bảng khác. TxnRef/TransactionNo so theo collation nhất quán
+với contract; ưu tiên binary cho reference ASCII để tránh key mơ hồ do collation.
+Không store HashSecret, vnp_SecureHash, signed full URL hoặc raw query có token/PII.
+Nếu cần lưu bằng chứng callback mở rộng, chỉ lưu normalized fields allowlist và payload hash;
+không mặc định thêm bảng journal thứ tư khi chưa chứng minh nhu cầu.
+
+10.3 dbo.tblOrderPaymentAdjustment — append-only classification audit
+
+Id uniqueidentifier PK; PaymentId uniqueidentifier NOT NULL; IdOrder int NOT NULL;
+RequestKey uniqueidentifier NOT NULL UNIQUE; Revision int NOT NULL;
+BeforeMethod tinyint NOT NULL; AfterMethod tinyint NOT NULL;
+Amount int NOT NULL (snapshot khoản điều chỉnh, không viết lại Amount gốc);
+ActorId int NOT NULL FK tblUser; CreatedAtUtc datetime2(7) NOT NULL;
+ConfirmedAtUtcSnapshot datetime2(7) NOT NULL;
+Reason nvarchar(500) NOT NULL; EvidenceReference nvarchar(200) NULL;
+ProviderSnapshot tinyint NOT NULL; BeforeState/AfterState tinyint NOT NULL cùng Confirmed.
+
+FK(PaymentId,IdOrder)→tblOrderPayment(Id,IdOrder), Order FK và Actor FK NO_ACTION.
+UQ(PaymentId,Revision), UQ RequestKey; IX(IdOrder,CreatedAtUtc), IX(ActorId,CreatedAtUtc).
+CHECK amount>0, revision>0, before!=after, reason trim không rỗng, methodenum hợp lệ;
+BeforeState=AfterState=Confirmed, CreatedAt trong [ConfirmedAtUtcSnapshot,+60min].
+Deadline snapshot phải bằng receipt thời điểm đầu được service xác minh dưới khóa, không
+nhận client. CHECK audit không tự chứng minh parent snapshot chưa bị giả; cần immutable
+parent contract, transaction/permission và service validation.
+Audit scalar properties after-save Throw như demo; EF protection không ngăn DBA/direct SQL,
+quyền DB vận hành tối thiểu và kiểm tra audit vẫn cần. Không tự thêm trigger/permission DDL.
+
+Tiền mới vẫn int VND vì OrderMoney và Order header int; SUM/amount*100 dùng long/decimal
+để không overflow. Không dùng float/double/money. Timestamp mới datetime2(7) UTC; không
+ALTER Order.PaymentTime/OrderDate cũ. Không thêm DEFAULT fake price, actor/time cho lịch sử.
+
+11. TƯƠNG THÍCH DỮ LIỆU CŨ VÀ CUTOVER
+
+- Không tạo row payment cho mọi Order đã Paid từ PaymentMethod/PaymentTime. Nhãn Tại nhà
+  hàng/Chuyển khoản thiếu receipt không biến thành cash/bank proof qua backfill.
+- Các Order cũ paid/momo pending tiếp tục legacy adapter và guard hiện tại. Chặn chọn ledger
+  mới khi có payment/points dấu cũ chưa rõ; không trộn MoMo/VNPAY cho cùng Order ở phase đầu.
+- Order mới/sạch chưa thu có thể vào ledger khi tạo khoản đầu, dưới Order lock. Cash legacy
+  và MoMo Create cũ đều phải kiểm tra tồn tại ledger (mọi state), không chỉ có Paid header.
+- Ledger controller cũng kiểm tra raw MoMo và legacy evidence trước vào ledger. Không có
+  hai writer cùng chấp nhận thu một Order vì chỉ một phía hiểu bảng mới.
+- VNPAY absent/schema feature disabled: endpoint VNPAY fail closed, không cash fallback.
+  Cờ ledger/vnpay chỉ bật sau schema + toàn bộ readers/guards được triển khai cùng version.
+- tblMomoPayment giữ nguyên key/state/snapshot/callback. Thêm adapter chung không thay
+  request MoMo đang Pending hoặc gọi provider để 'dọn dữ liệu'.
+- Demo TenderStore.Available hiện false nếu chưa có bảng; không tạo chúng để làm report đọc
+  được và không sửa history. Giữ test fixtures tạo demo schema riêng khi test.
+- 17 migration source/history1: deployment mới phải là script migration mục tiêu đã review
+  schema thực tế và backup/verify riêng, không replay. Chưa viết migration/DDL trong review.
+
+12. ẢNH HƯỞNG ORDER/BOOKING/HÓA ĐƠN
+
+OrderFinancialEvidence cần nhánh neutral ledger; giữ adapter MoMo legacy. Cần fields AmountPaid,
+AmountReserved,AmountRemaining,Outstanding,SnapshotVerified thay vì mô phỏng nhiều khoản bằng
+List<MomoPaymentState>. Partial confirmed vẫn chưa Paid và phải khóa sửa món/khách/promo/điểm.
+BookingOrderGuards/FullyPaid chỉ dựa verified aggregate, không đơn giản PaymentTime!=NULL.
+
+SettleOrder cash legacy phải từ chối Order ledger hoặc chuyển vào service chung theo feature
+flag. Không reset Redeem về0 sau khi đã có khoản partial/hold. Policy điểm tại quầy cần chốt
+riêng trước mở chức năng mới; không vô tình làm khác cash cũ ở đơn legacy.
+FinishBooking không đóng khi còn remaining/hold/review, dù cash đã thu một phần; mọi Order
+Paid/Voided hợp lệ, service/table branch guards giữ nguyên. Gọi thêm Order vẫn theo rule
+mọi nghĩa vụ Order hiện có đã giải quyết. Không gộp các Order của Booking thành một khoản
+payment mới trong scope đầu; một payment allocation chỉ thuộc một Order.
+
+Hóa đơn: Goods/D/R/P giữ nguyên, thêm breakdown từng khoản, tổng confirmed/remaining,
+provider/reference đã che, method ban đầu/effective audit. Partial chỉ là chứng từ thu/tạm
+tính, không hóa đơn thanh toán thành công; autoPrint chỉ khi verified fully paid.
+Không sửa snapshot hóa đơn đã phát hành bằng đổi Order.PaymentMethod. Nếu cần bảng chứng
+từ phát hành bất biến, đây là scope riêng; hiện invoice Razor là view động từ DB, chưa có
+bằng chứng hệ thống lưu một bản phát hành tĩnh. Bản mở lại phải hiển thị audit/correction
+note riêng, giữ original method, không tuyên bố file hóa đơn lịch sử bất biến đã được có sẵn.
+
+Hủy/self-cancel/void cần chặn ledger pending/partial/review theo evidence; partial cash không
+bị xóa để cho hủy. Refund demo hiện FK đến MoMoPayment nên KHÔNG thể tạo VNPAY refund bằng
+đặt MomoPaymentId. Phase đầu VNPAY received+cancel/late receipt đưa NeedsReview có receipt,
+không tự đưa qua MoMo demo refund, không tự hoàn tiền/cộng trừ điểm hay emailEvent3.
+Nếu muốn refund VNPAY/demo generic phải có thiết kế/phê duyệt riêng trước mở hủy paid VNPAY.
+
+13. KHUYẾN MÃI, ĐIỂM VÀ BÁO CÁO
+
+Promo: reserve trước khoản đầu có khả năng thu/receipt; freeze quote khi Cash được xác nhận
+hoặc online request có nghĩa vụ. Không thay discount sau thu một phần. Reserve count theo
+Order/promotion, không theo số payment. Redeem usage đúng một lần lúc full settle; release
+chỉ khi mọi obligation đã hết và không có thu partial/receipt. PromotionUsageService hiện
+chỉ biết MoMo/Tender; phải thêm ledger check ở release/cleanup/reconciliation/số lượt.
+
+Điểm: preview đổi trên G-D, earned trên P thực thu hợp lệ sau discount/đổi điểm; không award
+riêng mỗi200k và300k rồi làm tròn sai/award lặp. Apply Use/Earn một lần trong full settlement.
+Trước full settle cần hold điểm theo Order: có thể tính reserved từ distinct ledger Order+
+PointsSnapshot dưới Card lock, không SUM cùng PointsSnapshot trên hai payment rows. Tất cả
+writer đổi điểm legacy phải nhìn hold chung; nếu chưa có hold an toàn thì phase đầu VNPAY
+không bật redeem points và phải trình rõ policy giới hạn, không silently làm mất ưu đãi.
+Không sửa PointsRedeemed khi pending; snapshot/promo/loyalty mismatch đưa review giữ receipt.
+Member service/PointHistory giữ idempotency Order+kind và card locks; cân nhắc unique index
+riêng chỉ sau kiểm kê dữ liệu duplicate và approval, không tự sửa bảng điểm trong migration.
+
+Doanh thu: một Order verified Paid được tính một lần, amount không trừ D/R lần nữa; nhiều
+payment rows chỉ dùng breakdown, không join khiến món/cost/quota/Order count nhân đôi.
+Tách báo cáo thu ngân (partial receipt theo ConfirmedAtUtc) khỏi doanh thu Order settled
+(PaymentTime). Ví dụ Cash hôm nay+VNPAY ngày mai: cashbook hôm nay có cash200k nhưng doanh
+thu Order theo chính sách hiện tại chỉ khi settled500k ngày mai; không gọi partial là thất thu.
+Nếu muốn doanh thu theo từng receipt phải chốt chính sách kế toán khác, không tự thay.
+
+RestaurantStatisticsService.Paid/Methods và Utilities.OrderRevenue hiện chỉ MoMo/cash/
+memberpoints, cần union disjoint new-ledger orders + legacy orders (legacy loại mọi Order
+có ledger). Một Order key một dòng; method report mới group Amount của confirmed allocations
+theo original hoặc effective classification. Điều chỉnh chỉ dịch cột method, tổng revenue
+không đổi; hiển thị report 'gốc' và 'đã điều chỉnh' + thời điểm hiệu lực/audit để truy vết.
+VNPAY vẫn hiển thị provider thật dù effective classification khác được phép ở trường hợp
+manual; không gom BankTransfer manual vào VNPAY. GrossProfit/CostSnapshot tính một lần theo
+OrderDetail, không nhân theo số payment. Order nhận receipt nhưng NeedsReview vào báo cáo
+tiền cần xử lý, không giả doanh thu tự động khi closed/mismatch.
+
+14. RỦI RO VÀ KIỂM SOÁT
+
+| Rủi ro | Mức | Kiểm soát bắt buộc |
+|---|---|---|
+| Chỉ đổi tên ATM TEST thành VNPAY | Cao | production ledger/adapter riêng, không nới demo gate/CHECK |
+| Legacy writer không biết ledger | Cao | gate mọi Cash/MoMo/edit/cancel/finish trước bật feature |
+| Cash thật còn dù VNPAY failed | Cao | append receipt, giữ cash/remaining, không reverse giả |
+| Callback amount/signature sai | Cao | canonical vectors, exact minor comparison, persisted snapshot |
+| Receipt trễ/multiple/overpay | Cao | durable receipt+review, không cấp allocation vượt P, không mất tiền chứng cứ |
+| Đổi method che VNPAY | Cao | immutable provider/reference/amount, reject contradiction |
+| Điểm/promotions bị dùng lại khi partial | Cao | reservation/card+Order locks, consume once, không nhả unknown |
+| History lệch/schema tender chưa có | Cao | schema-target review, không replay/migrate-all/history fake |
+| Báo cáo bỏ đơn VNPAY/nhân đôi cost | Cao | một projection/Order, separate method breakdown, legacy disjoint |
+| Invoice view động bị đổi nhãn | Trung bình | giữ original, append audit/note, không hứa đã có archive immutable |
+| UTC/deadline/client clock sai | Trung bình | TimeProvider UTC, first-confirm fixed, biên được duyệt |
+| Reconciliation/return/IPN nhầm vai trò | Cao | Return read-only, IPN HMAC only, manual review riêng có quyền |
+
+15. TEST PLAN — CHƯA TRIỂN KHAI TEST VNPAY TRONG REVIEW
+
+Tất cả test dùng LocalDB/new GUID database hoặc DB độc lập allowlist. Provider fake/capture,
+không application production startup, không production connection/secret, không IPN giả vào
+cổng5123 thật. Test official checksum vector là offline. Không dùng demo outcome config
+hoặc client flags để xác nhận provider success trong test production service.
+
+Khách hàng:
+C01 full VNPAY thành công: receipt/allocation/full Paid, một Earn/Use/quota.
+C02 từ chối có bằng chứng terminal: Failed, không credited; retry key/attempt mới đúng rule.
+C03 đóng tab hoặc Return cancel trước IPN: giữ Pending/hold, không tự Failed.
+C04 duplicate IPN giống nhau: cùng receipt/payment, không thêm tiền/điểm.
+C05 signature sai hoặc duplicate query keys: không ghi/payment không đổi.
+C06 amount sai, không chia hết100, overflow, CurrCode/TmnCode/environment sai: không settle.
+C07 TxnRef lạ/TransactionNo trùng Order khác/transaction fields đổi: từ chối/review an toàn.
+C08 IPN đồng thời: unique+locks, một allocation và một settlement.
+C09 client amount nhỏ hơn P hoặc số âm: server ignores/rejects, không tạo partial online.
+C10 client tạo giao dịch lặp cùng key payloadsame/different: same returnsame, diff reject.
+C11 receipt tới trước Return, Return trước IPN, IPN lúc chưa redirect: cùng kết quả an toàn.
+C12 receipt sau cancel/closed hoặc callback đảo/nghi ngờ: durable review, không reopen/Paid.
+C13 golden signing: tiếng Việt đã chuẩn hóa theo contract, space+, %,&,=,URL encoded Return,
+    sort ordinal, hash hexcase/length, signature excluded, không double encoding.
+C14 zero-pay/minimum/expiry/keyrotation/timezone UTC+7; không tự thu thêm để đạt minimum.
+
+Nhân viên:
+S01 cash100%: net allocation, AmountGiven/thối riêng, đúng một settle/điểm.
+S02 VNPAY100%: pending chưa Paid, chỉ verified IPN hoàn tất.
+S03 Cash200k+VNPAY300k success: rows riêng, P500k, Paid chỉ sau đủ.
+S04 Cash200k+VNPAY fail: cash giữ, remaining300k, không Paid/không đảo cash.
+S05 cash vượt available/reserved: không ghi; cash gross có change không over-credit.
+S06 hai nhân viên cùng cash/split: serialize; một người không dùng remaining cũ.
+S07 Paid Order tiếp tục collect hoặc callback repeat: không ghi receipt allocation mới.
+S08 role/grant/branch/account bị revoke, forged OrderId/BookingId: server reject.
+S09 bank manual thiếu evidence/khách tự xác nhận: reject; không providerVnpay.
+S10 SQL exception giữa cash, request, quota/receipt, settlement: rollback đúng phần; receipt
+    durable tách biệt vẫn giữ khi apply lỗi, context mới kiểm tra persisted state.
+
+Điều chỉnh:
+A01 trong1giờ: latest before, append revision, amount/receipt/Order/points không đổi.
+A02 đúng deadline60min: allow theo đề xuất; A03 deadline+1tick: reject.
+A04 thiếu/blank/overlength reason hoặc missing bank evidence: reject.
+A05 không adjust permission; A06 khác branch: reject; không chỉ ẩn nút.
+A07 hai người cùng expectedRevision: chỉ một audit mới, người còn lại conflict.
+A08 sửa một khoản trong Order đa khoản: không đổi các khoản khác hoặc tổngC.
+A09 Cash→BankTransfer bằng chứng hợp lệ; audit full, không tạo receipt ngân hàng giả.
+A10 VNPAY thật success→Cash/BankTransfer: reject, receipt giữ nguyên.
+A11 Cash→VNPAY không IPN hoặc Pending→Cash: reject; không fake provider state.
+A12 đã reconciled/refund/disputed/review hoặc timestampfuture: reject.
+A13 audit replay key sau deadline: trả kết quả cũ khi payloadsame, không append; diff reject.
+A14 history nguyên vẹn, total revenue/order totals/points/quota trước sau bằng nhau.
+A15 nhiều lần đổi trong giờ không reset deadline; BookingFinished xử lý theo quyết định mục17.
+
+Hồi quy bắt buộc:
+R01 MoMo create/IPN/query/late/closed + cash legacy unchanged và chặn khi có ledger.
+R02 Booking owner/branch/check-in/service/cancel/FinishBooking/additional Order.
+R03 Order/Detail edit locked khi partial/pending và afterPaid; không reprice snapshot.
+R04 invoice partial/full/original/effective audit và autoPrint.
+R05 promotion cap/percustomer hold/release, frozen quote, expiry with pending.
+R06 loyalty Use/Earn once, hai Order chung card/reservation, rounding tổng vs partial.
+R07 revenue oneOrderoneRow, no double discount/cost, mixed methods/corrections/time periods.
+R08 legacy labels/history thiếu receipt, nullable SQL differences: fail closed không backfill.
+R09 demo gate vẫn isolated, không nhận VNPAY thật, event/email workers không bị đổi.
+
+16. KẾ HOẠCH TRIỂN KHAI THEO GIAI ĐOẠN
+
+Phase0: duyệt contract nghiệp vụ và schema ở mục17, kiểm kê điểm/receipt/references cũ nếu
+cần cutover; không chỉnh lịch sử để 'làm sạch'. Chốt Merchant Sandbox, public HTTPS IPN.
+
+Phase1: offline VNPAY protocol/Options/interfaces/fake provider + golden vectors; schema
+production ledger trên LocalDB, không nối thật; common evidence/settlement và writer gates.
+Giữ feature flags OFF; compile/demo tests không được xác nhận VNPAY thật thành công.
+
+Phase2: full online VNPAY + staff cash/vnpay ledger, split, manual bank; atomic snapshots/
+promotion/points reservations; append-only correction với boundary tests; update readers,
+invoice/reports/finish/cancel. MoMo facade/callback cũ giữ; regression đúng scope, không refactor
+mọi controller khác. Nếu chưa hoàn tất guards/readers thì không bật feature một phần.
+
+Phase3: Sandbox merchant được phê duyệt riêng, DB sandbox cô lập; thử signed gateway/IPN
+thật của môi trường thử, duplicate/late/recovery/amount/review. Không test trên KD_Restaurant.
+Return read-only; no direct network in unit suite. VNPAY refund/reconcile nếu bổ sung phải
+có scope riêng; không giả kết quả để vượt blocker.
+
+Phase4: production preflight/backup+VERIFYONLY, schema diff và script additive mục tiêu có
+transaction/rollback/preconditions được duyệt. Không Update-Database toàn chuỗi history.
+Publish package mới + flagsOFF, verify target/content root. Bật theo whitelist cleanOrders
+sau khi đọc queue MoMo/Pending, không đụng3043/4043. Rollback code phải biết chặn Order đã
+có ledger; nếu đã có giao dịch mới không quay binary cũ để mất guard, không DROP bảng có tiền.
+
+Phase5: nghiệm thu đăng nhập/quyền thật và thanh toán trong phạm vi được chủ dự án duyệt,
+đối chiếu merchant/ledger/header/points/quota/revenue, theo dõi unknowns, không auto fix dữ liệu.
+Hệ thống đang chạy chỉ được restart/cấu hình/DDL khi có phê duyệt riêng; không thực hiện ở đây.
+
+File dự kiến sửa khi triển khai (chưa sửa trong review):
+Models/KDContext phần mới, new payment entities/options/services/controllers/viewmodels;
+PaymentTransaction nếu bổ sung helper lock; BookingFinancialEvidence/BookingOrderGuards;
+MomoSettlementService facade hoặc core extraction có hồi quy; CartController, PaymentDesk
+production, BookingsController.SettleOrder/Invoice/Finish/Cancel;
+OrderItemEditGuard, OrderPromotionService, PromotionUsageService, MembershipService khi hold;
+OrderMoneyDisplay/OrderRevenue/RestaurantStatisticsService, invoice/payment views;
+PermissionCatalog/AdminResourceAccess/BookingBranchAccess; isolated tests và schema script
+mục tiêu mới sau duyệt, không sửa migration cũ/ModelSnapshot tùy tiện để khớp history.
+
+17. CÁC ĐIỂM CẦN CHỦ DỰ ÁN PHÊ DUYỆT
+
+1) Ba bảng ledger production mới, giữ demo contract riêng và MoMo legacy; không replay
+   migration cũ. Không ALTER OrderDate/OrderDetail/identity hoặc backfill payment/audit.
+2) Giai đoạn đầu không trộn MoMo và ledger mới trên cùng Order; multi-method thực Cash+
+   VNPAY/BankTransfer chỉ trong ledger, cùng evidence/lock/settlement.
+3) Correction là phân loại có chứng từ; ordinary correction KHÔNG cho VNPAY thật→Cash hoặc
+   Cash→VNPAY không IPN. Quy trình thay đổi dòng tiền thật/refund là scope duyệt riêng.
+4) Deadline inclusive60min từ first server-verified confirmation, không reset; quyết định
+   có cho correction khi BookingFinished nhưng chưa đóng sổ. Đề xuất cho classification
+   có audit, không reopen hoặc rewrite issued invoice; cần chốt trước coding policy.
+5) Policy đổi điểm tại quầy/split: giữ cash legacy không redeem; muốn hỗ trợ mới phải có
+   reservation/card guard chung và no overspend. Không âm thầm cắt ưu đãi hoặc nới policy.
+6) Doanh thu giữ theo full Order settlement như hiện tại; cashbook partial là báo cáo riêng.
+   Effective method view dịch cơ cấu, không tăng doanh thu, giữ original-provider report.
+7) Guest online VNPAY có cần hỗ trợ hay yêu cầu Customer đăng nhập; đề xuất đăng nhập để
+   bảo vệ owner, không tự thay guest read grant thành quyền tạo payment.
+8) VNPAY late/cancel/received-unallocated giữ NeedsReview; refund generic/real bank automation
+   chưa scope. Không dùng MomoRefund FK hoặc EventType3 giả cho VNPAY.
+9) Merchant/env/keys/public HTTPS/domain/network endpoints và ngân hàng manual evidence/
+   reconcile authority. Secret không đưa source/Git/log; không tái dùng SMTP credential.
+
+KẾT QUẢ KIỂM TRA TRONG LƯỢT REVIEW
+
+Build: dotnet build KD_Restaurant.csproj -c Release --no-restore
+ -p:OutputPath=bin/VnpayArchitectureReview/ --nologo -v minimal
+PASS, 0 warning, 0 error, 14,83 giây; output riêng không publish đè instance đang dùng.
+Không chạy VNPAY tests vì chưa có implementation; test plan là đề xuất, KHÔNG đánh PASS.
+Không chạy lại regression/Chrome hoặc fixture có schema/write không cần cho review.
+Không HTTP provider pay, không fake IPN production, không thay SMTP/Worker/process/config.
+
+File tạo trong review: docs/VnpayPaymentArchitectureReview.txt và
+docs/VnpayPaymentArchitectureReadOnlyEvidence_20261130.json.
+Chỉ docs/bằng chứng đọc được ghi, build artifacts ở output review riêng.
+
+REVIEW ONLY — CHƯA TRIỂN KHAI.
+Database thật chưa thay đổi bởi nhiệm vụ này.
+Source nghiệp vụ chưa thay đổi.
+Chưa phát sinh giao dịch VNPAY.
+Chưa thay đổi cấu hình Production, Worker hoặc restart ứng dụng.
+DỪNG SAU REVIEW — CHỜ PHÊ DUYỆT RIÊNG TRƯỚC TRIỂN KHAI.

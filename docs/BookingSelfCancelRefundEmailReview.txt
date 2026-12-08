@@ -1,0 +1,165 @@
+﻿BOOKING SELF-CANCEL / REFUND DEMO / EMAIL — REVIEW ONLY
+Ngày: 30/11/2026, Asia/Bangkok
+Trạng thái: REVIEW READY — CHƯA TRIỂN KHAI SOURCE HOẶC DATABASE CHO CHỨC NĂNG NÀY.
+
+1. PHẠM VI VÀ KẾT LUẬN
+Đã đọc luồng Reservations, BookingAccess, AssignTable, CheckIn/FinishBooking/Cancel, Tables.UpdateStatus, Order financial evidence, MoMo return/IPN/settlement, notification/SMTP, model/config và metadata database thật bằng SELECT. Không chạy ứng dụng, gửi email, gọi MoMo, build/test nghiệp vụ, DDL/DML, migration hoặc Seeder trong lượt review.
+Đúng SERVERPROPERTY('ServerName')=KHACDUC204\SQLEXPRESS, DB_NAME()=KD_Restaurant, ONLINE.
+Toàn bộ chức năng yêu cầu CHƯA thể triển khai đầy đủ bằng schema hiện tại: thiếu yêu cầu refund riêng, email outbox/status và dấu xác nhận xếp bàn bền vững. Có phương án source-only giới hạn ở cuối; không coi nó đáp ứng đầy đủ yêu cầu.
+Chỉ tạo file review này. Các chỉnh sửa báo cáo/cost snapshot từ nhiệm vụ trước không phải thay đổi của lượt review này.
+
+2. SOURCE HIỆN TẠI — FILE/VỊ TRÍ CHÍNH
+- Controllers/ReservationsController.cs: [Authorize]; Index/Details chỉ GET, chưa có POST Cancel.
+- Services/BookingAccess.cs: Own lọc qua tblCustomer.IdUser, customer/account active. CanReadAsync cho guest chỉ dựa session CreatedBookingIds và customer chưa liên kết user. GrantCreated giữ tối đa 50 Booking.
+- Views/Reservations/Index.cshtml, Details.cshtml; ViewModels/BookingReadViewModels.cs: hiển thị lịch sử/chi tiết, chưa có nút hủy/refund/status email.
+- Areas/Admin/Controllers/BookingsController.cs: AssignTable khoảng 432–519, FinishBooking khoảng 778–831, Cancel khoảng 1105–1212. Các dòng có thể dịch chuyển khi source thay đổi.
+- Areas/Admin/Controllers/TablesController.cs: UpdateStatus khoảng 68–137, nhánh bàn trống 107–117 có thể gỡ IdTable của Booking active.
+- Services/BookingCancellationPolicy.cs: CanRequest chỉ Reserved, chưa phục vụ/kết thúc, PrePayment=0; trước xếp bàn hoặc NoShow quá giờ. Không phải policy customer self-cancel đầy đủ.
+- Services/PaymentTransaction.cs: Serializable, khóa Booking/Order/table/card dùng UPDLOCK,HOLDLOCK.
+- Services/BookingOrderGuards.cs, BookingFinancialEvidence.cs, OrderVoidPolicy.cs: trạng thái, invariant tiền/điểm và audit; Pending khóa nghiệp vụ; Void có món/Pending thông thường chưa hợp lệ. Ngoại lệ Order3043 chỉ được dùng đúng cặp cũ, tuyệt đối không mở rộng sang khách tự hủy.
+- Services/MomoSettlementService.cs: ProcessAsync, AcceptVerifiedResultAsync, TryApplyReceivedAsync, IsClosed; Controllers/CartController.cs MomoReturn khoảng 709, IPN gọi ProcessAsync khoảng 745.
+- Services/PromotionUsageService.cs ReleaseAsync: không release đơn Paid hoặc giao dịch còn nghĩa vụ. Giữ guard này.
+- Services/BookingNotificationService.cs, IBookingNotificationService.cs, SmtpEmailSender.cs, IEmailSender.cs; Options/SmtpOptions.cs; Program.cs 28–31 đăng ký DI/options.
+- Models/BookingCancellation.cs, tblBooking.cs, tblMomoPayment.cs, tblOrder.cs, tblOrder_cancelled.cs, tblPaymentTender.cs, KDContext.cs/KDContext.Tenders.cs.
+Không tìm thấy BackgroundService/HostedService cho email/outbox, refund controller/service hoặc sổ refund hiện hữu trong phạm vi đã kiểm tra.
+
+3. SCHEMA THỰC TẾ
+Tên bảng thật là dbo.tblBooking, dbo.tblTables, dbo.tblOrder, dbo.tblOrder_detail, dbo.tblMomoPayment, dbo.BookingCancellation, dbo.tblCustomer, dbo.tblUser — không phải Booking/Order/Payment tên suy đoán.
+- tblBooking: IdBooking int NOT NULL PK; IdCustomer/IdBranch/IdTable int NULL; Email nvarchar(250) NULL; IdStatus int NULL; isActive bit NOT NULL; PrePayment int NULL; ServiceStartedAtUtc/ServiceEndedAtUtc datetime2(7) NULL. Không có ConfirmedAt/AssignmentVersion/EmailSent/RefundStatus.
+- tblMomoPayment: Id bigint NOT NULL PK, IdOrder int NOT NULL FK NO ACTION -> tblOrder; Amount bigint NOT NULL; State int NOT NULL; TransId bigint NULL; CreatedAt datetime2(7) NOT NULL, CompletedAt datetime2(7) NULL. Trạng thái: Pending=0, Succeeded=1, Failed=2, PaymentReceived=3, NeedsReview=4.
+- BookingCancellation: BookingId int NOT NULL PK/FK NO ACTION -> tblBooking; CancelledByUserId int NOT NULL FK NO ACTION -> tblUser; CancelledAtUtc datetime2(7) NOT NULL; Reason nvarchar(255) NULL. Actor là User, không mặc nhiên chỉ nhân viên; Customer đăng nhập có thể lưu actor thật nếu controller/service cho phép. Guest không có User nên hiện chưa biểu diễn được audit đúng.
+- tblOrder: IdOrder int PK; IdBooking/IdCustomer/IdTable int NULL; PaymentTime datetime NULL; TotalCost int NULL; Void audit datetime2(7)/int/nvarchar(500). Snapshot tiền/điểm phải giữ nguyên nếu đã thanh toán.
+- SELECT metadata không tìm thấy bảng có tên chứa Refund/Mail/Notif/Outbox/Tender/Assign. tblPaymentTender và PaymentMethodAdjustment chỉ có model/mapping, chưa có bảng thực trên database đích. RefundedAtUtc của Tender không phải sổ yêu cầu refund và ghi nó có thể làm mất tính hợp lệ receipt theo TenderStore.Matches. Không tái sử dụng trường này để giả hoàn tiền.
+Hai cột cost snapshot đã triển khai thuộc nhiệm vụ khác; không cần sửa cho chức năng này.
+
+4. LUỒNG HIỆN TẠI VÀ VẤN ĐỀ
+A. Xếp bàn
+AssignTable dùng transaction Serializable, khóa Booking trước, kiểm Reserved/Serving active, quyền chi nhánh, bàn active/cùng branch, xung đột lịch và chuyển trạng thái bàn; SaveChanges + Commit rồi mới gửi email. Đây là điểm tích hợp đúng, không cần đổi tên Reserved.
+Tuy nhiên mỗi request thành công đều gọi email, kể cả lặp cùng bàn. Không có journal xác nhận hoặc khóa idempotency email. Chỉ dùng IdTable.HasValue không đủ bảo đảm “đã từng xác nhận”: Tables.UpdateStatus(bàn trống) có thể gỡ IdTable mà không có dấu xác nhận lịch sử. Nó còn cần được đưa về cùng protocol khóa và chặn gỡ Booking còn nghĩa vụ.
+Không có xác nhận timestamp lịch sử; không được lấy BookingDate/OrderDate hay giờ hiện tại làm giờ xác nhận giả cho Booking cũ.
+
+B. Hủy
+Admin Cancel không phải endpoint cho khách. Nó kiểm quyền cancel/void, chặn Serving và outstanding MoMo, giữ đơn Paid, Void đơn chưa Paid có đủ bằng chứng, ghi cả audit Order và Booking, giải phóng bàn có kiểm tra rồi gửi email sau commit. Chưa tạo refund. PrePayment chưa có nguồn receipt tương đương nên phải chặn nếu khác 0.
+Reservations chưa có tự hủy, guest chưa có màn lịch sử hủy được cấp quyền. Không dùng email/điện thoại hoặc BookingId từ request làm bằng chứng sở hữu.
+Policy mới cho khách hủy Pending trước xếp bàn là thay đổi có chủ đích so với guard hiện hành, cần service riêng và cancellation evidence rõ ràng; không chỉ bỏ guard hoặc gọi Admin.Cancel bằng principal giả. Không dùng ngoại lệ 3043 làm policy tổng quát.
+
+C. Callback
+MomoReturn chỉ tìm callback đã xác minh để hiển thị, không tự quyết định Paid. IPN kiểm chữ ký/request/amount trước xử lý. Settlement khóa Order, lưu biên nhận thật PaymentReceived rồi áp dụng; IsClosed kiểm lifecycle Booking, dấu Void/TimeOut/ServiceEndedAtUtc. Đơn đã đóng -> NeedsReview, không tự Paid/mở lại/cộng điểm.
+Hiện chưa tự sinh nhu cầu refund demo khi late receipt NeedsReview. Phải bổ sung sau khi receipt thật đã commit; callback lặp không tạo refund lặp. Không giả Failed hoặc gọi Refund API.
+Cần phối hợp khóa Booking -> Order trong phần apply nếu thêm self-cancel, tránh đọc Booking stale. Phần nhận receipt chỉ giữ Order-lock rồi commit như hiện tại; không giữ Order-lock rồi chờ Booking gây đảo thứ tự với cancel/assign.
+
+D. Email
+BookingNotificationService tái sử dụng IEmailSender. Subject/template hiện khác mẫu yêu cầu; thiếu BookingCode/Note trong thư xếp bàn, thiếu refund demo trong thư hủy. Nội dung tên/chi nhánh/reason ghép HTML chưa encode: cần HtmlEncoder cho dữ liệu người dùng.
+HasEmail chỉ kiểm chuỗi không rỗng, chưa xác thực MailAddress; Booking.Email có thể khác Customer.Email. Ưu tiên địa chỉ liên hệ đã lưu cho Booking, trim/validate; không nhận recipient tùy ý từ client.
+SmtpEmailSender hiện SMTP thiếu cấu hình thì return, lỗi gửi cũng catch rồi return; caller không thể phân biệt thành công, bỏ qua hoặc thất bại. BookingNotificationService catch thêm lần nữa. Không được đánh dấu Sent dựa vào Task hoàn tất theo contract này.
+
+5. QUY TẮC MỤC TIÊU ĐỀ XUẤT
+- Xác nhận: lần AssignTable đầu commit thành công. Dấu xác nhận là vĩnh viễn đối với quyền khách tự hủy, không mất khi chuyển/gỡ bàn; IdStatus vẫn Reserved đến check-in.
+- Trước xác nhận: Booking Reserved active, chưa service clock, chưa cancellation, ownership hợp lệ, quan hệ branch/table/order nhất quán, PrePayment=0; không có nghĩa vụ tài chính chưa phân loại. Nếu IdTable đã có, từ chối dù thiếu dấu xác nhận lịch sử. FK sai/missing table không được coi là “chưa xác nhận”.
+- Sau xếp bàn: trả đúng thông báo “Đặt bàn đã được nhà hàng xác nhận và xếp bàn. Bạn không thể tự hủy trực tiếp trên hệ thống. Vui lòng liên hệ nhà hàng.”
+- Hủy dùng POST AntiForgery + hộp thoại; khóa Booking, đọc lại owner/confirmation/state, khóa Orders rồi payment/card khi cần; kiểm tất cả Order cùng Booking/customer. Không chỉnh Order khác.
+- No payment / final failure không TransId: Void các Order mở có audit đầy đủ, hủy Booking, không refund. Không xóa món/snapshot.
+- Pending thuần (chưa receipt/TransId): được hủy theo yêu cầu mới khi toàn bộ điều kiện trước xếp bàn đạt; giữ Payment Pending, không refund, không release quota đang giữ vì giao dịch có thể đến muộn; evidence đọc xác nhận cancellation hợp lệ mà không ngụy tạo Failed. Số tiền đã thu hoặc trạng thái Unknown/Failed có TransId cần xử lý evidence, không xem là failed thông thường.
+- Succeeded hợp lệ: giữ Order/Payment đã Paid và lịch sử điểm; hủy Booking + yêu cầu refund demo gắn receipt; không tự Void paid Order, sửa TotalCost/PaymentTime, hoàn điểm, release lượt redeemed hoặc giảm doanh thu khi chưa có refund thực. Tách hiển thị “Booking hủy / đơn đã thanh toán / yêu cầu refund demo”.
+- PaymentReceived/NeedsReview: chỉ tạo yêu cầu khi đủ bằng chứng tiền đã nhận thật/khớp receipt và không trùng; dữ liệu mâu thuẫn thì chặn self-cancel và chuyển nhà hàng xử lý. Late success sau một cancellation đã commit vẫn phải lưu receipt NeedsReview và tạo nhu cầu xử lý, không mở lại Booking.
+- Cash, PrePayment không rõ chứng từ, nhiều receipt không khớp hoặc có nghĩa vụ demo khác: chưa tự refund; fail closed kèm hướng dẫn liên hệ. Không lấy Amount header lặp theo mỗi Payment.
+- Guest: dùng session-grant hiện có để đọc, nhưng POST hủy cần grant gắn đúng Booking được tạo, session còn hiệu lực, CSRF và fingerprint không đảo được cho audit; không lưu session id/token gốc. Không coi guest có quyền của Admin.
+- Hủy trước xếp bàn bình thường không có bàn để giải phóng; nếu xuất hiện bàn đã gán thì từ chối. Không xóa giữ chỗ của Booking khác.
+
+6. ĐỀ XUẤT DATABASE — CHỈ THIẾT KẾ, CHƯA CÓ DDL THỰC THI
+Phương án đủ yêu cầu gồm 3 bảng mới và mở rộng audit guest (cần phê duyệt riêng):
+
+6.1 dbo.tblBookingConfirmation
+BookingId int NOT NULL PK/FK -> tblBooking(IdBooking); FirstTableId int NOT NULL FK -> tblTables(IdTable); ConfirmedByUserId int NOT NULL FK -> tblUser(IdUser); ConfirmedAtUtc datetime2(7) NOT NULL.
+Tất cả DELETE NO ACTION, không cascade. Index (ConfirmedByUserId,ConfirmedAtUtc), (FirstTableId). Ghi cùng transaction AssignTable lần đầu; PK BookingId là idempotency lần xác nhận đầu. Bàn hiện tại tiếp tục lấy tblBooking.IdTable; FirstTableId chỉ là snapshot FK của lần đầu.
+Không backfill bằng timestamp giả. Booking lịch sử đã có IdTable bị chặn tự hủy ngay cả khi không có journal. Với lịch sử từng được gỡ bàn: không thể chứng minh chưa xác nhận từ dữ liệu hiện có; cần quyết định eligibility riêng cho legacy, ưu tiên chỉ bật tự hủy cho Booking mới có provenance do source mới tạo, còn Booking legacy chưa rõ thì fail closed/liên hệ nhà hàng. Có thể dùng timestamp triển khai cố định được xác nhận hoặc high-watermark ID làm ranh giới rollout có lưu cấu hình vận hành; đây chỉ là gate triển khai, không thay chứng cứ xác nhận.
+Chuyển bàn không tạo lại thư “xác nhận lần đầu”; thư chuyển bàn, nếu muốn, là loại thông báo khác ngoài MVP. Không gửi xác nhận cũ như phản ánh bàn mới khi payload đã lỗi thời.
+
+6.2 dbo.tblBookingRefundRequest
+Id uniqueidentifier NOT NULL PK (server sinh Guid);
+BookingId int NOT NULL FK -> tblBooking;
+MomoPaymentId bigint NOT NULL FK -> tblMomoPayment(Id), UNIQUE;
+RequestedAmount bigint NOT NULL, CHECK >0;
+CapturedAmountSnapshot bigint NOT NULL, CHECK >0 và RequestedAmount<=CapturedAmountSnapshot;
+RequestedAtUtc datetime2(7) NOT NULL;
+RequestedByUserId int NULL FK -> tblUser;
+RequestSource tinyint NOT NULL (1=Customer,2=Guest,3=LateReceipt), CHECK IN(1,2,3);
+GuestGrantFingerprint binary(32) NULL;
+Status tinyint NOT NULL (0=PendingDemo,1=ProcessedDemo,2=NotEligible), CHECK IN(0,1,2);
+ProcessedAtUtc datetime2(7) NULL; ProcessedByUserId int NULL FK -> tblUser; Note nvarchar(500) NULL; RowVersion rowversion NOT NULL.
+CHECK customer source cần actor thật; guest source cần fingerprint và actor NULL; late receipt không giả actor người dùng. CHECK PendingDemo chưa processed, trạng thái đã xử lý cần timestamp/actor. Không có trạng thái “bank refund successful”. Không tự đặt processed tại lúc tạo.
+Index (BookingId,RequestedAtUtc), (Status,RequestedAtUtc); FK NO ACTION.
+UNIQUE MomoPaymentId phù hợp MVP một yêu cầu hoàn toàn phần cho mỗi receipt, không hỗ trợ nhiều refund một phần. Duplicate provider receipt cùng PartnerCode/TransId phải quy về canonical receipt (kiểm dưới khóa); không dựa riêng PaymentId nếu lịch sử có receipt trùng. Amount/order/booking/receipt state đối chiếu server trong transaction vì CHECK không xác minh bảng khác; tổng yêu cầu không vượt tiền captured thật.
+Không thêm FK/index vào tblMomoPayment hoặc tblOrder hiện có chỉ để ép redundant pair; IdOrder lấy qua Payment, branch lấy qua Booking. Tất cả nhận từ database, không tin request PaymentId/amount.
+
+6.3 dbo.tblBookingEmailOutbox
+Id uniqueidentifier NOT NULL PK; BookingId int NOT NULL FK -> tblBooking;
+EventType tinyint NOT NULL (1=AssignedConfirmation,2=Cancellation), CHECK IN(1,2);
+Recipient nvarchar(254) NOT NULL; Subject nvarchar(255) NOT NULL; HtmlBody nvarchar(max) NOT NULL (payload snapshot đã encode, không secret/token);
+CreatedAtUtc datetime2(7) NOT NULL; Status tinyint NOT NULL (0=Pending,1=Sending,2=Sent,3=Failed,4=NeedsReview,5=Suppressed), CHECK IN(0,1,2,3,4,5);
+AttemptCount int NOT NULL CHECK >=0; LastAttemptAtUtc datetime2(7) NULL; SentAtUtc datetime2(7) NULL; LockedUntilUtc datetime2(7) NULL;
+LastErrorCode nvarchar(100) NULL (mã lỗi đã làm sạch, không nguyên exception có credential/email body);
+RowVersion rowversion NOT NULL.
+UNIQUE (BookingId,EventType) cho một confirmation đầu và một cancellation; index (Status,CreatedAtUtc); FK NO ACTION. Check Sent cần SentAtUtc, không đánh dấu Sent khi lỗi/skip. Không cần nhiều thư trùng một event để resend; retry dùng cùng outbox id và attempt counter.
+Ghi outbox cùng transaction AssignTable/cancel; worker chỉ đọc row đã commit. Trước gửi kiểm Booking chưa hủy và event/payload còn đúng; nếu đã hủy suppress thư xác nhận còn chờ. Khoảng cách commit -> SMTP không thể bảo đảm thứ tự tuyệt đối nếu cancellation đến đúng lúc SMTP đang gửi; phải ghi rõ giới hạn, không hứa thu hồi email đã gửi.
+SMTP không hỗ trợ atomic transaction với SQL: “exactly once delivery” tuyệt đối không thể chứng minh. Outbox + lease + UNIQUE chặn request lặp/worker song song; dùng Message-ID ổn định. Nếu SMTP đã nhận nhưng process chết trước ghi Sent thì đánh NeedsReview, KHÔNG tự gửi lại vô hạn; retry có chủ đích cần cảnh báo có thể đã giao. SMTP trả lỗi chắc chắn -> Failed, bounded retry hoặc người có quyền gửi lại. Đây là bảo đảm idempotency ở ứng dụng, không phải cam kết nhà cung cấp không giao trùng.
+
+6.4 Mở rộng dbo.BookingCancellation để audit guest
+Đề xuất CancelledByUserId int NULL thay cho NOT NULL, giữ FK tblUser và dữ liệu cũ nguyên vẹn;
+thêm CancellationSource tinyint NOT NULL DEFAULT(0): 0=LegacyUnknown,1=Customer,2=Guest,3=Staff;
+thêm GuestGrantFingerprint binary(32) NULL.
+CHECK Source IN(0,1,2,3); Customer/Staff cần actor; Guest cần actor NULL và fingerprint; LegacyUnknown không tự gán người/nguồn lịch sử. Source là mặc định kỹ thuật “không có dữ liệu nguồn cũ”, không suy đoán khách hay nhân viên. Source mới luôn ghi rõ.
+Không mở rộng actor Order bằng User giả: nếu Void Order của guest cần actor NULL, dùng audit Booking Source+fingerprint gắn timestamp/reason làm bằng chứng và cập nhật financial evidence riêng cho cancellation khách; không dùng HasCompleteAudit (actor>0) như bằng chứng giả. Cột VoidedByUserId trên Order hiện nullable, không cần ALTER.
+Nếu chỉ triển khai khách đăng nhập, có thể bỏ thay đổi 6.4 và hoãn guest rõ ràng; nhưng sẽ chưa đáp ứng đầy đủ phạm vi guest của yêu cầu.
+
+7. PHƯƠNG ÁN KHÔNG THAY ĐỔI DATABASE
+Có thể thêm nút/POST chỉ cho khách đăng nhập hủy Booking chưa bàn/chưa tiền/chưa phục vụ, ghi audit bằng tblUser thật và tái sử dụng notification sau commit. Phải sửa đường gỡ bàn và fail closed legacy chưa chứng minh; vẫn không lưu chắc chắn đã từng xếp bàn, email retry/status hoặc refund request.
+Không dùng Booking.Note, tblOrder_cancelled.Description, Payment.ExtraData hoặc file JSON làm sổ refund/outbox. Không dùng memory cache làm idempotency sau restart.
+Do đó source-only là MVP bị thu hẹp, KHÔNG đủ yêu cầu hoàn tiền demo/chống trùng/email resend bền vững. Không đề xuất triển khai ngầm phương án này thay yêu cầu đầy đủ.
+
+8. SMTP / CẤU HÌNH / LOG
+Đã kiểm tra an toàn appsettings.json: có section Smtp, Host/From/User đã được điền, Port=587, EnableSsl=true. appsettings.Production.json không có override Smtp; không thấy biến môi trường Smtp__* trong process shell kiểm tra. Không đọc/xuất giá trị password/token, không in địa chỉ tài khoản hoặc host SMTP.
+Các kết quả này chỉ xác nhận cấu trúc file trên đĩa, không chứng minh cấu hình hiệu lực trong process Production hay kết nối SMTP thành công. Không gửi thư thật để test.
+Đề xuất tái sử dụng SmtpEmailSender, trả kết quả Sent/Failed/Skipped hoặc ném exception có phân loại; không nuốt lỗi rồi báo Sent. DI/options giữ cùng một EmailService. Worker outbox có timeout, cancel, tối đa lần thử và lease. Thêm chế độ capture/no-send ở môi trường test, không bật nó giả thành production success.
+Dùng Smtp__Host/Port/EnableSsl/FromEmail/UserName/Password hoặc User Secrets khi phát triển. Không hardcode/commit credential. Nếu đang có credential trong file, cần quy trình chuyển sang secret store và xem xét rotate riêng; không tự thay/xóa cấu hình hiện tại trong review.
+Email assignment/cancel dùng tiêu đề và nội dung đúng đề bài, encode tên/chi nhánh/bàn/note/reason, BookingCode là IdBooking nếu không có mã riêng. Email hủy chỉ nói có yêu cầu refund khi transaction đã thực sự tạo request; Pending thuần không nói đã yêu cầu hoàn. Không ghi recipient/body/token vào log lỗi công khai.
+
+9. SOURCE CẦN SỬA SAU PHÊ DUYỆT (CHƯA SỬA)
+- tblBooking/BookingCancellation/model mới + KDContext mapping: chỉ các schema được duyệt; không tự sửa migration cũ/history.
+- ReservationsController, BookingAccess, BookingReadViewModels, Views/Reservations/{Index,Details}, JS/CSS dùng chung: own-scoped POST hủy và thông tin confirmation/payment/refund.
+- Service customer cancellation dùng chung guard và PaymentTransaction; không duplicate flow tài chính trong controller.
+- BookingsController.AssignTable: ghi confirmation/outbox atomic; gọi lại cùng bàn trả trạng thái đã xử lý, không tạo thư mới; không trực tiếp SMTP trước commit.
+- TablesController.UpdateStatus: chặn tùy tiện gỡ bàn của booking confirmed/serving, dùng cùng khóa Booking/table; các creator có IdTable từ lúc tạo phải ghi confirmation tương ứng nếu được coi là xác nhận. Rà soát cả counter/walk-in để không mở khe hủy.
+- BookingNotificationService/SmtpEmailSender/IEmailSender: template, kết quả thực, no-send test; worker outbox/resend endpoint có quyền confirm/cancel hiện hữu và branch scope. Không cấp quyền mới bằng tên Role đơn thuần.
+- MomoSettlementService: giữ chữ ký/receipt, thêm hook idempotent nhu cầu refund late success sau cancellation, phối hợp lock order; không đổi ReturnURL quyết định thanh toán.
+- BookingFinancialEvidence/ReadModels: cancellation riêng của khách + Pending vẫn phải đọc đúng, không làm đơn có tiền nhận thành Open. Không copy ngoại lệ hardcoded 3043.
+- Admin Booking Details/History: status email/refund/late receipt; không thêm menu đối soát MoMo trở lại.
+- PromotionUsage giữ reservation Pending đến kết quả thật; paid redeemed không tự release; không hoàn điểm tùy tiện. Report giữ doanh thu paid thật, chỉ tách nhu cầu refund demo, không giả trừ tiền đã hoàn.
+- Program/options: đăng ký worker/outbox và cấu hình bounded retry/test sender; không khởi động Seeder hoặc thay cờ MoMo giao dịch mới.
+
+10. THỨ TỰ TRIỂN KHAI VÀ KIỂM THỬ SAU DUYỆT
+1) Phê duyệt schema và policy legacy/guest; kiểm tra PK/FK/types/index bằng metadata trước khi viết DDL review riêng.
+2) Nếu có DDL: backup mới + VERIFYONLY CHECKSUM, duyệt script/hash, transaction có guard đúng server/database và hậu kiểm. Không replay migration cũ.
+3) Implement confirmation/audit/outbox/refund model + service; test InMemory cho ownership/trạng thái/chứng từ/template; SQL fixture riêng để test unique/FK/locks. Không EnsureCreated trên database thật.
+4) Tích hợp POST hủy, assign, callback và UI; fake SMTP capture và fake provider xác minh callback trong fixture, không gọi cổng thật.
+5) Build Release + diff check; test có trọng tâm 20 tình huống đề bài, không chạy cả hệ thống.
+6) Chỉ publish/restart Production sau khi đủ schema và được phê duyệt triển khai riêng. Browser thật dùng dữ liệu/giới hạn đã được chủ dự án cho phép; không tự tạo Booking/Payment thật.
+
+Ma trận test tối thiểu:
+- Unassigned/Reserved: no pay, final failed, Pending thuần -> cancel đúng chính sách, không refund; Succeeded receipt -> đúng một PendingDemo.
+- Assigned/Serving/Finished/Cancelled: POST từ chối hoặc trả kết quả idempotent, không ghi lại audit/email.
+- Owner khác, guest grant thiếu/hết hạn, account khóa, CSRF thiếu, ID/amount/branch giả: fail closed.
+- Hai phía AssignTable/Cancel cùng Booking: shared gate, chỉ một kết quả hợp lệ; commit bên thắng quyết định.
+- Repeated cancel/IPN/retry: unique refund theo canonical receipt, không vượt Amount; không cộng trùng Order.
+- Rollback AssignTable/cancel: không có outbox/refund tồn dư, không email thật; SMTP lỗi sau commit không undo Booking.
+- Resend: quyền branch/explicit action; Sent không gửi lại tự động; ambiguous delivery vào NeedsReview, bounded retry không vô hạn.
+- Late success: receipt thật NeedsReview, refund need một lần, không Paid/mở Booking/cộng điểm; Pending không refund.
+- Paid cancellation: giữ payment/paid order/points/promotion snapshot, báo cáo không giả hoàn tiền; partial/ambiguous evidence chặn.
+- Guest audit không dùng User11 giả; không giải phóng bàn Booking khác; không chạm Order3043/4043 hoặc dữ liệu không liên quan.
+- Email đúng subject/HTML encode, Note/BookingId/time/branch/table và lời giải thích demo, không lộ token/secret.
+
+11. KẾT QUẢ VÀ CÁC ĐIỂM CẦN PHÊ DUYỆT
+Đã hoàn tất review source và SELECT metadata trên đúng database ONLINE. Chưa thực hiện 20 tình huống test vì đây là bước REVIEW ONLY trước triển khai. Không build lại do chưa sửa application source. Không gửi SMTP, gọi MoMo hoặc đổi dữ liệu thật.
+Cần phê duyệt: (a) schema 6.1–6.3, (b) có triển khai guest audit 6.4 hay chỉ khách đăng nhập trước, (c) gate legacy fail-closed chưa có provenance, (d) Pending được hủy trước xác nhận nhưng giữ transaction/quota và late receipt nhu cầu refund, (e) giới hạn SMTP không có exactly-once tuyệt đối và xử lý ambiguous delivery thủ công.
+Đã chốt Phương án A: AssignTable commit thành công là xác nhận; không hỏi lại quyết định này.
+DỪNG Ở REVIEW ONLY. Không tự triển khai DDL, source, worker, email hoặc database thật.

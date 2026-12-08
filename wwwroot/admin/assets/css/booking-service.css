@@ -1,0 +1,57 @@
+
+    .order-card {
+        border: 1px solid #e5e7eb;
+        border-radius: 18px;
+        padding: 20px;
+        background: #fff;
+        box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+    }
+
+    .order-card--focus {
+        border-color: #2563eb;
+        box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.3), 0 30px 60px rgba(37, 99, 235, 0.25);
+        animation: cardPulse 1.8s ease-in-out 2;
+    }
+
+    @keyframes cardPulse {
+        0% {
+            transform: scale(1);
+        }
+
+        50% {
+            transform: scale(1.01);
+        }
+
+        100% {
+            transform: scale(1);
+        }
+    }
+
+    .order-meta div {
+        font-size: 0.9rem;
+        color: #4b5563;
+    }
+
+    .order-card .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+    }
+
+    .order-timer {
+        padding: 12px;
+        border-radius: 12px;
+        background: #f9fafb;
+    }
+
+    .order-timer .live-timer {
+        font-size: 1.1rem;
+        letter-spacing: 0.5px;
+    }
+
+    .highlight-alert {
+        border-radius: 16px;
+        border: 1px solid #bfdbfe;
+        background: linear-gradient(135deg, #eff6ff, #dbeafe);
+    }

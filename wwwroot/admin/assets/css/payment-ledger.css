@@ -1,0 +1,19 @@
+.payment-ledger { --ledger-border: #e5e9f2; }
+.payment-ledger .ledger-status { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+.payment-ledger .ledger-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+.payment-ledger .ledger-metrics .card { margin: 0; border: 1px solid var(--ledger-border); box-shadow: none; }
+.payment-ledger .ledger-metrics .card-body { padding: 1.25rem; }
+.payment-ledger .ledger-metrics h2 { color: #56647a; font-size: .9rem; font-weight: 500; margin-bottom: .75rem; }
+.payment-ledger .ledger-metrics strong { font-size: clamp(1.1rem, 1.7vw, 1.65rem); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.payment-ledger .ledger-metrics .ledger-balance { border-top: 3px solid var(--bs-primary, #4154f1); }
+.payment-ledger .ledger-table { min-width: 900px; }
+.payment-ledger .ledger-table th { white-space: nowrap; }
+.payment-ledger .ledger-id { display: block; max-width: 16rem; overflow-wrap: anywhere; white-space: normal; }
+.payment-ledger .ledger-adjust { min-width: 17rem; max-width: 24rem; }
+.payment-ledger .ledger-adjust summary { color: var(--bs-primary, #4154f1); cursor: pointer; font-weight: 600; }
+.payment-ledger .ledger-form textarea { resize: vertical; }
+.payment-ledger .ledger-form[aria-busy="true"] { opacity: .75; }
+.payment-ledger .table-responsive { border: 1px solid var(--ledger-border); border-radius: .4rem; }
+.payment-ledger caption { padding: .75rem; }
+@media (max-width: 991.98px) { .payment-ledger .ledger-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 479.98px) { .payment-ledger .ledger-metrics { grid-template-columns: minmax(0, 1fr); } }

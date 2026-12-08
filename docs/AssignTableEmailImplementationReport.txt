@@ -1,0 +1,195 @@
+KD_RESTAURANT — ASSIGNTABLE / CONFIRMATION / EMAIL OUTBOX
+Ngày 30/11/2026. SOURCE + ISOLATED TESTS COMPLETE — CHỜ PHÊ DUYỆT KÍCH HOẠT.
+
+1. NGUYÊN NHÂN EMAIL PENDING VÀ RUNTIME ĐÃ KIỂM TRA
+
+SELECT chỉ đọc trên KHACDUC204\SQLEXPRESS / KD_Restaurant xác nhận ONLINE.
+Tại thời điểm kiểm tra có 3 Outbox EventType1 Pending, AttemptCount min=max=0.
+4060 và4061 vẫn Pending, attempts0, LastAttempt/Sent/Error NULL.
+Đây là thư chưa được lấy để gửi, không phải bằng chứng Gmail từ chối thư.
+
+Không dựa riêng appsettings: listener5123 hiện thuộc PID12584.
+Executable: C:\Program Files\dotnet\dotnet.exe.
+DLL thực thi: D:\DACN\KD_Restaurant\KD_Restaurant\bin\Release\net8.0\KD_Restaurant.dll.
+Command line chỉ rõ --environment Development, --urls http://localhost:5123,
+--contentRoot D:\DACN\KD_Restaurant\KD_Restaurant và RunSeederOnStartup=false.
+Content root/environment cũng được xác nhận bằng log startup của chính instance đang chạy.
+Không lấy PID Debug cũ hoặc log ProductionPublish cũ để suy ra trạng thái hiện tại.
+Không đọc bộ nhớ process; content root ở command line/log là cơ sở cấu hình ứng dụng, không
+khẳng định đã trực tiếp đọc được native current directory trong process.
+
+Log: docs/runtime/BookingSelfCancelActivation_20261130_182928_685.stdout.log.
+Effective options từ startup: SelfCancel=True, boundary4059, OutboxWorker=False,
+SmtpConfigured=True, EmailEventTypes=1,2.
+
+Nguyên nhân trực tiếp hiện tại: Worker đang tắt nên bỏ qua DispatchOneAsync và không claim.
+Đây là trạng thái được giữ theo phạm vi lần kích hoạt self-cancel trước, không phải lỗi
+đăng ký DI hoặc lỗi SMTP đã được chứng minh. Bật self-cancel không tự bật email Worker.
+
+Nguyên nhân sai khác với báo cáo triển khai Gmail cũ: package ProductionPublish có file
+Production workflow riêng, còn process hiện chạy DLL Release với content root source trong
+Development. File cấu hình bên trong package kia không tự được nạp vào process này.
+Source hiện đã có hai key self-cancel true/4059, không khai báo bật Worker; default false.
+
+DI: Program.cs có đúng một AddHostedService<BookingEmailWorker>, Scoped dispatcher,
+và IEmailSender=SmtpEmailSender. KDContext dùng DefaultConnection, được startup đối chiếu
+DeploymentTarget; SELECT chỉ đọc trong audit xác minh đúng instance/database đã nêu.
+Không có Worker/sender thứ hai hoặc SMTP trực tiếp trong AssignTable.
+
+2. SMTP VÀ GIỚI HẠN CHẨN ĐOÁN
+
+Cấu hình file được đọc chọn lọc: smtp.gmail.com, port587, EnableSsl=true.
+SMTP username/password không xuất ra báo cáo/log. Startup SmtpConfigured=True chỉ xác nhận
+các trường bắt buộc có giá trị, KHÔNG chứng minh Gmail đã chấp nhận credential.
+
+Không có attempt cho các thư Pending đang xét nên chưa có cơ sở quy lỗi cho App Password,
+authentication, STARTTLS/TLS, mạng hoặc recipient. Không chạy SMTP auth/network/email test
+thật trong lượt này. Không dùng email test đã nhận trong quá khứ để nghiệm thu credential
+và kết nối của instance hiện tại. Các hạng mục đó: NOT VERIFIED LIVE.
+
+SmtpEmailSender hiện dùng SmtpClient với EnableSsl/port, credential cấu hình hiện có,
+stable Message-ID theo OutboxId; Sent chỉ sau SendMailAsync thành công. Recipient rejection/
+SMTP rejection rõ ràng trả Failed; timeout/network không rõ kết quả trả NeedsReview.
+Dispatcher không tự retry Failed/NeedsReview. Retry hiện có yêu cầu quyền và acknowledgment
+cho unknown; attempt limit ngăn lặp vô hạn; Sent không được gửi lại.
+
+3. SOURCE ĐÃ ĐỐI CHIẾU VÀ GIỮ NGUYÊN
+
+Đã đối chiếu tài liệu review/audit và source hiện tại; báo cáo cũ là bằng chứng lịch sử,
+không phải trạng thái live mới mặc định.
+
+Khách PlaceOrder: không nhận/gán bàn, lưu Reserved active, không confirmation/Event1.
+AssignTable: BookingsController:432–501 giữ Serializable, khóa Booking rồi Table, xác minh
+permission/branch/availability, gán bàn, gọi ConfirmAsync, SaveChanges, Commit.
+Journal.RequireTransaction yêu cầu transaction; confirmation và Event1 cùng business commit.
+Nếu rollback thì assignment/confirmation/Event1 mới không tồn tại ở context khác.
+Worker đọc dữ liệu đã commit, claim lease trong transaction rồi gửi SMTP ngoài transaction.
+
+Confirmation có BookingId/FirstTableId/actor/UTC time. PK BookingId và UNIQUE event chống
+ghi trùng. Recipient/subject/body là snapshot từ Booking.Email và dữ liệu thật lúc xác nhận.
+Template có mã Booking, tên khách HTML encode, branch, ngày giờ, số khách, bàn thật, thông báo
+xác nhận và địa chỉ/điện thoại chỉ khi branch có dữ liệu. Không tạo contact giả.
+
+Self-cancel dùng policy đã triển khai ở lượt trước: không yêu cầu confirmation cho Booking
+mới đang chờ; CONFIRMED chặn ngay cả khi bàn hiện tại NULL/đã đổi; table-only trả
+ASSIGNMENT_UNVERIFIED. Pending/Failed/Suppressed email không tham gia mở quyền tự hủy.
+Owner/trạng thái/tài chính/refund/points/promotion/locking/callback/audit không được sửa.
+Không tự cấp quyền nhà hàng. Không thêm confirmation/Event1 vào luồng khách tạo Booking.
+
+Chính sách chuyển bàn GIỮ NGUYÊN: nếu Event1 đã gửi thì không gửi lại; nếu Event1 chưa gửi
+và bàn hiện tại khác FirstTableId thì suppress snapshot bàn cũ, không gửi bàn lỗi thời và
+không tạo mail xác nhận thứ hai. Đây là giới hạn hiện có: khách có thể không nhận email
+xác nhận nếu chuyển bàn trước dispatch. Không tự triển khai email cập nhật bàn trong nhiệm vụ.
+Confirmation vẫn có hiệu lực nên khách không thể tự hủy trong cả hai trường hợp.
+
+4. FILE THỰC SỰ SỬA/TẠO TRONG LƯỢT NÀY
+
+- Services/BookingEmailDispatcher.cs:
+  + Giới hạn candidate chỉ EventType1/2, giữ Pending/expired Sending và cơ chế lease/retry cũ.
+  + Optional ILogger cho dispatcher; log claim event/attempt, lease unknown và persisted result
+    sau commit. Không log recipient/body/subject/credential/exception message.
+  + Worker log effective Enabled/poll/lease/attempt/timeout khi khởi động; cảnh báo rõ khi tắt.
+  + Lỗi polling ghi loại exception, không serialize exception payload/connection string.
+  + Không thay poll10s, lease3phút, attempt/timeout clamp hoặc cơ chế NeedsReview hiện có.
+- Tests/BookingWorkflowChecks/Program.cs: gọi bộ AssignTableEmailChecks; CaptureSender ghi
+  OutboxId/recipient/subject/body fixture và callback để quan sát HostedService thực.
+- Tests/BookingWorkflowChecks/AssignTableEmailChecks.cs (mới): kiểm thử controller, Worker,
+  recipient snapshot, Failed/retry và transfer.
+- docs/deployment/AssignTableEmail.ActivationSettings.json (mới): staging configuration.
+  Không được ứng dụng tự động nạp, không chứa SMTP credential.
+- docs/AssignTableEmailChecks.log: log suite cuối.
+- docs/AssignTableEmailRuntimeBaseline.json: hash cấu hình/DLL đang phục vụ trước build.
+- docs/AssignTableEmailImplementationReport.txt: báo cáo này.
+
+Không sửa AssignTable controller/Journal/SmtpEmailSender/BookingSelfCancellationService vì
+transaction, template và policy hiện có đã phù hợp; bổ sung test chứng minh thay vì viết lại.
+Không sửa Program/Options/active appsettings/launch profile, schema hoặc migration.
+
+5. TEST VÀ BUILD THỰC TẾ
+
+Lệnh suite:
+dotnet run --project Tests/BookingWorkflowChecks/BookingWorkflowChecks.csproj -c Release
+  --no-restore -p:OutputPath=bin/AssignTableValidation/
+
+PASS: 105 checks tập trung, gồm 85 checks hiện có và 20 checks AssignTable/email mới.
+Database fixture: (localdb)\MSSQLLocalDB /
+KD_BookingWorkflow_Test_1c6ed9297d35432985882f6a45dc673a.
+Fixture schema/dữ liệu chỉ được tạo trong LocalDB tên GUID riêng, không dùng DB thật.
+Không chạy main Program; HTTP host test dùng cổng ngẫu nhiên và auth fixture riêng.
+Không giả cookie/principal cho ứng dụng thật. Sender capture, MoMo/notification no-network.
+Fixture được giữ lại; không xóa database hoặc backup nào.
+
+| Kịch bản | Kết quả và bằng chứng |
+|---|---|
+| Khách POST tạo Booking không món/có món rồi tự hủy | PASS HTTP PlaceOrder/Details/Cancel, context mới xác minh trạng thái/audit/Event2 |
+| AssignTable thành công | PASS controller thật; context mới có bàn, actor/time confirmation và đúng một Pending Event1 |
+| Khách hủy ngay sau AssignTable, mail Pending | PASS CONFIRMED, không phụ thuộc gửi mail |
+| HostedService thực gửi Event1 | PASS Worker enabled, scoped SQL/capture sender; context mới Sent, attempts1, LastAttempt/SentAt có, leaseNULL |
+| Worker disabled | PASS không claim, attempts vẫn0; không resolve dispatcher/sender để gửi |
+| SMTP failure sau xác nhận | PASS capture Failed; giữ bàn/confirmation, không fake Sent; self-cancel vẫn CONFIRMED |
+| Retry theo chính sách | PASS retry explicit cùng OutboxId/Event1, attempts2 rồi Sent, không tạo event mới |
+| AssignTable rollback | PASS fixture gây lỗi sau SQL Save trước Commit của controller; context mới không bàn/confirmation/Event1; vẫn hủy được nếu guard khác đạt |
+| Đúng người nhận snapshot | PASS đổi Booking.Email sau enqueue, Worker vẫn dùng recipient gốc capture@example.invalid, không admin default |
+| AssignTable lặp/chuyển bàn sau gửi | PASS một Event1, FirstTableId ban đầu giữ nguyên, không tự hủy |
+| Chuyển bàn trước gửi | PASS chính sách Suppressed, sender không được gọi cho snapshot cũ, không tạo event thứ hai |
+| Mail Sent/Failed/Suppressed | PASS mọi trạng thái vẫn giữ CONFIRMED; không mở lại self-cancel |
+| Owner/inactive/AntiForgery/forged flags/race | PASS suite HTTP/controller/SQL có kiểm tra persisted state |
+| NeedsReview/attempt bound/refund/late receipt | PASS các test fixture hiện có; không provider/email thật |
+
+Các trạng thái commit/rollback/attempt quan trọng được đọc bằng DbContext mới.
+HostedService đợi capture send qua signal rồi StopAsync để hoàn tất ghi receipt, không đánh
+Sent trước sender. Không đăng ký HostedService vào ứng dụng thật trong đợt test.
+Không chạy suite toàn dự án hoặc Chrome regression. Không tuyên bố SMTP production PASS.
+
+Build Release tách output để bảo vệ binary đang phục vụ:
+dotnet build KD_Restaurant.csproj -c Release --no-restore
+  -p:OutputPath=bin/AssignTableValidation/ --nologo -v minimal
+PASS, 0 warning, 0 error, 3,90 giây.
+git diff --check cho source/test thuộc phạm vi: PASS.
+Hash active appsettings.json/.Development/.Production và bin/Release/net8.0/KD_Restaurant.dll
+trùng baseline sau test/build. Không publish đè DLL hoặc package đang chạy.
+
+6. CẤU HÌNH CẦN ÁP DỤNG SAU PHÊ DUYỆT RIÊNG
+
+docs/deployment/AssignTableEmail.ActivationSettings.json đề xuất:
+SelfCancelEnabled=true, LegacyBookingHighWatermark=4059, OutboxWorkerEnabled=true,
+MaxEmailAttempts=3, EmailTimeoutSeconds=30.
+File staging KHÔNG tự nạp. Không đổi Options default, không đổi boundary theo MAX(IdBooking).
+Không có EventType3. SMTP tiếp tục dùng cơ chế cấu hình secret hiện tại, không copy vào log.
+
+Phải áp dụng vào đúng configuration/content root/environment của instance được chọn,
+không chỉ sửa file trong một ProductionPublish package không được chạy. Worker đang dùng
+IOptions; thay file không phải bằng chứng process hiện tại đã nhận flag mới. Cần restart
+được phê duyệt và kiểm tra startup của PID mới, không khởi chạy instance thứ hai cùng lúc.
+
+7. QUY TRÌNH TRIỂN KHAI/NGHIỆM THU PRODUCTION — CHƯA THỰC HIỆN
+
+1) Chủ dự án duyệt publish/restart và bật Worker. Phê duyệt phải bao gồm việc các email Pending
+   hợp lệ hiện có sẽ được gửi THẬT đến recipient snapshot, không chỉ Booking mới về sau.
+2) Preflight chỉ đọc đúng server/database, queue Event1/2, trạng thái Booking/confirmation,
+   recipient hợp lệ và snapshot bàn. Không sửa/backfill event hoặc audit để vượt guard.
+   Nếu queue có lỗi/unknown hoặc đối tượng bất nhất phải dừng báo cáo.
+3) Kiểm tra credential có cấu hình, smtp.gmail.com:587/TLS và startup guards theo cơ chế hiện
+   có; auth/kết nối thật chỉ kiểm tra trong phạm vi vận hành được phê duyệt. Không đưa secret
+   vào source/CLI/log. Không gửi thử ngoài Outbox để né quy trình.
+4) Publish sang package mới riêng, xác định launch/content root/config cho đúng môi trường,
+   giữ target KHACDUC204\SQLEXPRESS/KD_Restaurant, Seeder false, guards thanh toán hiện có.
+   Không đưa các flag demo/test vào Production. Không gộp thay đổi nghiệp vụ thanh toán.
+5) Dừng đúng instance được phê duyệt, chạy một instance mới. Kiểm tra executable/package/hash,
+   environment/content root và startup SelfCancel=true/boundary4059/Worker=true/EventTypes1,2.
+6) Theo dõi Outbox attempt/lease và SMTP outcome bằng log an toàn, đối chiếu SQL. Sent nghĩa là
+   SMTP chấp nhận, không bảo đảm Inbox; chủ dự án xác nhận Inbox/Spam. Không auto đổi Pending
+   sang Sent, không auto retry Failed/NeedsReview. Unknown cần xác nhận rủi ro theo policy cũ.
+7) Nghiệm thu browser bằng phiên thật: đã confirmation thì nút hủy bị chặn ngay cả khi email
+   chưa Sent. Không tạo/hủy Booking thật hoặc thao tác tài chính nếu chưa được cho phép riêng.
+8) Nếu activation lỗi: dừng thao tác và báo; không xóa email/chứng từ hoặc giả kết quả SMTP.
+   Không bật/tắt Worker/restart nhiều lần một cách thiếu kiểm soát khi có lease/outcome unknown.
+
+Rủi ro còn lại: credential/network thật chưa xác minh; cần duyệt cả backlog thư; chuyển bàn
+trước gửi hiện suppress snapshot cũ; unknown SMTP không thể bảo đảm exactly-once tuyệt đối,
+stable Message-ID không thay thế review trước retry. Không triển khai email cập nhật bàn hoặc
+LateReceipt ngoài phạm vi. Không backfill những Booking lịch sử chỉ có bàn nhưng thiếu audit.
+
+XÁC NHẬN LƯỢT NÀY: SQL production chỉ SELECT; không DDL/DML, migration, Seeder, retry,
+SMTP/MoMo network, sửa credential, đổi flag Worker, restart/kill hoặc publish production.
+KẾT LUẬN: SẴN SÀNG REVIEW TRIỂN KHAI. DỪNG TRƯỚC MỌI THAO TÁC PRODUCTION.

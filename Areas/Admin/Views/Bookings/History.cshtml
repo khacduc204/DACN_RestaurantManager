@@ -1,0 +1,91 @@
+<link rel="stylesheet" href="~/assets/css/booking-domain.css" asp-append-version="true" />
+@using KD_Restaurant.ViewModels
+@model BookingHistoryViewModel
+@{
+    ViewData["Title"] = Model.Title;
+    var historyReturnUrl = Url.Action("History", "Bookings", new { area = "Admin", tab = Model.ActiveTab, branchId = Model.SelectedBranchId, search = Model.SearchTerm, date = Model.SelectedDate?.ToString("yyyy-MM-dd"), pageSize = Model.PageSize });
+    string TabUrl(string tab) => Url.Action("History", "Bookings", new { area = "Admin", tab, branchId = Model.SelectedBranchId, search = Model.SearchTerm, date = Model.SelectedDate?.ToString("yyyy-MM-dd"), pageSize = Model.PageSize })!;
+    string Count(string tab) => Model.TabCounters.TryGetValue(tab, out var count) ? count.ToString() : "0";
+    var tabs = new[] { ("all", "Tất cả"), ("pending", "Chờ nhận bàn"), ("serving", "Đang phục vụ"), ("completed", "Đã hoàn tất"), ("cancelled", "Đã hủy") };
+}
+<div class="pagetitle"><h1>@Model.Title</h1><p class="text-muted">@Model.Description</p>
+    <nav aria-label="Đường dẫn"><ol class="breadcrumb"><li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Dashboard</a></li><li class="breadcrumb-item active">@Model.Title</li></ol></nav>
+</div>
+<section class="section booking-domain">
+    <div class="card shadow-sm booking-history-card"><div class="card-body">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+            <h2 class="h5 mb-0">Lịch sử đặt bàn</h2>
+            <div class="d-flex flex-wrap gap-2">
+                <a class="btn btn-outline-secondary" asp-controller="Book" asp-action="History">Lịch sử hóa đơn</a>
+                <a class="btn btn-primary" asp-controller="Bookings" asp-action="Index">Lịch đặt bàn hôm nay</a>
+            </div>
+        </div>
+        <nav class="nav nav-pills flex-wrap gap-2 mb-4" aria-label="Lọc trạng thái Booking">
+            @foreach (var tab in tabs)
+            {
+                <a class="nav-link @(Model.ActiveTab == tab.Item1 ? "active" : null)" href="@TabUrl(tab.Item1)" data-booking-tab="@tab.Item1" aria-current="@(Model.ActiveTab == tab.Item1 ? "page" : null)">@tab.Item2 <span class="badge bg-light text-dark">@Count(tab.Item1)</span></a>
+            }
+        </nav>
+        <form method="get" asp-controller="Bookings" asp-action="History" id="bookingHistoryFilters" class="row g-3 align-items-end mb-4">
+            <input type="hidden" name="tab" value="@Model.ActiveTab" />
+            <div class="col-sm-6 col-lg-3"><label for="historyBranchFilter" class="form-label">Chi nhánh</label><select class="form-select" id="historyBranchFilter" name="branchId" data-history-submit>
+                <option value="">Tất cả chi nhánh được phép</option>
+                @foreach (var branch in Model.Branches) { <option value="@branch.Id" selected="@(Model.SelectedBranchId == branch.Id)">@branch.Name</option> }
+            </select></div>
+            <div class="col-sm-6 col-lg-3"><label for="historyDateFilter" class="form-label">Ngày phục vụ</label><input type="date" class="form-control" name="date" id="historyDateFilter" value="@Model.SelectedDate?.ToString("yyyy-MM-dd")" data-history-submit /></div>
+            <div class="col-sm-6 col-lg-2"><label for="bookingPageSize" class="form-label">Hiển thị</label><select class="form-select" id="bookingPageSize" name="pageSize" data-history-submit>
+                @foreach (var size in new[] { 5, 10, 25, 50, 500 }) { <option value="@size" selected="@(Model.PageSize == size)">@(size == 500 ? "Tối đa 500 dòng" : $"{size} dòng")</option> }
+            </select></div>
+            <div class="col-sm-6 col-lg-4"><label for="bookingHistorySearch" class="form-label">Tìm kiếm</label><input type="search" class="form-control" id="bookingHistorySearch" name="search" value="@Model.SearchTerm" placeholder="Khách, liên hệ, ghi chú, lý do" /></div>
+            <div class="col-12 d-flex flex-wrap gap-2 justify-content-end">
+                <a class="btn btn-light" asp-controller="Bookings" asp-action="History" data-action="history-reset">Làm mới</a>
+                <button class="btn btn-outline-secondary" type="submit" data-action="history-apply">Áp dụng bộ lọc</button>
+            </div>
+        </form>
+        <p class="small text-muted">Hiển thị @Model.Bookings.Count / @Model.FilteredBookingCount Booking. Trang @Model.Page/@Model.TotalPages. Lọc và phân trang tại server.</p>
+        <nav class="booking-pagination" aria-label="Phân trang lịch sử">@for(var p=Math.Max(1,Model.Page-2); p<=Math.Min(Model.TotalPages,Model.Page+2);p++) { <a class="btn btn-outline-secondary" asp-action="History" asp-route-tab="@Model.ActiveTab" asp-route-search="@Model.SearchTerm" asp-route-branchId="@Model.SelectedBranchId" asp-route-date="@Model.SelectedDate?.ToString("yyyy-MM-dd")" asp-route-pageSize="@Model.PageSize" asp-route-page="@p">@p</a> }</nav>
+        <div class="table-responsive"><table class="table align-middle" id="bookingHistoryTable">
+            <thead><tr><th>Thời gian</th><th>Khách hàng</th><th>Cơ sở và bàn</th><th>Trạng thái</th><th>Audit hủy Booking</th><th>Lịch sử hủy Order</th><th>Thao tác</th></tr></thead>
+            <tbody>
+                @foreach (var booking in Model.Bookings)
+                {
+                    var audit = booking.BookingCancellationAudit;
+                    var detailUrl = Url.Action("Details", "Bookings", new { area = "Admin", id = booking.Id, orderId = booking.OrderId, returnUrl = historyReturnUrl });
+                    <tr data-booking-id="@booking.Id" data-branch="@booking.BranchId" data-booking-audit="@(audit == null ? "missing" : "recorded")">
+                        <td>@booking.BookingDate.ToString("dd/MM/yyyy")<div class="small text-muted">@booking.TimeSlot</div></td>
+                        <td><strong>@booking.CustomerName</strong><div class="small text-muted">@(booking.Guests.HasValue ? $"{booking.Guests} khách" : "—")</div><div class="small text-muted">@(string.IsNullOrWhiteSpace(booking.CustomerPhone) ? "—" : booking.CustomerPhone)</div><div class="small text-break">@booking.Note</div></td>
+                        <td>@(booking.BranchName ?? "—")<div class="small text-muted">@(booking.TableName ?? "Chưa gán bàn")</div></td>
+                        <td><span class="badge @booking.StatusBadgeClass">@booking.StatusName</span>
+                            @if (booking.LastUpdateTime.HasValue) { <div class="small text-muted mt-1">Cập nhật @booking.LastUpdateTime.Value.ToString("dd/MM HH:mm")</div> }
+                            @if (booking.HasAmbiguousOrders) { <p class="text-danger small mb-0" data-order-identity="ambiguous">Booking có nhiều Order; cần truyền Order ID tường minh để xem chi tiết.</p> }
+                        </td>
+                        <td class="audit-cell">
+                            <p class="small mb-1">@booking.CancellationAuditMessage</p>
+                            <div class="small text-break">Người hủy: @(audit?.ActorDisplay ?? "Chưa xác định người hủy")</div>
+                            <div class="small">Thời điểm: @(audit?.TimeDisplay ?? "Chưa ghi nhận")</div>
+                            <div class="small text-break">Lý do: @(audit?.ReasonDisplay ?? "Chưa ghi nhận")</div>
+                        </td>
+                        <td class="audit-cell" data-cancellation-source="Order">
+                            @foreach (var item in booking.OrderCancellationHistory) {
+                                <div class="small border-bottom py-1" data-source-order-id="@item.OrderId"><strong>@item.Label</strong><div>@item.TimeDisplay</div><div class="text-break">@item.ActorDisplay</div><div class="text-break">Lý do: @item.ReasonDisplay</div></div>
+                            }
+                            @if (!booking.OrderCancellationHistory.Any()) { <span class="small text-muted">Chưa ghi nhận lịch sử hủy Order.</span> }
+                        </td>
+                        <td><a class="btn btn-sm btn-outline-primary" href="@detailUrl">Chi tiết</a></td>
+                    </tr>
+                }
+                @if (!Model.Bookings.Any()) { <tr><td colspan="7" class="text-center text-muted py-4">Không có Booking phù hợp với bộ lọc trong phạm vi được phép.</td></tr> }
+            </tbody>
+        </table></div>
+    </div></div>
+</section>
+@section Scripts {
+
+<script src="~/admin/assets/js/booking-history.js" asp-append-version="true" defer></script>
+}
+<style>
+    .booking-history-card { border-radius: 20px; }
+    .booking-history-card .audit-cell { min-width: 220px; max-width: 360px; overflow-wrap: anywhere; }
+    .booking-history-card th { white-space: nowrap; }
+    @@media (max-width: 767px) { .booking-history-card .nav-link { padding: .5rem .75rem; } }
+</style>

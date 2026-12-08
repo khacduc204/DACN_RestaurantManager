@@ -1,0 +1,12 @@
+@model List<KD_Restaurant.Models.tblCombo>
+@{ ViewData["Title"]="Quản lý Combo"; }
+<div class="pagetitle"><h1>Quản lý Combo</h1></div>
+@if(TempData["ComboNotice"] is string notice){<div class="alert alert-warning">@notice</div>}
+<div class="card"><div class="card-body pt-3">
+<form method="get" class="row g-2 mb-3"><div class="col-md-4"><input class="form-control" name="search" value="@Context.Request.Query["search"]" placeholder="Tìm Combo" /></div>
+<div class="col-md-3"><select name="branchId" class="form-select"><option value="">Tất cả chi nhánh</option>@foreach(var b in (List<KD_Restaurant.Models.tblBranch>)ViewBag.Branches){<option value="@b.IdBranch" selected="@(Context.Request.Query["branchId"]==b.IdBranch.ToString())">@b.BranchName</option>}</select></div>
+<div class="col-md-3"><select name="active" class="form-select"><option value="">Tất cả trạng thái</option><option value="true" selected="@(Context.Request.Query["active"]=="true")">Đang bán</option><option value="false" selected="@(Context.Request.Query["active"]=="false")">Ngừng bán</option></select></div><div class="col-md-2"><button class="btn btn-primary">Lọc</button></div></form>
+<a asp-action="Create" class="btn btn-primary mb-3" security-action="Create">Thêm Combo</a>
+<div class="table-responsive"><table class="table"><thead><tr><th>Combo</th><th>Thành phần</th><th>Giá</th><th>Phạm vi</th><th>Trạng thái</th><th></th></tr></thead><tbody>
+@foreach(var c in Model){<tr><td>@c.Name<small class="d-block text-muted">@KD_Restaurant.Services.ComboCatalog.ScopeLabel(c.OrderTypeScope)</small></td><td>@string.Join("; ",c.Items.Select(i=>$"{i.MenuItem.Title} x {i.Quantity}"))</td><td>@c.Price.ToString("N0") đ</td><td>@(c.ApplyToAllBranches?"Toàn chuỗi":string.Join(", ",c.Branches.Select(b=>$"#{b.IdBranch}")))</td><td>@(c.IsActive?"Đang bán":"Ngừng bán")</td><td><a asp-action="Edit" asp-route-id="@c.IdCombo" class="btn btn-outline-primary btn-sm" security-action="Edit">Sửa</a><form asp-action="Delete" method="post" class="d-inline" onsubmit="return confirm('Xóa Combo chưa có lịch sử?')"><input type="hidden" name="id" value="@c.IdCombo"/><input type="hidden" name="version" value="@Convert.ToBase64String(c.RowVersion)"/><button class="btn btn-outline-danger btn-sm" security-action="Delete">Xóa</button></form></td></tr>}
+</tbody></table></div></div></div>

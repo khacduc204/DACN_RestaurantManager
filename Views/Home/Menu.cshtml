@@ -1,0 +1,168 @@
+@model KD_Restaurant.ViewModels.MenuPageViewModel
+@using KD_Restaurant.Models
+
+@{
+    var paginationModel = Model ?? new KD_Restaurant.ViewModels.MenuPageViewModel();
+    var categories = ViewBag.Categories as List<tblMenuCategory>;
+    var pagedItems = paginationModel.Items ?? new List<tblMenuItem>();
+}
+
+<!-- Page Title -->
+<div class="page-title dark-background py-5 mb-4">
+    <div class="heading">
+        <div class="container">
+            <div class="row d-flex justify-content-center text-center">
+                <div class="col-lg-8">
+                    <h1 class="heading-title text-white mb-3">@L["Ui.Menu2"]</h1>
+                    <p class="mb-0 text-light fs-5">
+                        @L["Ui.DiscoverOurDiverseMenuOfFreshDishesAndThoughtful"]
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <nav class="breadcrumbs mt-4">
+        <div class="container">
+            <ol class="breadcrumb bg-transparent justify-content-center mb-0">
+                <li class="breadcrumb-item"><a href="/">Home</a></li>
+                <li class="breadcrumb-item active">@L["Ui.Menu2"]</li>
+            </ol>
+        </div>
+    </nav>
+</div>
+
+<style>
+.page-title.dark-background {
+    background: #2c1c13;
+    color: #fff;
+}
+.heading-title {
+    font-family: 'Pacifico', cursive;
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: #fff;
+}
+.breadcrumb {
+    background: transparent;
+    padding: 0;
+    margin-bottom: 0;
+}
+.breadcrumb-item a {
+    color: #ffb03b;
+    text-decoration: none;
+}
+.breadcrumb-item.active {
+    color: #fff;
+    font-weight: 600;
+}
+
+.menu-pagination {
+    margin-top: 2.5rem;
+}
+
+.menu-pagination .page-link {
+    color: #2c1c13;
+    border-radius: 50px;
+    margin: 0 4px;
+    min-width: 40px;
+    text-align: center;
+    border: 1px solid rgba(44, 28, 19, 0.2);
+}
+
+.menu-pagination .page-item.active .page-link {
+    background: #ffb03b;
+    border-color: #ffb03b;
+    color: #fff;
+}
+
+.menu-pagination .page-item.disabled .page-link {
+    color: #aaa;
+    border-color: rgba(0, 0, 0, 0.1);
+}
+</style>
+
+<section id="menu" class="menu section">
+  <div class="container section-title" data-aos="fade-up">
+    <h2>@L["Ui.Menu2"]</h2>
+
+  </div>
+
+  <div class="container isotope-layout" data-default-filter="*" data-layout="masonry" data-sort="original-order">
+    <div class="row" data-aos="fade-up" data-aos-delay="100">
+      <div class="col-lg-12 d-flex justify-content-center">
+        <ul class="menu-filters isotope-filters">
+          <li data-filter="*" class="filter-active">All</li>
+
+          @if (categories != null && categories.Any())
+          {
+              foreach (var category in categories)
+              {
+                  <li data-filter=".filter-@category.Alias">@L.Category(category.Title)</li>
+              }
+          }
+          else
+          {
+              <li>@L["Ui.NoCategory"]</li>
+          }
+        </ul>
+      </div>
+    </div>
+
+        <div class="row isotope-container" data-aos="fade-up" data-aos-delay="200">
+            @if (pagedItems.Any())
+      {
+                    foreach (var item in pagedItems)
+          {
+              var alias = item.Category?.Alias ?? "misc";
+              string sUrl = $"/menu/{item.Alias}-{item.IdMenuItem}.html";
+              <div class="col-lg-6 menu-item isotope-item filter-@alias">
+                  <img src="@Url.Content(item.Image)" class="menu-img" alt="@item.Title">
+                  <div class="menu-content">
+                      <a href="@sUrl">@item.Title</a>
+                      <span>
+                          @if (item.PriceSale.HasValue && item.PriceSale.Value > 0)
+                          {
+                              <span style="text-decoration:line-through; color:#888;">@item.Price.ToString("N0") VNĐ</span>
+                              <span style="color:#ff5722; font-weight:bold; margin-left:8px;">@item.PriceSale.Value.ToString("N0") VNĐ</span>
+                          }
+                          else
+                          {
+                              <span style="color:#ff5722; font-weight:bold;">@item.Price.ToString("N0") VNĐ</span>
+                          }
+                      </span>
+                  </div>
+                  <div class="menu-ingredients">
+                      @item.Description
+                  </div>
+              </div>
+          }
+      }
+      else
+      {
+          <div class="col-12 text-center py-5">
+              <p class="text-muted mb-0">@L["Ui.ThereAreNoDishesToDisplay"]</p>
+          </div>
+      }
+    </div>
+
+    @if (paginationModel.TotalPages > 1)
+    {
+        <nav class="menu-pagination" aria-label="@L["Ui.MenuPagination"]">
+            <ul class="pagination justify-content-center flex-wrap">
+                <li class="page-item @(paginationModel.HasPreviousPage ? string.Empty : "disabled")">
+                    <a class="page-link" asp-action="Index" asp-route-page="@(paginationModel.HasPreviousPage ? paginationModel.CurrentPage - 1 : 1)" aria-label="@L["Ui.PreviousPage"]">&laquo;</a>
+                </li>
+                @for (var i = 1; i <= paginationModel.TotalPages; i++)
+                {
+                    <li class="page-item @(i == paginationModel.CurrentPage ? "active" : string.Empty)">
+                        <a class="page-link" asp-action="Index" asp-route-page="@i">@i</a>
+                    </li>
+                }
+                <li class="page-item @(paginationModel.HasNextPage ? string.Empty : "disabled")">
+                    <a class="page-link" asp-action="Index" asp-route-page="@(paginationModel.HasNextPage ? paginationModel.CurrentPage + 1 : paginationModel.TotalPages)" aria-label="@L["Ui.NextPage"]">&raquo;</a>
+                </li>
+            </ul>
+        </nav>
+    }
+  </div>
+</section>

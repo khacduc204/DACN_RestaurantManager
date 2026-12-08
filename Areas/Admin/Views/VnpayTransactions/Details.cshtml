@@ -1,0 +1,38 @@
+@model KD_Restaurant.ViewModels.VnpayAdminDetail
+@{ViewData["Title"]="Chi tiết VNPAY";var p=Model.Row.Payment;}
+<div class="pagetitle"><h1>VNPAY · Order #@p.IdOrder</h1></div>
+<a asp-action="Index" class="btn btn-outline-secondary mb-3">Danh sách giao dịch</a>
+@if(Model.IsDelivery){<a asp-controller="Delivery" asp-action="Details" asp-route-id="@p.IdOrder" class="btn btn-outline-primary mb-3">Đơn giao hàng · thanh toán</a>}
+else if(await Access.RouteAsync(User,"PaymentLedger","Index")){
+    <a asp-controller="PaymentLedger" asp-action="Index" asp-route-orderId="@p.IdOrder" class="btn btn-outline-primary mb-3">Các khoản thu · số còn lại · điều chỉnh Cash/chuyển khoản</a>
+}
+@if(TempData["VnpayNotice"] is string notice){<p class="alert alert-info" role="status">@notice</p>}
+<div class="card"><div class="card-body pt-3"><dl class="row">
+<dt class="col-md-3">Khách / Chi nhánh</dt><dd class="col-md-9">@Model.Row.Customer / @Model.Row.Branch</dd>
+<dt class="col-md-3">TxnRef / TransactionNo</dt><dd class="col-md-9 text-break">@p.TxnRef / @p.TransactionNo</dd>
+<dt class="col-md-3">Receipt gốc / Trạng thái</dt><dd class="col-md-9 text-break">@p.OrderPaymentId / @p.State / @p.ReviewReason</dd>
+<dt class="col-md-3">Số tiền đã thu</dt><dd class="col-md-9">@(Model.Row.CapturedVerified?p.Amount.ToString("N0"):"Chưa xác minh thu thành công") đ</dd>
+<dt class="col-md-3">Giữ chỗ / Đã hoàn / Còn hoàn</dt><dd class="col-md-9">@(Model.Row.Balance==null?(Model.RefundSchemaReady?"Chưa có khoản thu thành công đã xác minh để tính hạn mức hoàn":"Chưa xác minh schema"):$"{Model.Row.Balance.Held:N0} / {Model.Row.Balance.Refunded:N0} / {Model.Row.Balance.Available:N0}") đ</dd>
+@if(Model.IsDelivery){var allocation=KD_Restaurant.Utilities.DeliveryRefundAllocation.Calculate(p.Amount,Model.DeliveryFee,Model.Row.Balance?.Refunded??0);<dt class="col-md-3">Hoàn thành công: tiền món / phí giao</dt><dd class="col-md-9">@allocation.Goods.ToString("N0") / @allocation.Fee.ToString("N0") đ. Phân bổ tiền món trước, phí giao sau; chỉ tính Refund thành công đã xác minh. Pending/Unknown vẫn giữ hạn mức.</dd>}
+</dl>
+@if(Model.CanQuery){<form asp-action="Query" method="post" asp-antiforgery="true"><input type="hidden" name="id" value="@p.Id" /><button class="btn btn-primary">QueryDR — kiểm tra tại VNPAY</button></form>}
+<p class="text-muted mt-3">QueryDR giao dịch thanh toán không xác nhận thay cho kết quả hoàn tiền. Timeout/Unknown không được tự gửi lại Refund.</p>
+</div></div>
+@if(Model.CanRefund){
+<div class="card"><div class="card-body pt-3"><h2 class="h5">Yêu cầu hoàn VNPAY</h2>
+<form asp-action="Refund" method="post" asp-antiforgery="true">
+<input type="hidden" name="id" value="@p.Id" /><input type="hidden" name="requestKey" value="@Guid.NewGuid()" />
+<div class="row g-3"><div class="col-md-4"><label class="form-label">Loại hoàn<select class="form-select" name="full"><option value="false">Một phần (03)</option>@if(Model.Row.Balance?.Available==p.Amount){<option value="true">Toàn phần (02)</option>}</select></label></div>
+<div class="col-md-4"><label class="form-label">Số tiền một phần (VND)<input class="form-control" type="number" min="1" max="@Model.Row.Balance?.Available" step="1" name="amount" /></label></div>
+<div class="col-12"><label class="form-label w-100">Lý do (5–500 ký tự)<textarea class="form-control" name="reason" minlength="5" maxlength="500" required></textarea></label></div>
+<div class="col-12"><label><input type="checkbox" name="confirmed" value="true" required /> Tôi xác nhận yêu cầu hoàn tiền Sandbox. Pending/Unknown chưa phải đã hoàn.</label></div>
+<div class="col-12"><button class="btn btn-danger">Xác nhận gửi yêu cầu hoàn</button></div></div></form></div></div>
+}else{<p class="alert alert-warning">@Model.RefundNotice</p>}
+<div class="card"><div class="card-body pt-3"><h2 class="h5">Lịch sử yêu cầu hoàn</h2><div class="table-responsive"><table class="table"><thead><tr><th>RequestId</th><th>Loại / Số tiền</th><th>Trạng thái / Mã</th><th>Người / UTC</th><th>Lý do</th></tr></thead><tbody>
+@foreach(var r in Model.Refunds){<tr><td class="text-break">@r.RequestId</td><td>@r.TransactionType / @r.Amount.ToString("N0")</td><td>@r.State / @r.ResponseCode / @r.TransactionStatus</td><td>#@r.ActorId / @r.CreatedAtUtc.ToString("dd/MM/yyyy HH:mm:ss")</td><td>@r.Reason</td></tr>}
+@if(Model.Refunds.Count==0){<tr><td colspan="5">@(!Model.RefundSchemaReady?"Schema chưa sẵn sàng — chưa xác minh được lịch sử.":"Chưa có yêu cầu hoàn.")</td></tr>}
+</tbody></table></div><h3 class="h6">Audit / bút toán đối ứng</h3><ul>@foreach(var a in Model.Audit){<li>@a.RecordedAtUtc.ToString("O") · @a.Outcome · @a.AmountDelta.ToString("N0") đ · request @a.RefundId</li>}</ul>
+<h3 class="h6">Bằng chứng thanh toán · IPN / QueryDR / Return SandboxDemo</h3>
+<p class="small text-muted">QUERYDR_ và SANDBOX_RETURN_ phân biệt nguồn bằng chứng; Return demo không phải IPN.</p>
+<ul>@foreach(var e in Model.Events){<li>@e.ReceivedAtUtc.ToString("O") · @e.Outcome · @e.ResponseCode / @e.TransactionStatus</li>}</ul>
+</div></div>

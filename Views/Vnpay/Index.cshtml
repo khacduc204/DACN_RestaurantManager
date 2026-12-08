@@ -1,0 +1,45 @@
+﻿@model KD_Restaurant.Services.VnpayCustomerState
+@{ViewData["Title"]=L.Message("Thanh toán VNPAY");}
+<link rel="stylesheet" href="~/assets/css/booking-domain.css" asp-append-version="true"/><link rel="stylesheet" href="~/assets/css/booking-customer-pages.css" asp-append-version="true"/>
+<section class="container booking-domain kd-booking-page">
+    <h1>@L.Get("Payment.OrderTitle", Model.OrderId)</h1>
+    @if(Model.IsDelivery){<a asp-controller="Delivery" asp-action="Details" asp-route-id="@Model.OrderId" class="btn btn-outline-secondary mb-3">@L["Ui.BackToDeliveryOrder"]</a>}
+    else{<a asp-controller="Cart" asp-action="BookingCheckout" asp-route-id="@Model.OrderId" data-booking-checkout-back class="btn btn-outline-secondary mb-3">@L["Ui.ContinueToCheckout"]</a>}
+    @if(TempData["VnpayError"] is string error){<div class="alert alert-warning" role="alert">@L.Message(error)</div>}
+    <div class="booking-panel"><h2 class="h5">VNPAY Sandbox</h2><p>@L["Ui.TotalObligationAtAgreedSellingPrices"] <strong>@Model.Payable.ToString("N0") ₫</strong></p><p>@L.Message(Model.Message)</p>
+    @if(Model.CanStart){
+        <form asp-controller="Vnpay" asp-action="Start" method="post" asp-antiforgery="true" id="vnpay-start">
+            <input type="hidden" name="orderId" value="@Model.OrderId" /><input type="hidden" name="requestKey" value="@Guid.NewGuid()" />
+            <p>@L["Ui.PayTheEntireOrderTheAmountCannotBeChanged"]</p>
+            @if(ViewData["SandboxDemo"] is true){<p class="small text-muted">@L["Ui.SandboxDemoIsEnabledTheServerMayAlsoVerifyA"]</p>}
+            <button type="submit" class="btn btn-primary">@L["Ui.ContinueToVNPAY"]</button>
+        </form>
+    }
+    </div>
+    <div class="table-responsive"><table class="table"><caption>@L["Ui.VNPAYRequestHistoryForThisOrder"]</caption><thead><tr><th>@L["Ui.RequestReference"]</th><th>@L["Ui.Amount"]</th><th>@L["Ui.Status"]</th><th>@L["Ui.TimeUTC7"]</th></tr></thead><tbody>
+    @foreach(var attempt in Model.Attempts){<tr><td class="text-break">@attempt.TxnRef</td><td>@attempt.Amount.ToString("N0") ₫</td><td>@(attempt.ReviewReason!=null?"Cần nhà hàng kiểm tra":attempt.State switch{KD_Restaurant.Models.VnpayState.Succeeded=>"Đã xác minh tại máy chủ và hoàn tất",KD_Restaurant.Models.VnpayState.Failed=>"Không thành công",KD_Restaurant.Models.VnpayState.Expired=>"Hết hạn theo kết quả cổng thanh toán",KD_Restaurant.Models.VnpayState.NeedsReview=>"Cần nhà hàng kiểm tra",_=>L.Message("Đang chờ xác nhận")})</td><td>@KD_Restaurant.Services.PromotionCatalogService.ToLocal(attempt.CreatedAtUtc).ToString("dd/MM/yyyy HH:mm:ss")</td></tr>}
+    @if(Model.Attempts.Count==0){<tr><td colspan="4">@L["Ui.NoRequestsYet"]</td></tr>}
+    </tbody></table></div>
+    <p class="text-muted">@L["Ui.IfTheOutcomeIsUnclearDoNotCreateAnother"]</p>
+    <a asp-action="Index" asp-route-orderId="@Model.OrderId" class="btn btn-outline-primary">@L["Ui.RefreshStatus"]</a>
+    @if(Model.IsDelivery&&ViewData["SandboxDemo"] is true&&!Model.CanStart&&Model.Attempts.Any(a=>a.State is KD_Restaurant.Models.VnpayState.Pending or KD_Restaurant.Models.VnpayState.NeedsReview))
+    {
+        <div class="booking-panel mt-3"><h2 class="h5">@L["Ui.RecoverSandboxDemoReturnResult"]</h2>
+        <p>@L["Ui.ReopenURL"] <strong>/Vnpay/Return</strong> @L["Payment.OriginalReturn"]</p>
+        <p>@L["Ui.WithoutTheOriginalURLKeepPendingAndAskThe"]</p>
+        <form asp-action="RecoverSandboxReturn" method="post" asp-antiforgery="true"><input name="orderId" value="@Model.OrderId" type="hidden"/>
+        <label class="form-label" for="sandbox-return-url">@L["Ui.OriginalReturnURLEnterOnlyHere"]</label><input id="sandbox-return-url" name="returnUrl" type="password" autocomplete="off" maxlength="8192" required class="form-control mb-3"/>
+        <button class="btn btn-outline-primary">@L["Ui.VerifySandboxReturnAgain"]</button></form></div>
+    }
+    @if(!Model.IsDelivery&&Model.CanStart && Model.Attempts.Count>0){<a asp-area="" asp-controller="Cart" asp-action="Checkout" asp-route-id="@Model.OrderId" class="btn btn-outline-secondary">@L["Ui.ChooseAnotherMethodPayAtTheRestaurant"]</a>}
+    <p class="d-none mt-3" id="vnpay-progress" role="status">@L["Ui.PreparingToRedirectToThePaymentGatewayDoNot"]</p>
+</section>
+    @foreach(var attempt in Model.Attempts.Where(a=>a.State is KD_Restaurant.Models.VnpayState.Created or KD_Restaurant.Models.VnpayState.Pending))
+    {
+        <form asp-controller="Vnpay" asp-action="Query" method="post" asp-antiforgery="true" class="vnpay-query">
+            <input type="hidden" name="txnRef" value="@attempt.TxnRef" />
+            <button type="submit" class="btn btn-outline-primary">@L["Ui.CheckPendingTransaction"]</button>
+            <p class="query-status" role="status" aria-live="polite"></p>
+        </form>
+    }
+@section Scripts{<script src="~/assets/js/vnpay-payment.js" asp-append-version="true"></script><script src="~/assets/js/vnpay-query.js" asp-append-version="true"></script>}

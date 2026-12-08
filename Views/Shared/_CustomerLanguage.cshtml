@@ -1,0 +1,7 @@
+﻿<form action="/Language/Set" method="post" class="kd-language-switch" data-kd-language aria-label="@L["Language.Label"]">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="returnUrl" value="@(Context.Request.PathBase + Context.Request.Path + Context.Request.QueryString)" />
+    <button type="submit" name="culture" value="vi-VN" lang="vi" aria-pressed="@(L.Language == "vi-VN" ? "true" : "false")">VI</button>
+    <span aria-hidden="true">/</span>
+    <button type="submit" name="culture" value="en-US" lang="en" aria-pressed="@(L.Language == "en-US" ? "true" : "false")">EN</button>
+</form>

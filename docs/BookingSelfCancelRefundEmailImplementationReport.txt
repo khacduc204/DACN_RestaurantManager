@@ -1,0 +1,112 @@
+﻿BOOKING SELF-CANCEL / REFUND DEMO / EMAIL OUTBOX — IMPLEMENTATION
+Ngày 30/11/2026 (Asia/Bangkok)
+Trạng thái: DATABASE COMMITTED / SOURCE IMPLEMENTED / RELEASE BUILD & FOCUSED TESTS PASS.
+PRODUCTION APPLICATION CHƯA PUBLISH HOẶC RESTART TRONG NHIỆM VỤ NÀY.
+
+1. PHẠM VI THỰC TẾ
+Đã triển khai đúng 3 bảng mới trên KHACDUC204\SQLEXPRESS / KD_Restaurant sau backup xác minh. Không ALTER bảng nghiệp vụ hiện hữu, không backfill, không ghi migration history, không chạy Migration/EnsureCreated/Seeder trên database thật.
+Sau DDL, triển khai source và test bằng LocalDB riêng. Không tự tạo Booking/Order/Payment thật, không gửi email thật, không gọi MoMo/refund API. Các cấu hình thanh toán và Seeder hiện có không đổi.
+
+2. BACKUP
+File:
+C:\Program Files\Microsoft SQL Server\MSSQL16.SQLEXPRESS\MSSQL\Backup\KD_Restaurant_Pre_BookingSelfCancel_20261129_171336_915_72bc25b00b854996901bc7274adfa694.bak
+Thời gian server địa phương: 30/11/2026 00:13:37; bắt đầu UTC 2026-11-29T17:13:36.9159009.
+Dung lượng file: 16.540.160 byte. Full COPY_ONLY, CHECKSUM; VERIFYONLY WITH CHECKSUM PASS. Tên GUID/timestamp mới, kiểm tra file chưa tồn tại, NOINIT/NOFORMAT; không ghi đè backup cũ.
+Bằng chứng: docs/BookingSelfCancelBackup.json. Helper đã chạy: docs/deployment/BackupBeforeBookingSelfCancel.ps1; không replay hoặc ghi đè bằng chứng.
+
+3. DDL ĐÃ CHẠY VÀ HẬU KIỂM
+Script nguyên vẹn: docs/sql/KD_Restaurant_BookingSelfCancel_Outbox.sql
+SHA-256: 9CF8BB57D9A835C1B3A3605C8195FA966C1B8BAFFCAE69AB1C7F4920221800C7
+COMMIT UTC: 2026-11-29T17:14:36.9031488, tức 30/11/2026 00:14:36 giờ Việt Nam.
+Script chỉ CREATE:
+- dbo.tblBookingConfirmation: 4 cột, PK BookingId; FK Booking/Table/User NO ACTION; 2 index phụ.
+- dbo.tblBookingRefundRequest: 14 cột; PK Guid, UNIQUE MomoPaymentId; 4 FK NO ACTION; 4 CHECK Amount/Source/Status/Processing; 2 index phụ. Source chỉ 1 (Customer) hoặc 3 (LateReceipt); GuestGrantFingerprint luôn NULL theo CHECK giai đoạn này.
+- dbo.tblBookingEmailOutbox: 14 cột; PK Guid, UNIQUE BookingId+EventType; FK Booking NO ACTION; 4 CHECK Event/Status/Attempts/Sent; 1 index phụ.
+Tổng: 32 cột, 8 FK, 8 CHECK, 3 PK, 2 UNIQUE, 5 secondary index. Không DEFAULT giả hoặc dữ liệu mẫu.
+Transaction duy nhất với XACT_ABORT ON, TRY/CATCH rollback, server/database ONLINE/READ_WRITE và @@TRANCOUNT=0 guard, kiểm loại/PK tham chiếu, chặn đối tượng đã tồn tại, kiểm DDL trigger. Shared table locks trong transaction giữ bằng chứng dữ liệu ổn định; row/data hashes được so sánh trước COMMIT.
+Metadata độc lập sau COMMIT đã kiểm datatype/length/precision/scale/nullability/default, PK/FK/UNIQUE/index và CHECK definitions. Database vẫn ONLINE. Cả 3 bảng đều 0 dòng.
+Bằng chứng đầy đủ tại docs/sql/BookingSelfCancelDeployment.json, BookingSelfCancelPostflight.json, BookingSelfCancelFinalVerification.json.
+Hash toàn bộ Booking/Order/OrderDetail/Payment/bàn và migration history trước/sau cùng giá trị. Vì hash toàn bảng Order/Payment không đổi, Order 3043 và 4043 cùng payment liên quan không bị sửa. Không xóa lịch sử.
+High-watermark legacy khi DDL commit: MAX(IdBooking)=4059. Không ghi mốc này vào bất kỳ bảng nghiệp vụ nào.
+
+4. SOURCE MỚI / SỬA
+Tạo:
+- Models/BookingWorkflow.cs: 3 entity và enum refund/email, không có trạng thái “ngân hàng đã hoàn tiền”.
+- Models/KDContext.BookingWorkflow.cs: DbSet, keys, types, CHECK/FK/index mappings khớp DDL. Custom FK-index convention chỉ loại 2 index requester/processor không được phê duyệt trên refund entity; convention của các entity khác giữ nguyên.
+- Options/BookingWorkflowOptions.cs: gate self-cancel/legacy, worker và giới hạn gửi.
+- Services/BookingWorkflowJournal.cs: confirmation/refund/outbox atomic, canonical receipt, template encode HTML.
+- Services/BookingSelfCancellationService.cs: ownership, trạng thái, tài chính, customer cancel và idempotency.
+- Services/BookingEmailDispatcher.cs: worker/claim/lease/timeout/send outcome/resend.
+- ViewModels/BookingWorkflowViewModel.cs.
+- Areas/Admin/Controllers/BookingWorkflowController.cs, Areas/Admin/Views/BookingWorkflow/Index.cshtml.
+- Views/Reservations/_SelfCancel.cshtml.
+- Tests/BookingWorkflowChecks/BookingWorkflowChecks.csproj, Program.cs, HttpChecks.cs.
+Sửa:
+- Models/KDContext.cs: gọi cấu hình workflow mới; không sửa migration/snapshot cũ.
+- Program.cs: đăng ký options, journal/cancel/dispatcher và BackgroundService.
+- Security/PermissionCatalog.cs: module BookingWorkflow dùng booking.manage; RetryEmail cần .confirm, ProcessRefund cần .adjust; không tạo grant cho tài khoản/Role.
+- Controllers/ReservationsController.cs: POST Authorize/AntiForgery self-cancel; GET own-scoped confirmation/payment/refund/eligibility.
+- ViewModels/BookingReadViewModels.cs; Views/Reservations/Index.cshtml, Details.cshtml.
+- Areas/Admin/Controllers/BookingsController.cs: AssignTable journal/outbox cùng transaction; Admin Cancel ghi cancellation outbox, không gọi SMTP trực tiếp.
+- Areas/Admin/Controllers/TablesController.cs: lock Booking -> table, không gỡ IdTable của Booking active bằng đổi trạng thái bàn.
+- Areas/Admin/Views/Bookings/Details.cshtml: link own branch-scoped workflow, không thêm menu đối soát MoMo.
+- Services/IEmailSender.cs, SmtpEmailSender.cs: kết quả SMTP Sent/Failed/NeedsReview; stable Message-ID theo Outbox ID; không nuốt lỗi để giả Sent.
+- Services/IBookingNotificationService.cs, BookingNotificationService.cs: facade enqueue-only, kết quả gửi thật nằm ở Outbox.
+- Services/MomoSettlementService.cs: giữ HMAC/validation/ReturnURL; Booking lock trước Order khi apply/review và hook LateReceipt refund sau biên nhận thật.
+- Services/BookingFinancialEvidence.cs, BookingOrderGuards.cs: nhận diện cancellation khách có audit khớp, giữ Pending/receipt thật; không dùng ngoại lệ hardcode 3043 cho các đơn khác.
+Không sửa appsettings, cờ MoMo, Seeder, migration hoặc __EFMigrationsHistory trong nhiệm vụ này. Các thay đổi báo cáo/cost từ nhiệm vụ trước không thuộc danh sách này.
+
+5. LUỒNG NGHIỆP VỤ
+AssignTable: khóa Booking trước, kiểm branch/quyền/bàn/xung đột; lần đầu chưa có bàn/journal ghi confirmation + email event trong cùng transaction. Repeated request hoặc chuyển bàn không ghi lại confirmation. Booking lịch sử đã có bàn nhưng không journal được giữ nguyên tình trạng thiếu bằng chứng, không tạo timestamp “lần đầu” giả khi gửi lại request/chuyển bàn.
+Guest không tự hủy. Customer đăng nhập dùng BookingAccess.Own, account/customer active. Browser chỉ gửi BookingId; không nhận User/branch/PaymentId/amount để quyết định ghi dữ liệu.
+Self-cancel chỉ Reserved active, không IdTable/confirmation/service clock/cancellation, PrePayment=0, branch active, vượt gate legacy được cấu hình. Assigned trả lời liên hệ nhà hàng. Có dấu bàn nhưng thiếu journal cũng bị chặn.
+POST transaction Serializable khóa Booking -> Orders -> card khi cần; đọc trạng thái/owner/receipt mới nhất. Cancel đồng thời Assign dùng cùng Booking gate. Request hủy lặp chỉ đọc lại đúng audit của chính người đó; không tạo audit/outbox/refund mới.
+- Không có payment hoặc failed cuối cùng đã xác minh: Void Order chưa thanh toán với audit thật, hủy Booking; không refund.
+- Pending thuần: giữ nguyên Payment Pending, không refund; Void Order chưa Paid + Booking audit. Không release promotion hold khi MoMo vẫn có nghĩa vụ. Không cộng/trừ/hoàn điểm.
+- Succeeded có settlement/invariant/points evidence hợp lệ: giữ Order Paid/Payment, tạo PendingDemo theo Amount receipt, không sửa PaymentTime/TotalCost/điểm hoặc doanh thu đã thu.
+- PaymentReceived/NeedsReview: chỉ tạo yêu cầu khi receipt khớp đầy đủ và không trùng; mâu thuẫn bị chặn.
+Canonical PartnerCode+TransId và UNIQUE MomoPaymentId ngăn refund trùng; không hỗ trợ nhiều refund một phần trong MVP. Số tiền đọc từ receipt, không nhận amount từ browser.
+Receipt đến muộn: gateway xác thực như cũ -> durable PaymentReceived -> IsClosed chặn áp dụng -> NeedsReview. Với self-cancellation audit đúng, tạo đúng một LateReceipt refund request; không mở Booking/Paid/cộng điểm. Order 3043/4043 được loại khỏi hook tạo refund mới.
+Chưa hoàn tiền thật: ProcessedDemo chỉ là nhân viên có quyền ghi nhận đã xử lý quy trình demo, có actor/time/note. Không cập nhật Payment hoặc gọi API ngân hàng. Reporting không tự trừ doanh thu chỉ vì PendingDemo.
+
+6. EMAIL / RETRY
+Outbox event UNIQUE BookingId+EventType; retry dùng cùng ID. Worker claim dưới Booking lock + outbox row lock, chuyển Sending trước khi gọi sender ngoài transaction; lease 3 phút, timeout clamp 5–120 giây, tối đa 1–5 attempts (mặc định 3).
+Sent chỉ sau sender xác nhận thành công. SMTP thiếu cấu hình/địa chỉ sai/rejection chắc chắn -> Failed; timeout/network/không xác định -> NeedsReview. Sending hết lease cũng NeedsReview. Không tự retry Failed/NeedsReview vô hạn: retry thủ công có quyền và bounded attempts. NeedsReview phải xác nhận rõ rủi ro giao trùng; Sent không được gửi lại qua endpoint này.
+Confirmation còn chờ bị Suppressed nếu Booking hủy hoặc bàn hiện tại không còn khớp confirmation đầu. Nếu SMTP đã bắt đầu gửi trước một cancellation đồng thời, không thể thu hồi email đang trên đường; lưu trạng thái thực tế. Không hứa exactly-once delivery ở SMTP.
+Message-ID ổn định <booking-{OutboxGuid}@kd-restaurant.local>; nhà cung cấp có thể không deduplicate. Chết sau SMTP nhận nhưng trước lưu Sent -> NeedsReview/manual check, không gửi lặp tự động.
+HTML encode tên/note/chi nhánh/bàn. Email hủy chỉ nói đã có refund demo khi request thực sự nằm trong transaction; Pending thuần không nói đã hoàn tiền. Customer UI hiển thị rõ request demo không chứng minh ngân hàng đã chuyển tiền. Log không chứa password/token/body.
+
+7. KIỂM THỬ VÀ BUILD
+Build cuối: dotnet build Tests/BookingWorkflowChecks/BookingWorkflowChecks.csproj -c Release --no-restore.
+Main project và runner Release PASS: 0 warning, 0 error.
+Model-only check PASS: đúng 5 index phụ, không kết nối database.
+Runner SQL/HTTP cuối PASS 53 checks, fixture riêng:
+KD_BookingWorkflow_Test_2973b222ea7440ca840916861cd7f5b1 trên (localdb)\MSSQLLocalDB.
+Không lấy connection string Production cho test. Tạo database test mới bằng tên GUID và GenerateCreateScript trên fixture, không Migrate/EnsureCreated hoặc Seeder. Giữ fixture lại; các fixture debug trước cũng không bị xóa.
+Các nhóm đã chạy:
+- Ownership, anonymous, GET bị từ chối, POST thiếu CSRF bị 400, CSRF đúng/khác owner bị 404, owner POST thành công, Customer bị 403 tại admin workflow/resend.
+- Legacy, Serving/Finished/Cancelled, có bàn thiếu journal và Booking confirmed đều bị chặn đúng.
+- Pending giữ nguyên không refund, failed cuối cùng không refund, paid giữ receipt/order và một refund PendingDemo, receipt mâu thuẫn bị chặn.
+- Callback giả đã xác thực trong fixture: receipt thành NeedsReview, LateReceipt đúng một lần, replay không duplicate, không points/reopen.
+- AssignTable lặp không duplicate confirmation/email; HTML encode.
+- Hai request Cancel đồng thời chỉ có một audit/email; AssignTable vs Cancel cạnh tranh SQL chỉ một bên thắng.
+- SQL rollback confirmation/outbox/assignment và refund/outbox/cancellation cùng transaction.
+- Fake sender Sent/Failed/NeedsReview; SMTP lỗi không undo Booking, Sent resend denied, unknown cần acknowledgement, attempt limit.
+- Model index count khớp SQL đã duyệt.
+Chỉ fake/capture sender và fake provider trong fixture: không SMTP thật, không API MoMo/refund thật. Không chạy toàn bộ regression hoặc Chrome suite.
+Các assertion metadata không thay thế HTTP test: riêng AntiForgery/ownership đã có test HTTP thực ở host cổng ngẫu nhiên riêng, không truy cập cổng 5123. Build Razor đạt, nhưng chưa nghiệm thu browser thật cho màn mới, chưa test SMTP thật.
+Git diff --check: PASS; thông báo LF/CRLF của Git không phải lỗi whitespace.
+Các lỗi fixture/mapping phát hiện trong lượt đầu (identity seed rơi mốc legacy, bàn test còn bị fixture khác giữ, convention index) đã được sửa và rerun đến PASS; không nới guard tài chính để làm test đạt.
+
+8. HẬU KIỂM PRODUCTION / GIỚI HẠN / KÍCH HOẠT RIÊNG
+SELECT cuối: đúng database ONLINE; 3 bảng mới còn 0 dòng; hash toàn bộ Booking/Order/OrderDetail/Payment/bàn/history vẫn khớp trước DDL. Order 3043/4043 không bị sửa. Không có migration mới hoặc DML nghiệp vụ trên database thật.
+App trên cổng 5123 thực tế là PID 30588 khi kiểm tra (PID 15940 trong prompt là lịch sử). Không kill/restart process nào, không dotnet run port 5123, không ghi đè thư mục publish. Build output Release trên source không đồng nghĩa ứng dụng Production đã đổi.
+BookingWorkflowOptions mặc định SelfCancelEnabled=false và OutboxWorkerEnabled=false; không thay cấu hình runtime. Đây là khóa kích hoạt tách biệt với schema deployment, không phải đã bật tính năng cho người dùng thật.
+Trước lần publish/restart được phê duyệt riêng:
+1) SELECT lại MAX(IdBooking) ngay trước cutover; đặt BookingWorkflow:LegacyBookingHighWatermark bằng mốc thực tế để mọi Booking do bản cũ tạo đều fail closed. Mốc DDL 4059 chỉ là bằng chứng tại thời điểm đó, không tự tái dùng nếu đã có Booking mới.
+2) Triển khai gói source mới với BookingWorkflow:SelfCancelEnabled=true và mốc đã xác nhận. Guest vẫn không có quyền. Không sửa dữ liệu legacy để vượt gate.
+3) Chỉ bật BookingWorkflow:OutboxWorkerEnabled=true khi chủ hệ thống đồng ý vận hành gửi email thật và đã kiểm tra SMTP secrets. Giữ MaxEmailAttempts=3/EmailTimeoutSeconds=30 hoặc giới hạn được duyệt. Không đổi MoMo/Seeder/PaymentDemo.
+4) Kiểm tra phân quyền .confirm/.adjust và branch scope theo tài khoản thực tế; không tự cấp grant khi thiếu quyền.
+5) Nghiệm thu browser bằng tài khoản thật/dữ liệu được cho phép. Không tạo giao dịch thật chỉ để smoke test.
+Hạn chế: chưa test SMTP thật; chưa test browser thật/responsive cho màn workflow mới; trạng thái gửi không có guarantee exactly-once; không hỗ trợ guest hoặc refund một phần; không backfill confirmation/cost/điểm/refund cũ. Các test branch scope cho POST admin màn mới chưa phủ mọi vai trò/chi nhánh; source dùng AccessControl + BookingBranchAccess, Customer đã bị test từ chối. Cần kiểm tra tập trung bằng tài khoản thực sau cutover.
+Không có việc cần tự thay schema thêm. Chờ phê duyệt riêng cho publish/restart/kích hoạt ứng dụng, không thực hiện trong lượt này.

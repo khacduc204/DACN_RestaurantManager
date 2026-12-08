@@ -1,0 +1,16 @@
+@model KD_Restaurant.ViewModels.ComboForm
+@{ ViewData["Title"]=Model.Id==0?"Thêm Combo":"Sửa Combo"; }
+<div class="pagetitle"><h1>@ViewData["Title"]</h1></div>
+@if(TempData["ComboNotice"] is string notice){<div class="alert alert-warning">@notice</div>}
+<form asp-action="Save" method="post" enctype="multipart/form-data" class="card"><div class="card-body pt-3">
+<div asp-validation-summary="All" class="text-danger"></div><input asp-for="Id" type="hidden"/><input asp-for="RowVersion" type="hidden"/>
+<div class="row g-3"><div class="col-md-8"><label asp-for="Name">Tên Combo</label><input asp-for="Name" class="form-control" required maxlength="200"/></div><div class="col-md-4"><label asp-for="Price">Giá bán Combo (đ)</label><input asp-for="Price" class="form-control" min="1" required/></div>
+<div class="col-12"><label asp-for="Description">Mô tả</label><textarea asp-for="Description" class="form-control" maxlength="1000"></textarea></div>
+<div class="col-md-6"><label asp-for="OrderTypeScope">Hình thức phục vụ</label><select asp-for="OrderTypeScope" class="form-select"><option value="1">Chỉ ăn tại nhà hàng (đặt bàn / khách trực tiếp)</option><option value="2">Chỉ giao hàng</option><option value="3">Nhà hàng và giao hàng</option></select><span asp-validation-for="OrderTypeScope" class="text-danger"></span><small>Độc lập với phạm vi chi nhánh bên dưới. Không sửa đơn đã tạo.</small></div>
+<div class="col-md-6"><label>Hình ảnh</label><input type="file" name="imageFile" class="form-control" accept=".png,.jpg,.jpeg,.webp"/>@if(!string.IsNullOrEmpty(Model.Image)){<img src="@Model.Image" alt="Ảnh Combo" width="120"/>}</div>
+<div class="col-md-6"><label class="d-block"><input asp-for="IsActive"/> Đang bán</label><label><input asp-for="ApplyToAllBranches"/> Toàn chuỗi (bỏ chọn để dùng danh sách bên dưới)</label></div>
+<div class="col-12">@foreach(var b in Model.Branches){<label class="me-3"><input type="checkbox" name="BranchIds" value="@b.IdBranch" checked="@Model.BranchIds.Contains(b.IdBranch)"/> @b.BranchName</label>}</div></div>
+<h2 class="h5 mt-4">Món thành phần</h2><p class="text-muted">Nhập 0 nếu không chọn. Thành phần cố định, không tính thêm giá món khi bán.</p>
+<div class="table-responsive"><table class="table"><thead><tr><th>Món</th><th>Số lượng trong 1 Combo</th></tr></thead><tbody>
+@for(var i=0;i<Model.Menu.Count;i++){var m=Model.Menu[i];var qty=Model.Items.FirstOrDefault(x=>x.IdMenuItem==m.IdMenuItem)?.Quantity??0;<tr><td>@m.Title @(!m.IsActive?"(Ngừng bán)":"")<input type="hidden" name="Items[@i].IdMenuItem" value="@m.IdMenuItem"/></td><td><input type="number" min="0" name="Items[@i].Quantity" value="@qty" class="form-control"/></td></tr>}
+</tbody></table></div><button class="btn btn-primary">Lưu Combo</button> <a asp-action="Index" class="btn btn-outline-secondary">Quay lại</a></div></form>

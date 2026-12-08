@@ -1,0 +1,84 @@
+/* Opt-in only: customer Booking pages and the shared VNPAY Return view. */
+body:has(.kd-booking-page) {
+    --kd-header-clearance: 148px;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100dvh;
+    background: #211e19;
+}
+body:has(.kd-booking-page) > .main {
+    flex: 1 0 auto;
+    width: 100%;
+    padding-top: var(--kd-header-clearance);
+    background-color: #f6f5f2;
+    background-clip: content-box;
+}
+body:has(.kd-booking-page) > .footer { margin-top: auto; flex-shrink: 0; }
+.kd-booking-page {
+    --bk-ink: #252b30;
+    --bk-muted: #647078;
+    --bk-accent: #936c36;
+    color: var(--bk-ink);
+    padding-top: 32px;
+    padding-bottom: 48px;
+    overflow-wrap: anywhere;
+}
+.kd-booking-page h1 { font-size: clamp(1.65rem, 3vw, 2.35rem); line-height: 1.3; margin-bottom: 12px; }
+.kd-booking-page h2 { line-height: 1.4; }
+.kd-booking-page .booking-page-heading { margin-bottom: 24px; gap: 20px; }
+.kd-booking-page .booking-page-heading p { color: var(--bk-muted); margin-bottom: 0; }
+.kd-booking-page .booking-filters { padding: 20px; gap: 16px; }
+.kd-booking-page .booking-filters label { font-weight: 600; font-size: .88rem; }
+.kd-booking-page .booking-filters input,
+.kd-booking-page .booking-filters select { margin-top: 7px; font-weight: 400; }
+.kd-booking-page .booking-grid > .booking-panel { margin-bottom: 0; display: flex; flex-direction: column; min-width: 0; }
+.kd-booking-page .booking-grid > .booking-panel > a.btn { margin-top: auto; align-self: flex-start; }
+.kd-booking-page .booking-grid .booking-panel .booking-panel { box-shadow: none; padding: 16px; background: #fafaf8; }
+.kd-booking-page .booking-grid h2 { margin: 0; font-size: 1.2rem; }
+.kd-booking-page .booking-grid .booking-row { margin-bottom: 14px; align-items: flex-start; }
+.kd-booking-page .booking-status { max-width: 100%; line-height: 1.5; }
+.kd-booking-page .booking-status[data-booking-status*="Đang phục vụ"] { background: #e7f3ec; color: #216347; }
+.kd-booking-page .booking-status[data-booking-status*="Đã hoàn thành"] { background: #e7f3ec; color: #216347; }
+.kd-booking-page .booking-status[data-booking-status*="Đã hủy"] { background: #fbeceb; color: #a43b36; }
+.kd-booking-page .booking-status[data-booking-status*="Chờ"] { background: #fff0d9; color: #885813; }
+.kd-booking-page .booking-pagination { gap: 8px; }
+.kd-booking-page .btn { min-height: 44px; white-space: normal; line-height: 1.5; }
+.kd-booking-page .kd-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; align-items: center; }
+.kd-booking-page .kd-result-card { max-width: 880px; margin: 0 auto; padding: clamp(20px, 4vw, 40px); }
+.kd-booking-page .kd-result-heading { display: flex; align-items: center; gap: 18px; margin-bottom: 24px; }
+.kd-booking-page .kd-result-icon { display: inline-flex; align-items: center; justify-content: center; width: 64px; height: 64px; flex: 0 0 64px; border-radius: 50%; background: #fff0d9; color: #936018; font-size: 30px; }
+.kd-booking-page .kd-result-card[data-result="success"] .kd-result-icon,
+.kd-booking-page .kd-result-card[data-result="partial"] .kd-result-icon { background: #e7f3ec; color: #216347; }
+.kd-booking-page .kd-result-card[data-result="failed"] .kd-result-icon { background: #fbeceb; color: #a43b36; }
+.kd-booking-page .kd-result-card[data-result="failed"] .kd-result-icon { background: #fbe9e7; color: #a23d32; }
+.kd-booking-page .kd-result-heading h1 { margin-bottom: 4px; }
+.kd-booking-page .kd-result-heading .booking-eyebrow { margin-bottom: 6px; }
+.kd-booking-page .kd-amount { display: block; font-family: var(--default-font, sans-serif); font-size: clamp(1.8rem, 5vw, 2.7rem); line-height: 1.25; font-weight: 700; margin: 8px 0; color: #216347; font-variant-numeric: tabular-nums; }
+.kd-booking-page .kd-amount-block { padding: 20px; margin: 24px 0; border-radius: 12px; border: 1px solid #e4e3df; background: #fafaf8; }
+.kd-booking-page .kd-transaction-details { margin-bottom: 24px; row-gap: 10px; }
+.kd-booking-page .kd-transaction-details dt { color: var(--bk-muted); font-weight: 500; }
+.kd-booking-page .kd-transaction-details dd { margin-bottom: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.kd-booking-page .vnpay-query { padding: 18px; border: 1px solid #e4e3df; border-radius: 12px; margin: 20px 0; }
+.kd-booking-page .vnpay-query .query-status { margin: 12px 0 0; }
+.kd-booking-page .kd-booking-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; padding: 20px; border-radius: 12px; background: #fafaf8; margin: 24px 0; }
+.kd-booking-page .kd-booking-facts dt { color: var(--bk-muted); font-size: .85rem; margin-bottom: 4px; font-weight: 500; }
+.kd-booking-page .kd-booking-facts dd { margin: 0; font-weight: 600; }
+@media (max-width: 767px) {
+    body:has(.kd-booking-page) { --kd-header-clearance: 156px; }
+    .kd-booking-page { padding-top: 24px; padding-bottom: 32px; }
+    .kd-booking-page .booking-page-heading { align-items: flex-start; }
+    .kd-booking-page .booking-page-heading > .btn { width: 100%; }
+    .kd-booking-page .booking-filters { padding: 16px; }
+    .kd-booking-page .booking-filters label { flex-basis: 100%; }
+    .kd-booking-page .kd-result-heading { align-items: flex-start; gap: 12px; }
+    .kd-booking-page .kd-result-icon { width: 48px; height: 48px; flex-basis: 48px; font-size: 24px; }
+    .kd-booking-page .kd-actions .btn { flex: 1 1 100%; }
+    .kd-booking-page .kd-booking-facts { grid-template-columns: 1fr; }
+    .kd-booking-page .kd-transaction-details { row-gap: 5px; }
+    .kd-booking-page .kd-transaction-details dd { margin-bottom: 10px; }
+}
+@media print {
+    body:has(.kd-booking-page) > .main { padding-top: 0; }
+    .kd-booking-page .kd-actions { display: none; }
+}

@@ -1,0 +1,442 @@
+KD_RESTAURANT — END-TO-END WORKFLOW AUDIT
+Ngày: 30/11/2026. Múi giờ hiển thị: Việt Nam UTC+7.
+Phạm vi: REVIEW ONLY. Không triển khai hoặc sửa ứng dụng/database.
+Đích SQL đã kiểm tra: KHACDUC204\SQLEXPRESS / KD_Restaurant, ONLINE.
+Hậu kiểm SQL cuối: 2026-11-30T09:25:35.8162712 UTC = 16:25:35 giờ Việt Nam.
+
+1. EXECUTIVE SUMMARY
+
+KẾT LUẬN: CHƯA THỂ NGHIỆM THU TOÀN LUỒNG. CẦN CHỦ DỰ ÁN PHÊ DUYỆT BƯỚC SỬA RIÊNG.
+
+Hai vấn đề chính:
+
+(1) Email xác nhận #4060/#4061 chưa được gửi: SQL có đủ confirmation và Outbox EventType=1,
+đúng recipient của từng Booking, nhưng cả hai Pending, AttemptCount=0, SentAtUtc=NULL.
+Không có bằng chứng SMTP từng được gọi cho hai event này. Không thể kết luận Gmail từ chối
+hoặc địa chỉ người nhận sai chỉ từ trạng thái này.
+
+Sai khác vận hành đã chứng minh: localhost:5123 đang được PID 16412 chạy từ bin/Debug/net8.0
+phục vụ, không phải package Production Gmail đã triển khai. Source/Debug appsettings không
+khai báo BookingWorkflow; mặc định trong options là SelfCancel=false, Worker=false,
+LegacyBookingHighWatermark=NULL. Package Production có các cấu hình đúng đã báo cáo.
+Điều này giải thích hợp lý việc Worker không lấy hai event. Tuy nhiên chưa đọc trực tiếp
+IOptions của PID 16412; khả năng override riêng từ process/IDE chưa được loại trừ hoàn toàn.
+Phân biệt: runtime chạy sai package là sự thật đã xác minh; giá trị live options cụ thể là suy luận
+có căn cứ, chưa được xác nhận trực tiếp trong process.
+
+(2) Thông báo tự hủy không chính xác: DenialAsync dùng cùng thông báo thiếu bằng chứng lịch sử
+cho cả feature bị tắt, thiếu boundary và Booking lịch sử. Vì guard này chạy trước guard xếp bàn,
+nó có thể che lý do thực sự của Booking mới. #4060/#4061 đều lớn hơn boundary 4059 đã công bố,
+có bàn và confirmation thật; không thiếu confirmation. Theo nghiệp vụ đã chốt, chúng PHẢI bị
+chặn tự hủy vì đã xác nhận/xếp bàn, kể cả khi khôi phục đúng cấu hình Production.
+Không đề xuất nâng boundary, tạo audit giả hoặc bỏ guard để cho phép hủy hai Booking này.
+
+Phần đã có bằng chứng đúng: dữ liệu lưu Booking/OrderDetail, liên kết chi nhánh–bàn,
+confirmation và Outbox đã tồn tại; recipient snapshot đúng; PK/FK/CHECK/UNIQUE được bật;
+source có ownership/branch checks, transaction, callback HMAC và guard Booking đã đóng.
+
+Phần chưa nghiệm thu thực tế: gửi email #4060/#4061; browser bằng phiên Customer/Admin/
+Manager/Staff thật; self-cancel thành công; email hủy; refund demo và late receipt thực tế.
+Không tạo dữ liệu hoặc gửi thư để lấp khoảng trống bằng chứng trong đợt audit này.
+
+2. BẰNG CHỨNG VÀ GIỚI HẠN
+
+Các file bằng chứng được tạo trong audit:
+- docs/BookingWorkflowAuditReadOnlyEvidence_20261130.json: dữ liệu nghiệp vụ, quyền,
+  phân công, email đã che; không đọc/xuất thông tin xác thực.
+- docs/BookingWorkflowAuditTimesAndDetails_20261130.json: thời điểm dạng chuỗi SQL ISO126
+  và snapshot dòng món. Đây là nguồn dùng cho thời điểm UTC trong báo cáo.
+- docs/BookingWorkflowAuditIntegrity_20261130.json: FK, CHECK, index, cohort và đối chiếu.
+- docs/BookingWorkflowAuditHttp_20261130.json: GET không đăng nhập, không tạo phiên giả.
+- docs/BookingWorkflowAuditFinalRead_20261130.json: hậu kiểm cuối trạng thái và ngày đặt bàn.
+
+Lưu ý kỹ thuật: file ReadOnlyEvidence đầu tiên chứa một số SQL DateTime được PowerShell
+serialize thành /Date(...)/ theo múi giờ máy. Không suy diễn UTC từ những giá trị đó.
+File TimesAndDetails sử dụng CONVERT(...,126) trực tiếp trong SQL để tránh sai lệch này.
+
+Chỉ dùng SELECT metadata/dữ liệu. Một truy vấn kiểm kê gộp ban đầu timeout 30 giây;
+tách thành các SELECT nhỏ đã thành công. Không phát hiện blocker đang tồn tại khi đọc DMV
+sau đó; chưa đủ bằng chứng xác định nguyên nhân timeout ban đầu.
+
+Không có phiên đăng nhập browser sẵn dùng được xác minh trong audit. Không đọc cookie,
+không đăng nhập thay người dùng, không giả principal. Không dùng kết quả test/SMTP lịch sử
+để tuyên bố các luồng mới đã được kiểm thử trong phiên này.
+
+3. ĐỐI CHIẾU BOOKING 4060 VÀ 4061
+
+| Hạng mục | Booking 4060 | Booking 4061 |
+|---|---|---|
+| Tồn tại | Có | Có |
+| Chủ sở hữu | Customer 2032, User 12 | Customer 2032, User 12 |
+| Account/Customer | Active, Role Customer | Active, Role Customer |
+| Branch | 1 / CS1-KDRes, active | 2 / CS2-KDRes, active |
+| Ngày, giờ, số khách | 01/12/2026, 12:00, 5 | 02/12/2026, 11:30, 3 |
+| Email | kh***@gmail.com, hợp lệ | kd***@gmail.com, hợp lệ |
+| Trạng thái | Reserved=1, active | Reserved=1, active |
+| Bàn | IdTable=4, T2-01, đúng branch 1 | IdTable=7, NT-02, đúng branch 2 |
+| ServiceStarted/Ended/FinishedBy | NULL | NULL |
+| PrePayment | NULL, policy đọc là 0 | NULL, policy đọc là 0 |
+| Confirmation | BookingId=4060, FirstTableId=4, Actor=11 | BookingId=4061, FirstTableId=7, Actor=11 |
+| ConfirmedAtUtc | 2026-11-30T06:15:53.0851920 | 2026-11-30T06:12:54.0550048 |
+| Giờ xác nhận Việt Nam | 13:15:53 ngày 30/11 | 13:12:54 ngày 30/11 |
+| Outbox EventType=1 | af877825-c3e6-4fb1-9eeb-40f79fe53455 | 21c89720-88dc-490b-accb-b5d57d26996e |
+| Outbox CreatedAtUtc | 2026-11-30T06:15:53.1410740 | 2026-11-30T06:12:54.1402641 |
+| Recipient snapshot | Bằng Booking.Email | Bằng Booking.Email |
+| Subject/body | Đúng mã #4060 | Đúng mã #4061 |
+| Email xác nhận | Pending=0, AttemptCount=0 | Pending=0, AttemptCount=0 |
+| LastAttempt/Sent/Lease/Error | NULL | NULL |
+| Order | 4048 | 4049 |
+| TotalAmount / OriginalAmount | 525.000 / 570.000 | 205.000 / 250.000 |
+| Redeem / PointsRedeemed / Earned | 0 / 0 / 0 | 0 / 0 / 0 |
+| PaymentTime / TotalCost | NULL / NULL | NULL / NULL |
+| MoMo Payment | Không có cho Order 4048 | Không có cho Order 4049 |
+| Refund / Cancellation audit | Không có | Không có |
+| Self-Cancel đúng nghiệp vụ | Từ chối vì đã xếp bàn | Từ chối vì đã xếp bàn |
+| Kết luận | Lưu/xác nhận đúng; email chưa xử lý | Lưu/xác nhận đúng; email chưa xử lý |
+
+Order 4048 có dòng 4065: 3 x 175.000=525.000; giá gốc 190.000; cost snapshot 50.000.
+Order 4049 có dòng 4066: 1 x 150.000; dòng 4067: 1 x 55.000;
+giá gốc tương ứng 170.000 và 80.000; cost snapshot 50.000 và 25.000.
+Order.IdTable hiện NULL trước check-in không chứng minh sai liên kết: CheckIn đồng bộ bàn
+vào Order ở bước phục vụ. Không thay snapshot hoặc giá TotalAmount sang giá gốc.
+
+Không có cơ sở gọi hai Booking này là request trùng: khác branch, ngày, giờ và email.
+Không có request trace để khẳng định thời điểm HTTP submit cụ thể hoặc response trình duyệt.
+
+4. SELF-CANCEL: KIỂM TRA TỪNG GUARD
+
+PASS/FAIL dưới đây là kết quả điều kiện cho phép hủy, không phải kết luận hệ thống lỗi.
+
+| Điều kiện | 4060 | 4061 | Bằng chứng/diễn giải |
+|---|---|---|---|
+| 1. SelfCancelEnabled | NOT VERIFIED live | NOT VERIFIED live | Debug/source mặc định false; package Production true |
+| 2. Booking tồn tại | PASS | PASS | SQL |
+| 3. Customer đăng nhập | NOT VERIFIED | NOT VERIFIED | Chưa có phiên browser thật |
+| 4. Account active | PASS | PASS | SQL User 12 active, Customer active |
+| 5. Đúng chủ sở hữu | PASS dữ liệu; phiên chưa xác minh | PASS dữ liệu; phiên chưa xác minh | Customer 2032 liên kết User 12 |
+| 6. Vượt boundary | PASS theo boundary 4059 | PASS theo boundary 4059 | 4060/4061 >4059; boundary trong process chưa đọc |
+| 7. Evidence đúng thiết kế | PASS | PASS | Có confirmation thật; không thiếu evidence |
+| 8. Chưa xác nhận/xếp bàn | FAIL | FAIL | Có IdTable và confirmation; đủ để chặn hủy |
+| 9. Reserved, chưa phục vụ | PASS | PASS | Status1 active, service clocks NULL |
+| 10. Order/nghĩa vụ không chặn | PASS dữ liệu quan sát | PASS dữ liệu quan sát | Chưa thanh toán, chưa void, snapshot món khớp |
+| 11. Payment cần xử lý | PASS: không có | PASS: không có | Không liên quan Pending của 3043/4043 |
+| 12. Dấu tài chính bất thường | Không thấy trong phạm vi đọc | Không thấy trong phạm vi đọc | Paid/TotalCost NULL; earned/redeem 0 |
+| 13. Branch/quan hệ | PASS | PASS | Branch active, table cùng branch, owner tồn tại |
+
+Điểm cần hiểu đúng: confirmation không phải điều kiện PHẢI CÓ để tự hủy Booking chưa xếp bàn.
+Thiết kế dùng boundary để phân biệt dữ liệu mới, và sự tồn tại của confirmation/IdTable để
+CHẶN tự hủy sau xác nhận. Đòi vừa có confirmation vừa chưa xác nhận là mâu thuẫn nghiệp vụ.
+
+Trace thông báo:
+- Services/BookingSelfCancellationService.cs:15–16 gộp !SelfCancelEnabled,
+  boundary NULL/không hợp lệ và IdBooking <= boundary thành cùng thông báo thiếu lịch sử.
+- Dòng 17 kiểm tra bàn/confirmation và trả AssignedMessage, nhưng chỉ chạy sau guard trên.
+- Controllers/ReservationsController.cs:50–53 DecorateAsync lấy DenialAsync cho UI;
+  Views/Reservations/_SelfCancel.cshtml:14 hiển thị SelfCancelMessage.
+- POST /Reservations/Cancel, Controllers/ReservationsController.cs:65 có AntiForgery;
+  service kiểm tra owner lại trong transaction, InvalidOperation được trả Conflict.
+- Không có bằng chứng live options trực tiếp hoặc POST có đăng nhập trong audit;
+  không khẳng định đã tái hiện đúng response người dùng thấy bằng browser.
+
+Đề xuất: tách mã FEATURE_DISABLED, LEGACY_BOUNDARY_MISSING, LEGACY_BOOKING,
+ASSIGNED_OR_CONFIRMED, INVALID_LIFECYCLE, PAYMENT_EVIDENCE_REQUIRED.
+Thông báo khách phải dễ hiểu; log vận hành ghi mã/correlation ID, không credentials/PII.
+Owner không đúng vẫn 404/không lộ Booking; không trả lý do chi tiết của tài nguyên người khác.
+
+5. WORKFLOW THỰC TẾ — MERMAID
+
+```mermaid
+flowchart TD
+    A[Khách gửi PlaceOrder + AntiForgery] --> B[Validate branch / lịch / owner / email / món]
+    B --> C[Transaction lưu Booking và Order nếu có]
+    C --> D[Admin AssignTable: permission + branch + khóa Booking và Table]
+    D --> E[Transaction lưu bàn + Confirmation + Outbox Event 1]
+    E --> F[4060 và 4061: SQL đã có đầy đủ]
+    F --> G[Outbox Pending / AttemptCount 0: CHƯA GỬI]
+    G -. cần runtime đúng và phê duyệt vận hành .-> H[Worker lease rồi SMTP ngoài transaction]
+    H --> I{Kết quả gửi}
+    I --> J[Sent nếu SMTP chấp nhận]
+    I --> K[Failed hoặc NeedsReview: không tự retry mù]
+    C --> L[Customer xem Booking qua ownership]
+    L --> M{Chưa xếp bàn và đủ guard?}
+    M -->|Không: 4060 và 4061| N[Từ chối tự hủy đúng nghiệp vụ]
+    L -. Debug default / boundary thiếu .-> X[Thông báo thiếu lịch sử quá chung]
+    M -->|Có: source review, chưa thử thật| O[Khóa Booking / Order / Card; audit hủy cùng transaction]
+    O --> P[Void Order chưa trả; giữ chứng từ đã trả; refund demo nếu có receipt]
+    O --> Q[Outbox Event 2: chưa có mẫu thực tế]
+    P --> R[Callback đến muộn: xác minh HMAC / receipt]
+    R --> S[NeedsReview / refund demo; không mở lại Booking, không tự Paid]
+    Y[Admin Create kèm bàn] -. thiếu gọi Journal .-> Z[Khoảng trống confirmation/email ở đường tạo khác]
+    classDef ok fill:#d9f2df,stroke:#287a3e;
+    classDef issue fill:#ffe0dc,stroke:#af3426;
+    classDef pending fill:#fff0c2,stroke:#8a6510;
+    class C,E,F,N ok;
+    class G,X,Z issue;
+    class H,I,J,K,O,P,Q,R,S pending;
+```
+
+Xanh: có dữ liệu chứng minh phần ghi/xác nhận hoặc quyết định guard phù hợp.
+Đỏ: điểm nghẽn/thiếu sót đã phát hiện. Vàng: source đã đối chiếu, chưa nghiệm thu thực tế.
+
+6. MA TRẬN KIỂM TRA END-TO-END
+
+| Chức năng | Expected | Actual/evidence | Trạng thái | Root cause / impact / đề xuất |
+|---|---|---|---|---|
+| Tạo Booking | Server validate, transaction | CartController.PlaceOrder:249+, branch active, future schedule, khách 1..100, NormalizeEmail, AntiForgery; SQL 4060/61 đúng quan hệ | PASS source/SQL; browser NOT VERIFIED | Không suy ra HTTP submit thành công từ UI; giữ validation |
+| Email form/profile | Lưu email Booking, không dùng test Gmail mặc định | Booking.Email snapshot từ normalized form; Outbox recipient bằng Booking.Email cho cả hai | PASS source/SQL | Profile chỉ là mặc định/được cập nhật khi tạo; không đổi recipient event cũ |
+| Request tạo lặp | Không tạo Booking ngoài ý muốn | Không thấy persisted request key/idempotency gate ở PlaceOrder | NOT VERIFIED hành vi; gap source | Có thể tạo trùng khi submit lặp; không nói hai Booking đang xét là trùng |
+| Customer read | Chỉ owner hoặc guest grant hợp lệ | BookingAccess.Own kiểm tra IdUser và active; Reservations Authorize; ID khác không thuộc owner trả 404 | PASS source; browser NOT VERIFIED | Không nhận email/phone làm bằng chứng sở hữu |
+| AssignTable | Quyền confirm, branch, table đúng, transaction | BookingsController:432–501, Serializable, khóa Booking/Table, kiểm tra khả dụng | PASS source/SQL cho confirmation | Chưa chạy race test thực tế; không khẳng định đã đo concurrency |
+| Confirmation atomic | Cùng transaction với bàn/outbox | ConfirmAsync RequireTransaction, gọi trước Save/Commit; SQL có cả 2 confirmation | PASS source/SQL | Không có HTTP trace của request gốc; PK BookingId ngăn trùng |
+| Admin Create kèm bàn | Cùng chuẩn confirmation nếu coi là xác nhận mới | BookingsController.Create gán IdTable rồi commit nhưng không gọi Journal | FAIL coverage source | Booking mới đi đường này có thể thiếu email; sửa riêng đường tạo mới, không backfill |
+| Walk-in | Có chính sách email phù hợp dữ liệu | BookController.CreateWalkIn tạo Serving/bàn nhưng không thu email/không Journal | NOT VERIFIED yêu cầu email | Cần chốt rõ ngoài phạm vi mail hoặc có bước xác nhận; không gửi cho địa chỉ giả |
+| Self-cancel 4060/61 | Từ chối khi đã xếp bàn | IdTable và confirmation có thật | PASS quyết định theo source | Khôi phục feature không làm chúng trở thành được phép hủy |
+| Lý do tự hủy | Phân biệt cấu hình/lịch sử/đã xếp bàn | Guard đầu gộp ba điều kiện, che AssignedMessage | FAIL source/UX | Tách result code; không nới guard |
+| Self-cancel ghi dữ liệu | Owner + lock + atomic audit/void/outbox | CancelAsync Serializable, Booking→Orders→Card, kiểm tra lại owner/guard | PASS source; E2E NOT VERIFIED | Không thực thi POST hủy thật |
+| Email confirmation | Worker lấy event và SMTP xử lý | Cả 2 Pending, attempts0 trên 3 giờ | BLOCKED vận hành | Runtime Debug khác Production; chưa biết live flags chính xác; chưa có SMTP attempt |
+| Email cancellation | Event2 và gửi đúng recipient | Source có Enqueue cùng transaction; SQL chưa có Event2 | NOT VERIFIED thực tế | Không tạo cancellation để kiểm thử |
+| Retry/lease | Không gửi lại Sent, unknown cần review | Dispatcher lease3 phút, timeout30s mặc định, 10s/poll, attempts3 mặc định | PASS source; live NOT VERIFIED | Failed/NeedsReview retry thủ công có quyền và giới hạn; expired lease thành NeedsReview |
+| Mẫu email | HTML encode, đúng booking, không báo hoàn ngân hàng giả | Journal template encode, branch/date/time/table, cancellation time/refund demo nói rõ | PASS source; rendering inbox NOT VERIFIED | Một test Gmail lịch sử được nhận không chứng minh 2 event này đã gửi |
+| Callback/IPN | HMAC, amount/IDs immutable; return chỉ đọc | Cart.MomoReturn/MomoNotify + MomoSettlementService | PASS source; actual callback NOT VERIFIED | Không gọi provider/giả callback |
+| LateReceipt | Giữ receipt, không mở lại Booking | Settlement khóa/re-read, closed guard, NeedsReview và JournalLateReceipt cho self-cancel hợp lệ | PASS source; actual NOT VERIFIED | Không Event3, không mail thay thế |
+| Refund demo | Canonical receipt, unique payment, có actor/note khi xử lý | ReceiptMatches, UQ payment, source/processing CHECK; bảng chưa có dòng | PASS schema/source; actual NOT VERIFIED | Không thực hiện hoàn tiền thật hoặc giả Paid/Failed |
+| Điểm / promotion / doanh thu | Không sai điểm/giải phóng hold/ghi nhận thu | Source giữ paid order, không fake Failed, release guard giữ nghĩa vụ MoMo, revenue loại void/unpaid | PASS source; tình huống nhận tiền muộn NOT VERIFIED | PendingDemo không phải đã hoàn tiền thật; cần test cô lập trước sửa |
+| Quyền branch/resource | Explicit permission + active scope | AccessControl, AdminResourceAccess, BookingBranchAccess + SQL grants/assignments | PASS source/data; browser NOT VERIFIED | Manager/Staff thiếu action grants bị chặn đúng; không tự cấp |
+| Runtime package | Production Gmail phục vụ5123 | PID16412 từ bin/Debug/net8.0 | FAIL vận hành | Cấu hình package Production không tự áp dụng cho Debug |
+
+7. PAYMENT, REFUND, TRANSACTION VÀ CÁC TRƯỜNG HỢP ĐẠI DIỆN
+
+- Database có 45 Booking: Reserved/active 8, Cancelled/inactive 11, Finished/inactive 26.
+  Không có mẫu Serving/active trong lần kiểm kê. Có lịch sử hủy/hoàn thành để đọc nhưng
+  chưa kiểm chứng browser có đăng nhập cho các mẫu này.
+- Chỉ có hai MoMo Payment: Payment1/Order3043/Booking3053 Pending 303.000;
+  Payment2/Order4043/Booking4053 Pending 481.500. Chưa có TransId/completion tương ứng.
+  Đây là dữ liệu lịch sử bảo vệ riêng, không phải Payment của 4060/4061 và không được sửa.
+- Không có refund demo hoặc Outbox Event2 thực tế để kết luận xử lý hoàn tiền/gửi thư hủy đạt.
+- Chính sách source cho phép tự hủy với Pending THUẦN, chưa receipt, chưa settlement/điểm,
+  snapshot khớp và Booking chưa xếp bàn. Không phải mọi Pending đều chặn. Đây là điểm cần
+  phân biệt với checklist tổng quát; không tự thay nghiệp vụ đã thống nhất trong audit.
+- Receipt thật/NeedsReview không bị coi như chưa nhận tiền; phải khớp canonical receipt
+  mới tạo refund demo. Payment được giữ, không xóa, không chuyển Failed để né nghĩa vụ.
+- Callback xác minh HMAC và thông tin bất biến. ReturnURL chỉ đọc. Receipt được ghi trước
+  áp dụng settlement; bước áp dụng khóa Booking và Order, đọc lại trạng thái hiện tại.
+  Booking đã hủy/Order void không tự Paid, không mở lại, không cộng điểm như đơn đang hoạt động.
+- Self-cancel khóa Booking trước Orders và Card; AssignTable khóa Booking trước Table.
+  UNIQUE Event/Payment và PK confirmation bổ sung bảo vệ request lặp.
+  Đây là bằng chứng cấu trúc; chưa có stress/race execution trong audit, không tuyên bố
+  đảm bảo tuyệt đối mọi interleaving hoặc deadlock đã được kiểm thử.
+- Promotion hold không được thả nếu có nghĩa vụ thanh toán chưa giải quyết.
+  Paid Order không bị đổi thành chưa trả để giả giảm doanh thu. Refund demo không chứng minh
+  tiền thật đã hoàn và không được tự trừ doanh thu như một hoàn tiền ngân hàng đã hoàn tất.
+
+8. DATABASE / MAPPING / INTEGRITY
+
+Đối chiếu entity/configuration workflow và metadata của ba bảng mới:
+dbo.tblBookingConfirmation, dbo.tblBookingEmailOutbox, dbo.tblBookingRefundRequest.
+Không phát hiện thiếu đối tượng trong phạm vi truy vấn. FK đến Booking/User/Table/Payment
+được bật, trusted và NO_ACTION. Kiểm kê: 8 FK, 8 CHECK, 10 index (3 PK, 2 UNIQUE,
+5 index thường) trên ba bảng. Không phải kiểm kê mọi FK/index của toàn hệ thống.
+
+PK confirmation theo BookingId; Outbox PK Id và UNIQUE BookingId/EventType;
+refund PK Id, UNIQUE MomoPaymentId. Outbox Event CHECK chỉ 1/2, status 0..5,
+SentAt phải khớp Sent; attempts có CHECK. Refund amount dương, không vượt captured;
+source actor, trạng thái và processing time/user có CHECK.
+
+Kết quả đọc: orphan confirmation=0; orphan Outbox=0; refund mismatch=0;
+Booking mới đã xếp bàn thiếu confirmation=0. Không thấy duplicate event cho 4060/4061.
+27 Booking lịch sử có bàn nhưng không confirmation; 25 Booking email trống/không có.
+Đây là giới hạn dữ liệu lịch sử; không tự backfill actor/time hoặc dùng Gmail mặc định.
+Không phải nguyên nhân của 4060/4061 vì cả hai có confirmation và email hợp lệ.
+
+9. AUTHORIZATION / BRANCH / COOKIE
+
+- Super Admin: chỉ cấu hình IdUser11, đồng thời yêu cầu tài khoản active và Role Admin.
+  Không cấp Super Admin chỉ vì tên Role Admin. appsettings.BranchAccess.json được nạp
+  rõ tại Program.cs:12; không sử dụng fallback branch từ cấu hình cũ.
+- Manager14 active được phân công branch1,2; Staff15 branch1; Staff17 branch2.
+  Query đọc scope từ các phân công active tại server; không tin BranchId trình duyệt.
+- Role Admin có module booking.manage; Customer không có module. Manager/Staff có module
+  xem nhưng các action confirm/cancel/create/edit/finish/invoice/promote/settle/void
+  trong kết quả kiểm kê đều không được cấp. booking.manage.adjust chưa có grant tương ứng.
+  Vì vậy Manager/Staff không tự được AssignTable hoặc ProcessRefund dù có assignment.
+  Đây là giới hạn quyền thực tế, không tự đánh giá thành lỗi cần cấp thêm quyền.
+- booking.manage.view trong yêu cầu không phải key view thực tế của catalog:
+  key module xem là booking.manage. Unknown key phải bị từ chối, không tạo grant giả.
+- AdminResourceAccess resolve Booking/Order/Detail/Table/Payment về branch trong DB;
+  action workflow resolve resource rồi kiểm tra quyền confirm/adjust và branch.
+- Customer Own kiểm tra Customer.IdUser, active Customer/User; không cho Customer khác
+  đọc bằng thay ID. Guest grant chỉ hỗ trợ đọc booking tạo trong session hợp lệ, không
+  thay cho đăng nhập Customer ở self-cancel.
+- AccountCookieEvents.ValidatePrincipal kiểm tra CurrentAsync, account stamp và session;
+  source có cơ chế reject khi tài khoản/role/session không hợp lệ. Audit không SELECT
+  Password/hash hoặc cookie và không kiểm thử thu hồi tài khoản bằng thao tác dữ liệu thật.
+  Branch scope được đọc lại server, không chỉ dựa danh sách branch trong cookie cũ.
+- Chưa nghiệm thu authenticated GET/POST từng vai trò; anonymous redirect chỉ xác nhận
+  yêu cầu đăng nhập, không chứng minh toàn bộ kiểm soát chéo branch đã chạy đúng trong browser.
+
+10. RUNTIME, CONFIGURATION, LOGS VÀ HTTP
+
+Port5123: PID16412, executable D:\DACN\KD_Restaurant\KD_Restaurant\bin\Debug\net8.0\KD_Restaurant.exe.
+Start UTC 2026-11-30T06:04:53.5307230; parent PID2184 dotnet.exe, owner Khacduc204.
+Command line apphost không có workflow override hoặc environment argument.
+Debug DLL SHA256: 39768BBA88D95D9EB7A6347C5110EE51E671DEF1904F09FDB362A7CEC6ECF141.
+Debug version: 1.0.0+4a633d59de64f8b6d3e15201a2d5886e8c999a92.
+
+Package đã báo cáo: bin/ProductionPublish/20261130_BookingWorkflow_Gmail.
+DLL SHA256: 0F0420D8EC7EEDBB934782E907BA10EF04B83AC8D340E4395028EE63B0F5E818.
+Version: 1.0.0-bookingworkflow.gmail.20261130+4a633d59de64f8b6d3e15201a2d5886e8c999a92.
+PID9460 và startup log package này là bằng chứng LỊCH SỬ; không còn là process phục vụ5123.
+
+Source/Debug appsettings base/Development/Production/BranchAccess không có BookingWorkflow.
+Package Production có true/true/4059; MaxEmailAttempts3, EmailTimeoutSeconds30.
+launchSettings profile http dùng Development và5123, không có key workflow override.
+Các scope environment CurrentProcess/User/Machine đã kiểm tra không có ba key workflow;
+không đọc môi trường riêng/memory/credentials của PID đích. Do đó live Environment,
+IOptions, SMTP configured và Worker hoạt động chính xác của PID16412 vẫn NOT DIRECTLY VERIFIED.
+
+Production config có RunSeeder=false, PaymentDemo=false, Momo.NewPayments=false.
+Base/Development thiếu các key này; RunSeeder mặc định bool=false trong Program.
+NewPaymentsEnabled mặc định trong Momo options là true: chạy Debug sai cấu hình có nguy cơ
+không giữ chính sách tắt giao dịch mới của Production. Đây là RỦI RO CẤU HÌNH, không phải
+bằng chứng có giao dịch/API mới thực sự phát sinh. PaymentDemo còn có gate environment
+và isolated database prefix; không coi Development là tự bật thanh toán demo trên DB thật.
+
+Log lịch sử: docs/runtime/BookingWorkflowGmail_20261130_052702_613.stdout.log có startup
+SelfCancel=True, boundary4059, Worker=True, SMTP configured=True, EventTypes1,2, Production.
+Stderr lịch sử rỗng. Không tìm thấy stdout hiện tại đủ để chứng minh live Debug flags hoặc
+SMTP error. Không khẳng định 'không có lỗi runtime' chỉ dựa stderr của process cũ.
+
+GET không đăng nhập đã thực hiện:
+- /Account/Login:200; /Cart:200.
+- /Reservations:302; /Reservations/Details/4060 và /4061:302.
+- /Admin/Bookings/Details/4060 và /4061:302.
+- /Admin/BookingWorkflow?bookingId=4060:302.
+- /Reservations/Cancel?id=4060 bằng GET:405.
+Không POST, không giả cookie/principal, không gọi MoMo, không retry email.
+Chưa có authenticated browser/console/network evidence để khẳng định các trang chi tiết
+render đúng, không lỗi Razor/JavaScript hoặc responsive đạt.
+
+11. FINDINGS THEO MỨC ĐỘ
+
+CRITICAL: chưa có bằng chứng lỗi critical như ghi sai tiền, lộ dữ liệu chéo branch hoặc mất
+lịch sử trong phạm vi audit. Không đồng nghĩa mọi tình huống chưa kiểm thử đều an toàn.
+
+HIGH H1 — Runtime không trùng package đã triển khai; hai mail confirmation chưa được lấy.
+Bằng chứng: port/PID/path/hash khác Production; DB Pending attempts0 hơn ba giờ.
+Ảnh hưởng: email không đến và workflow feature có thể bị tắt/mất boundary; các guard Production
+khác có nguy cơ không được nạp. Nguyên nhân cụ thể live options cần xác nhận khi vận hành
+được phê duyệt. Không gán lỗi SMTP khi chưa có attempt.
+
+MEDIUM M1 — Thông báo tự hủy gộp sai nguyên nhân.
+Bằng chứng: DenialAsync:15–17. Ảnh hưởng: Booking mới có confirmation bị báo thiếu lịch sử;
+nhân viên có thể xử lý sai hướng. Quyết định chặn hủy sau xếp bàn vẫn phải giữ.
+
+MEDIUM M2 — Chưa bao phủ confirmation/outbox ở Admin Create kèm bàn.
+Bằng chứng: BookingsController.Create gán bàn và commit nhưng không gọi ConfirmAsync;
+Journal skip previouslyAssigned. Ảnh hưởng: Booking mới tạo trực tiếp có thể không có mail.
+Không phải lỗi đã xảy ra ở4060/4061; chưa có dòng dữ liệu mới để chứng minh qua đường này.
+Walk-in cần xác định phạm vi email vì chưa thu email, không tự gán người nhận.
+
+MEDIUM M3 — Thiếu idempotency lưu trữ cho request tạo Booking.
+Bằng chứng: PlaceOrder chưa có request key/unique gate. Ảnh hưởng là khả năng submit lặp;
+chưa ghi nhận trùng thực tế, không coi hai Booking đang xét là trùng.
+
+LOW L1 — Thiếu bằng chứng/quan sát live configuration và heartbeat worker thuận tiện.
+Startup log lịch sử tốt nhưng không mô tả process hiện tại. Cần quan sát không lộ secrets.
+LOW L2 — Danh sách Customer gọi DenialAsync cho từng Booking và nhiều query liên quan;
+có thể tối ưu batch khi cần. Chưa có đo đạc chứng minh đây là nguyên nhân lỗi hiện tại.
+
+Không xếp 27 confirmation lịch sử thiếu hoặc 25 email cũ trống thành lỗi cần backfill.
+Giới hạn SMTP exactly-once: stable Message-ID giúp truy vết, không bảo đảm provider dedupe.
+NeedsReview/ack trước retry unknown là cơ chế hiện có phù hợp để tránh retry mù.
+
+12. KẾ HOẠCH KHẮC PHỤC — CHƯA THỰC HIỆN
+
+Phase 1 — Lỗi vận hành và thông báo cần giải quyết trước nghiệm thu
+
+P1.1 Khôi phục đúng launch/package/config đã duyệt.
+File: Program.cs (chỉ quan sát startup nếu cần), launch profile/hướng dẫn vận hành,
+appsettings.Production.json trong package. Bảng: chỉ đọc workflow/outbox trước bật.
+Scope: xác nhận owner process, chọn Production content root/environment, kiểm tra
+true/true/4059 và production guards, không đổi boundary theo ID hiện tại.
+Rủi ro: restart ảnh hưởng người dùng; bật Worker sẽ gửi HAI MAIL THẬT đang Pending.
+Cần phê duyệt riêng trước restart/bật Worker; không tự retry hoặc sửa event.
+Kiểm thử: PID/path/version/options an toàn, đọc queue, theo dõi lease/attempt/SMTP result;
+Inbox do chủ dự án xác nhận. DDL: KHÔNG. Không đọc/in secrets.
+
+P1.2 Tách lý do deny self-cancel.
+File: BookingSelfCancellationService.cs, ReservationsController.cs, viewmodel và
+Views/Reservations/_SelfCancel.cshtml nếu dùng typed result.
+Bảng: không sửa dữ liệu. Scope: result code và message, giữ owner/assignment/payment guards.
+Rủi ro: vô tình thay thứ tự bảo mật hoặc nới điều kiện. Test cô lập: feature off, boundary
+missing, legacy, new-unassigned, new-assigned, foreign owner, payment mismatch.
+DDL: KHÔNG. 4060/4061 vẫn không được tự hủy.
+
+P1.3 Xác nhận action grants cần cho buổi demo.
+File: PermissionCatalog/BookingBranchAccess/BookingWorkflowController để đối chiếu.
+Bảng: RolePermission/UserBranch chỉ đọc ở bước chuẩn bị. Scope: trình chủ dự án danh sách
+quyền thiếu; KHÔNG tự mở quyền Manager/Staff. Test bằng tài khoản thật sau phê duyệt.
+DDL: KHÔNG; nếu cấp quyền sau này là DML riêng cần phê duyệt, không gộp audit.
+
+Phase 2 — Độ tin cậy
+
+P2.1 Chuẩn hóa confirmation ở đường tạo Booking mới kèm bàn.
+File: Admin/BookingsController.Create, BookController.CreateWalkIn nếu nghiệp vụ được chốt,
+BookingWorkflowJournal. Bảng: Booking/Confirmation/Outbox.
+Scope: chỉ ghi evidence ở hành động xác nhận mới thực sự, cùng transaction; không backfill
+Booking lịch sử, không sửa FirstTableId như thể lịch sử mới. Walk-in chưa có email phải có
+quyết định rõ, không dùng email nhà hàng thay khách.
+Rủi ro: tạo mail không mong muốn hoặc sai lịch sử. Test DB cô lập + capture SMTP: create
+kèm bàn, không bàn, repeat assign, transfer, rollback, legacy. DDL: dự kiến KHÔNG.
+
+P2.2 Idempotency submit tạo Booking.
+File: CartController.PlaceOrder, viewmodel/form và service tạo Booking.
+Bảng: cần thiết kế request key gắn user/session, payload và Booking kết quả nếu chọn bảo vệ
+bền vững. Scope: chống double submit, không hợp nhất Booking chỉ dựa email/ngày/chi nhánh.
+Rủi ro: key tái dùng sai payload hoặc khóa nhầm đơn hợp lệ. Test cô lập request lặp/cạnh tranh,
+khác payload/owner/expiry. DDL: CÓ THỂ CẦN; chưa thiết kế/chưa được duyệt/chưa thực hiện.
+
+P2.3 Hoàn thiện quan sát và nghiệm thu worker/refund.
+File: BookingEmailDispatcher/Worker, SmtpEmailSender, BookingWorkflowController/Views,
+MomoSettlementService và test hiện có. Bảng: Outbox/Refund/Payment, production chỉ đọc
+cho đến khi được duyệt thao tác. Scope: backlog/heartbeat/process version, safe error code,
+capture SMTP test, lease expiry, timeout unknown, duplicate receipt/refund/callback,
+self-cancel vs assignment/callback trên DB cô lập. Không Event3, không gửi thay outbox.
+Rủi ro: retry unknown gửi trùng; không dùng production để tạo tình huống. DDL: KHÔNG dự kiến.
+
+Phase 3 — UX và báo cáo vận hành
+
+P3.1 Hiển thị Pending/Sent/Failed/NeedsReview đúng nghĩa, phân biệt SMTP accepted và Inbox;
+hướng dẫn khách liên hệ sau xếp bàn, không hiển thị thiếu lịch sử cho feature-off.
+File: Reservations/BookingWorkflow views, viewmodels. Bảng: đọc workflow, không backfill.
+Rủi ro: lộ email hoặc cho người không đủ quyền retry. Test render/role/branch với fixture;
+browser thật chỉ đọc sau sửa được duyệt. DDL: KHÔNG.
+
+P3.2 Batch hóa query danh sách, timestamp UTC rõ ràng và dashboard version/worker an toàn.
+File: ReservationsController.DecorateAsync/read services/reporting.
+Bảng: chỉ đọc. Rủi ro: mất guard per-resource nếu tối ưu sai. Test so sánh kết quả trước/sau,
+query count trên fixture, không suite lớn. DDL: KHÔNG dự kiến.
+
+13. KIỂM CHỨNG ĐÃ THỰC HIỆN VÀ TRẠNG THÁI KẾT THÚC
+
+Build: dotnet build KD_Restaurant.csproj -c Release --no-restore --nologo -v minimal
+PASS, 0 warning, 0 error, 22,84 giây. App đang chạy Debug nên không ghi đè binary đang phục vụ.
+Không publish/restart; không chạy lại regression/Chrome suite hoặc test có ghi Production.
+
+Đối chiếu hash trước/sau 279 file source/view/migration/config:
+SHA256 aggregate = 718B06C0BD6BE4EDEB9C45AC16C95ACE369DC679446FBB3EBDD35F4FE58BC1E0.
+Hash cuối trùng baseline. Không sửa source/config/migrations; chỉ thêm báo cáo/bằng chứng docs.
+Không DDL/DML, migration, Seeder, backfill, fake audit, chỉnh role/quyền, đổi SMTP credential,
+gửi email/retry event, gọi API MoMo hoặc thay đổi Booking/Order/Payment.
+
+Các việc còn thiếu trước ACCEPTED:
+1) Chủ dự án duyệt khôi phục runtime Production và việc xử lý hai email thật đang chờ.
+2) Xác minh live options/guards trên đúng PID mới; xác nhận mail kết quả bằng SQL và Inbox.
+3) Duyệt sửa message/coverage riêng; build và test cô lập đúng các thay đổi được duyệt.
+4) Nghiệm thu browser thật: owner Customer12, SuperAdmin11, Manager14, Staff15/17,
+   thử GET tài nguyên đúng/sai branch và POST chỉ với fixture hoặc hành động được phép riêng.
+5) Self-cancel/refund/email hủy/late receipt cần fixture cô lập và bằng chứng riêng;
+   không dùng 4060/4061 để hủy vì cả hai đã xếp bàn.
+
+Trạng thái: REVIEW ONLY — CHƯA THỂ NGHIỆM THU END-TO-END.
+Không tự động triển khai. Dừng sau audit, chờ chủ dự án phê duyệt thay đổi cụ thể.

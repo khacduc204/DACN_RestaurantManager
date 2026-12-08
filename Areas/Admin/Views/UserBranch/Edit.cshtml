@@ -1,0 +1,18 @@
+@model KD_Restaurant.ViewModels.UserBranchEditModel
+@{ ViewData["Title"]="Cập nhật phân công"; }
+<div class="pagetitle"><h1>Cập nhật phân công chi nhánh</h1></div>
+<div class="card"><div class="card-body pt-3">
+<h5>@Model.UserName · @Model.DisplayName</h5><p>@Model.RoleName · @(Model.IsActive ? "Hoạt động" : "Đã khóa")</p>
+<form asp-area="Admin" asp-controller="UserBranch" asp-action="Edit" asp-route-id="@Model.IdUser" method="post">
+<div asp-validation-summary="All" class="text-danger" role="alert"></div>
+<input asp-for="IdUser" type="hidden"/><input asp-for="AssignmentVersion" type="hidden"/>
+<fieldset class="mb-3"><legend class="fs-6">Chi nhánh đang hoạt động</legend>
+@foreach(var branch in Model.Options) {
+<div class="form-check"><input class="form-check-input" id="branch-@branch.IdBranch" name="BranchIds" type="checkbox" value="@branch.IdBranch" checked="@Model.BranchIds.Contains(branch.IdBranch)" disabled="@(!Model.IsActive)"/><label class="form-check-label" for="branch-@branch.IdBranch">@branch.BranchName</label></div>
+}
+</fieldset>
+<div class="alert alert-warning">Bỏ chọn chi nhánh sẽ thu hồi quyền tại chi nhánh đó từ request kế tiếp. Booking và Order đang phục vụ được giữ nguyên. Bỏ chọn tất cả sẽ khiến nhân viên không còn quyền nghiệp vụ theo chi nhánh.</div>
+<div class="form-check mb-2"><input asp-for="ConfirmChanges" class="form-check-input" required/><label asp-for="ConfirmChanges" class="form-check-label">Tôi xác nhận lưu các thay đổi phân công.</label></div>
+<div class="form-check mb-3"><input asp-for="ConfirmRevokeAll" class="form-check-input"/><label asp-for="ConfirmRevokeAll" class="form-check-label">Tôi xác nhận thu hồi toàn bộ chi nhánh nếu không chọn chi nhánh nào.</label></div>
+<button class="btn btn-primary" type="submit">Lưu phân công</button> <a asp-area="Admin" asp-controller="UserBranch" asp-action="Index" class="btn btn-outline-secondary">Quay lại</a>
+</form></div></div>

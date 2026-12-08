@@ -1,0 +1,28 @@
+@model KD_Restaurant.ViewModels.OrderPromotionPickerViewModel
+@using KD_Restaurant.Services
+<section class="rounded-3 border p-3 mb-3" aria-label="@L["Ui.OrderPromotion"]">
+    <h6>@L["Ui.OrderPromotion"]</h6>
+    <div class="alert alert-info d-none" data-promotion-requote role="status"></div>
+    @if (TempData["PromotionNotice"] is string notice) { <div class="alert alert-info" role="status">@L.Message(notice)</div> }
+    @if (TempData["PromotionError"] is string error) { <div class="alert alert-danger" role="alert">@L.Message(error)</div> }
+    @if (Model.AppliedCode != null) {
+        <p><strong>@Model.AppliedCode</strong> · @Model.AppliedName</p>
+        @if (Model.CanEdit && Model.ExpiresAtUtc.HasValue) { <p class="small text-muted">@L.Get("Promotion.QuoteUntil", PromotionCatalogService.ToLocal(Model.ExpiresAtUtc.Value).ToString("dd/MM/yyyy HH:mm"))</p> }
+    }
+    @if (!Model.SchemaReady) { <div class="alert alert-warning mb-0" role="alert">@L.Message(Model.SchemaMessage)</div> }
+    else if (Model.CanEdit && (Model.IsAdmin || User.Identity?.IsAuthenticated == true)) {
+        @if (Model.IsExpired) { <div class="alert alert-warning">@L["Ui.ThisQuoteHasExpiredRecalculateToVerifyConditionsAnd"]</div> }
+        <form asp-area="@(Model.IsAdmin ? "Admin" : "")" asp-controller="@(Model.IsAdmin ? "Bookings" : "Cart")" asp-action="@(Model.IsDraft ? "ApplyDraftPromotion" : "ApplyPromotion")" method="post" class="d-flex gap-2 flex-wrap">
+            @if(Model.IsDraft){<input type="hidden" name="requestKey" value="@Model.DraftRequestKey" />}
+            <input type="hidden" name="id" value="@Model.OrderId" /><input type="hidden" name="orderId" value="@Model.OrderId" /><input type="hidden" name="bookingId" value="@Model.BookingId" /><input type="hidden" name="redirect" value="true" />
+            <label for="orderPromotionCode" class="visually-hidden">@L["Ui.PromotionCode"]</label><input name="code" id="orderPromotionCode" list="orderPromotionOffers" value="@Model.AppliedCode" maxlength="50" class="form-control flex-grow-1" placeholder="@L["Ui.EnterOrChooseAPromotionCode"]" />
+            <datalist id="orderPromotionOffers">@foreach (var offer in Model.Offers) { <option value="@offer.Code">@L.Get("Cart.OfferLine", offer.Name, offer.DiscountAmount.ToString("N0"))</option> }</datalist>
+            <button class="btn btn-outline-primary" name="remove" value="false">@(Model.IsExpired ? L.Message("Tính lại báo giá") : L.Message("Áp dụng"))</button>
+            @if (Model.AppliedCode != null) { <button class="btn btn-outline-secondary" name="remove" value="true">@L["Ui.RemoveCode"]</button> }
+        </form>
+        @if (Model.Offers.Count == 0) { <p class="small text-muted mt-2 mb-0">@L["Ui.ThereAreNoEligibleOffersForThisOrderAnd"]</p> }
+        else { <ul class="small mt-2 mb-0">@foreach (var offer in Model.Offers) { <li><strong>@offer.Code</strong> · @L.Get("Cart.OfferLine", offer.Name, offer.DiscountAmount.ToString("N0"))</li> }</ul> }
+    }
+    else if (User.Identity?.IsAuthenticated != true && !Model.IsAdmin) { <p>@L["Ui.Please"] <a asp-area="" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Url.Action(Model.IsDraft ? "BookingCheckout" : "Checkout", "Cart", new { area = "", id = Model.OrderId })">@L["Ui.SignIn2"]</a> @L["Ui.ToUseAPromotionCode"]</p> }
+    else { <p class="small text-muted mb-0">@L["Ui.PromotionsAreLockedOnceTheOrderIsPaidVoided"]</p> }
+</section>

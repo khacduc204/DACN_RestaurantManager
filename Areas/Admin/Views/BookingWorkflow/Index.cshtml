@@ -1,0 +1,21 @@
+@model KD_Restaurant.ViewModels.BookingWorkflowViewModel
+@using KD_Restaurant.Models
+@{ViewData["Title"]="Xác nhận, email và hoàn tiền demo";}
+<h1 class="h3">Booking #@Model.BookingId · Xác nhận và thông báo</h1>
+<a asp-controller="Bookings" asp-action="Details" asp-route-id="@Model.BookingId" class="btn btn-outline-secondary mb-3">Quay lại Booking</a>
+@if(Model.CanRequestCancellation){<a asp-controller="Bookings" asp-action="Details" asp-route-id="@Model.BookingId" class="btn btn-outline-danger mb-3">Hủy theo yêu cầu khách · xem điều kiện</a>}
+<div class="card p-3 mb-3">
+@if(Model.Confirmation is {} c){<p>Đã xác nhận lần đầu: @c.ConfirmedAtUtc.ToString("dd/MM/yyyy HH:mm:ss") UTC · Bàn #@c.FirstTableId · Nhân viên #@c.ConfirmedByUserId.</p>}
+else{<p>Chưa có journal xác nhận. Không suy đoán thời điểm xác nhận của Booking lịch sử.</p>}
+</div>
+<div class="card p-3 mb-3"><h2 class="h5">Email Outbox</h2><p>Sent: SMTP đã nhận gửi, không chứng minh người nhận đã đọc. NeedsReview: chưa xác định đã gửi, thử lại có thể giao trùng.</p>
+<div class="table-responsive"><table class="table"><thead><tr><th>Loại</th><th>Trạng thái</th><th>Số lần</th><th>Thời gian UTC</th><th>Thao tác</th></tr></thead><tbody>
+@foreach(var e in Model.Emails){<tr><td>@e.EventType</td><td>@e.Status @e.LastErrorCode</td><td>@e.AttemptCount</td><td>@e.CreatedAtUtc.ToString("dd/MM/yyyy HH:mm:ss")</td><td>
+@if(Model.CanRetry&&e.Status is OutboxState.Failed or OutboxState.NeedsReview){<form asp-action="RetryEmail" method="post" onsubmit="return confirm('Thử gửi lại cùng sự kiện email? Kết quả không xác định có thể gây giao trùng.');">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@e.Id"/>@if(e.Status==OutboxState.NeedsReview){<label><input type="checkbox" name="acknowledgeUnknown" value="true" required/> Đã kiểm tra kết quả chưa xác định, chấp nhận rủi ro giao trùng</label>}<button class="btn btn-outline-primary btn-sm">Xếp hàng gửi lại</button></form>}
+</td></tr>}
+@if(Model.Emails.Count==0){<tr><td colspan="5">Chưa có sự kiện email.</td></tr>}
+</tbody></table></div></div>
+<div class="card p-3"><h2 class="h5">Yêu cầu hoàn tiền demo</h2><p>Chỉ ghi nhận quy trình thử nghiệm. Không xác nhận ngân hàng đã chuyển hoàn tiền.</p><div class="table-responsive"><table class="table"><thead><tr><th>Receipt</th><th>Thực thu / đề nghị</th><th>Trạng thái</th><th>Xử lý</th></tr></thead><tbody>
+@foreach(var r in Model.Refunds){<tr><td>Payment #@r.MomoPaymentId · nguồn @r.RequestSource</td><td>@r.CapturedAmountSnapshot.ToString("N0") / @r.RequestedAmount.ToString("N0") ₫</td><td>@r.Status @r.Note</td><td>@if(Model.CanProcess&&r.Status==RefundDemoState.PendingDemo){<form asp-action="ProcessRefund" method="post">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@r.Id"/><select name="status" class="form-select"><option value="1">Đã xử lý theo quy trình demo</option><option value="2">Không đủ điều kiện</option></select><input name="note" class="form-control" placeholder="Ghi chú xử lý bắt buộc" maxlength="500" required/><button class="btn btn-outline-primary btn-sm">Ghi nhận xử lý demo</button></form>}</td></tr>}
+@if(Model.Refunds.Count==0){<tr><td colspan="4">Chưa có yêu cầu hoàn tiền.</td></tr>}
+</tbody></table></div></div>

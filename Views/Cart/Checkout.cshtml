@@ -1,0 +1,589 @@
+﻿@inject Microsoft.Extensions.Options.IOptions<KD_Restaurant.Options.VnpayOptions> VnpaySettings
+@inject Microsoft.Extensions.Options.IOptions<KD_Restaurant.Options.PaymentLedgerOptions> LedgerSettings
+@using KD_Restaurant.Services
+<!-- Page Title -->
+<div class="page-title dark-background py-5 mb-5">
+    <div class="heading">
+        <div class="container">
+            <div class="row justify-content-center text-center">
+                <div class="col-lg-8">
+                    <p class="eyebrow mb-2">@L["Ui.FinalStep"]</p>
+                    <h1 class="heading-title mb-3">@L["Ui.ReviewYourBookingAndPayment"]</h1>
+                    <p class="lead text-light mb-0">
+                        @L["Ui.ReviewYourReservationDishesAndPaymentMethodBeforeContinuing"]
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <nav class="breadcrumbs mt-4">
+        <div class="container">
+            <ol class="breadcrumb bg-transparent justify-content-center mb-0">
+                <li class="breadcrumb-item"><a href="/">@L["Ui.Home"]</a></li>
+                <li class="breadcrumb-item"><a href="/Cart">@L["Ui.Cart"]</a></li>
+                <li class="breadcrumb-item active">@L["Ui.Payment"]</li>
+            </ol>
+        </div>
+    </nav>
+</div>
+
+@{
+    var draft = ViewBag.CheckoutDraft as KD_Restaurant.ViewModels.BookingCheckoutDraft;
+    var order = ViewBag.Order as KD_Restaurant.Models.tblOrder;
+    var booking = order?.Booking;
+    var customer = booking?.Customer;
+    var details = ViewBag.OrderDetails as List<KD_Restaurant.Models.tblOrder_detail>;
+    var membership = ViewBag.MembershipInfo as KD_Restaurant.ViewModels.MembershipCheckoutViewModel;
+    var total = order?.TotalAmount ?? 0;
+    var redeemAmount = membership?.RedeemAmount ?? (order?.RedeemAmount ?? 0);
+    var promotionDiscount = order?.PromotionDiscountAmount ?? 0;
+    var payable = membership?.PayableAmount ?? Math.Max(total - promotionDiscount - redeemAmount, 0);
+    var paymentError = ViewBag.PaymentError as string;
+    var money = ViewBag.Money as KD_Restaurant.ViewModels.OrderMoneySummaryViewModel ?? new();
+    var quoteExpired = (ViewBag.PromotionPicker as KD_Restaurant.ViewModels.OrderPromotionPickerViewModel)?.IsExpired == true;
+    var pointsSnapshotLocked = ViewBag.PointsSnapshotLocked is true;
+    var frozenPoints = pointsSnapshotLocked && (order?.PointsRedeemed ?? 0) > 0;
+}
+
+<style>
+    .page-title.dark-background {
+        background: radial-gradient(circle at top, #51311f, #1b120c 70%);
+        color: #fff;
+        border-radius: 24px;
+        overflow: hidden;
+        position: relative;
+    }
+    .page-title::after {
+        content: "";
+        position: absolute;
+        inset: 1.5rem;
+        border: 1px solid rgba(255,255,255,0.15);
+        border-radius: 18px;
+        pointer-events: none;
+    }
+    .eyebrow {
+        text-transform: uppercase;
+        letter-spacing: 0.35rem;
+        font-size: 0.85rem;
+        color: rgba(255,255,255,0.7);
+    }
+    .heading-title {
+        font-family: "Playfair Display", "Segoe UI", serif;
+        font-size: 2.75rem;
+        font-weight: 600;
+        color: #fff;
+    }
+    .breadcrumb {
+        margin-bottom: 0;
+    }
+    .breadcrumb-item a {
+        color: #f3c07b;
+    }
+    .checkout-shell {
+        background: #fff;
+        border-radius: 24px;
+        padding: 2.5rem;
+        box-shadow: 0 20px 70px rgba(23,16,11,0.12);
+    }
+    .badge-chip {
+        padding: 0.6rem 1.2rem;
+        border-radius: 999px;
+        background: #f6efe7;
+        color: #8c5a2c;
+        font-weight: 600;
+        font-size: 0.85rem;
+    }
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 1rem;
+        margin-top: 1rem;
+    }
+    .info-card {
+        border: 1px solid #f0e7dc;
+        border-radius: 16px;
+        padding: 1.25rem;
+        background: #fffaf5;
+    }
+    .info-card .label {
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.15rem;
+        color: #9c7b60;
+    }
+    .info-card .value {
+        font-size: 1.15rem;
+        font-weight: 600;
+        color: #1c140f;
+        margin-top: 0.35rem;
+    }
+    .table-modern {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 1.5rem;
+    }
+    .table-modern thead {
+        background: #f5eee5;
+        text-transform: uppercase;
+        letter-spacing: 0.12rem;
+        font-size: 0.75rem;
+        color: #7b5b3a;
+    }
+    .table-modern th,
+    .table-modern td {
+        padding: 1rem 1.25rem;
+        border-bottom: 1px solid #f1e8dd;
+        text-align: left;
+    }
+    .table-modern td:last-child,
+    .table-modern th:last-child {
+        text-align: right;
+    }
+    .summary-card {
+        border-radius: 20px;
+        background: linear-gradient(135deg, #23160e, #3d2618 60%, #51311f);
+        color: #fff;
+        padding: 1.75rem;
+        box-shadow: 0 20px 60px rgba(20,12,8,0.4);
+    }
+    .summary-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+    }
+    .summary-row:last-child {
+        margin-bottom: 0;
+    }
+    .summary-row.total {
+        border-top: 1px solid rgba(255,255,255,0.2);
+        padding-top: 1rem;
+        margin-top: 1rem;
+        font-size: 1.35rem;
+        font-weight: 600;
+    }
+    .payment-card {
+        border: 1px solid rgba(255,255,255,0.3);
+        border-radius: 16px;
+        padding: 1rem;
+        display: flex;
+        gap: 1rem;
+        align-items: center;
+        cursor: pointer;
+        position: relative;
+        transition: transform 0.25s ease, border-color 0.25s;
+        margin-bottom: 1rem;
+    }
+    .payment-card:hover {
+        transform: translateY(-2px);
+    }
+    .payment-card input {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        cursor: pointer;
+    }
+    .payment-card.active {
+        border-color: #f3c07b;
+        background: rgba(255,255,255,0.05);
+    }
+    .payment-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        background: rgba(255,255,255,0.15);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+    }
+    .payment-card h6 {
+        margin: 0;
+        font-size: 1rem;
+    }
+    .payment-card p {
+        margin: 0.2rem 0 0;
+        font-size: 0.85rem;
+        opacity: 0.85;
+    }
+    .btn-checkout {
+        width: 100%;
+        border: none;
+        border-radius: 999px;
+        padding: 1rem;
+        background: linear-gradient(90deg, #f3c07b, #f0a04b);
+        color: #1b120c;
+        font-weight: 700;
+        letter-spacing: 0.08rem;
+        text-transform: uppercase;
+        box-shadow: 0 15px 45px rgba(255,176,59,0.35);
+        transition: transform 0.25s ease;
+    }
+    .btn-checkout:hover {
+        transform: translateY(-2px);
+    }
+    .support-note {
+        font-size: 0.85rem;
+        color: rgba(255,255,255,0.65);
+        margin-top: 0.75rem;
+        text-align: center;
+    }
+    .alert-modern {
+        border-radius: 16px;
+        padding: 1rem 1.25rem;
+        font-weight: 500;
+    }
+    .loyalty-panel {
+        border: 1px dashed #d8b590;
+        border-radius: 16px;
+        padding: 1.25rem;
+        background: #fff7ef;
+        margin-bottom: 1.5rem;
+    }
+    .loyalty-panel.disabled {
+        border-style: solid;
+        border-color: #f1d7c3;
+        background: #fffdfa;
+    }
+    .loyalty-badges {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        margin-bottom: 1rem;
+    }
+    .loyalty-badge {
+        border-radius: 999px;
+        background: #1c140f;
+        color: #f8e2cc;
+        padding: 0.35rem 1rem;
+        font-size: 0.85rem;
+        letter-spacing: 0.05rem;
+    }
+    .loyalty-input {
+        display: flex;
+        gap: 0.75rem;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+    .loyalty-input input {
+        flex: 1;
+        min-width: 160px;
+    }
+    @@media (max-width: 991px) {
+        .checkout-shell {
+            padding: 1.5rem;
+        }
+        .table-modern th,
+        .table-modern td {
+            padding: 0.75rem;
+        }
+        .summary-card {
+            margin-top: 2rem;
+        }
+    }
+</style>
+
+<div class="checkout-shell mb-5">
+    @if (order?.HasVoidMarker == true)
+    {
+        <div class="alert alert-secondary" data-order-state="voided">@L["Ui.ThisOrderHasBeenVoided"]</div>
+    }
+    @if(ViewBag.VnpayNoticeKey is string noticeKey)
+    {
+        <div class="alert alert-warning alert-modern mb-4" role="alert" data-booking-vnpay-notice>@L[noticeKey]</div>
+    }
+    @if (!string.IsNullOrWhiteSpace(paymentError))
+    {
+        <div class="alert alert-danger alert-modern mb-4">@paymentError</div>
+    }
+    @if (order?.HasVoidMarker != true && ViewBag.FinancialReadiness is OrderReadiness.Unknown)
+    {
+        <div class="alert alert-warning" data-payment-state="unknown">@L["Ui.PaymentStatusIsNotYetVerifiedFurtherPaymentIs"]</div>
+    }
+    <div class="d-flex justify-content-between flex-wrap gap-3 align-items-center mb-4">
+        <span class="badge-chip">@((draft != null || booking?.CheckoutCompleted == false) ? L["Booking.DraftLabel"] : L.Get("Booking.Reference", booking?.IdBooking))</span>
+        <span class="badge-chip">@L["Ui.CurrentStatus"] <strong>@(draft != null ? L.Message("Chờ chọn phương thức và đặt bàn") : booking?.Status?.StatusName ?? L.Message("Chưa nhận bàn"))</strong></span>
+    </div>
+
+    <div class="info-grid">
+        <div class="info-card">
+            <span class="label">@L["Ui.Customer"]</span>
+            <div class="value">@(customer?.FullName ?? L.Message("Khách lẻ"))</div>
+            <small class="text-muted">@L.Get("Booking.Phone", customer?.PhoneNumber)</small>
+        </div>
+        <div class="info-card">
+            <span class="label">@L["Ui.Time"]</span>
+            <div class="value">@booking?.BookingDate.ToString("dd/MM/yyyy") &bull; @booking?.TimeSlot</div>
+            <small class="text-muted">@L.Get("Booking.Guests", booking?.NumberGuests)</small>
+        </div>
+        <div class="info-card">
+            <span class="label">@L["Ui.Branch"]</span>
+            <div class="value">@booking?.Branch?.BranchName</div>
+            <small class="text-muted">@L.Get("Booking.Note", booking?.Note)</small>
+        </div>
+    </div>
+
+    <div class="mt-4">
+        <h5 class="fw-semibold mb-3">@L["Ui.SelectedDishes"]</h5>
+        <div class="table-responsive rounded-4 border border-light-subtle">
+            <table class="table-modern mb-0">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>@L["Ui.Dish"]</th>
+                        <th>@L["Ui.UnitPrice"]</th>
+                        <th>@L["Ui.Quantity"]</th>
+                        <th>@L["Ui.LineTotal"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (details != null)
+                    {
+                        var index = 1;
+                        foreach (var item in details)
+                        {
+                            var price = item.PriceSale;
+                            var quantity = item.Quantity ?? 0;
+                            <tr>
+                                <td>@index</td>
+                                <td class="fw-semibold">@item.DisplayName <small class="d-block text-muted">@item.ComponentSummary</small></td>
+                                <td>@(price.HasValue ? price.Value.ToString("N0") + " đ" : L.Message("Chưa xác định"))</td>
+                                <td>@quantity</td>
+                                <td>@item.Amount.ToString("N0") đ</td>
+                            </tr>
+                            index++;
+                        }
+                    }
+                </tbody>
+            </table>
+            @if(draft != null && draft.Cart.Count == 0){<p class="p-3 mb-0">@L["Booking.NoFood"]</p>}
+        </div>
+    </div>
+
+    <div class="row mt-4 g-4">
+        <div class="col-lg-7">
+            <div class="rounded-4 border p-4 h-100 bg-light-subtle">
+                <h5 class="fw-semibold mb-4">@(ViewBag.CanConfirmPayment == true ? L.Message("Chọn phương thức thanh toán") : L.Message("Thông tin thanh toán"))</h5>
+                @if(draft == null && order != null && ViewBag.CanUseVnpay == true && User.IsInRole("Customer") && LedgerSettings.Value.Enabled && VnpaySettings.Value.Enabled && VnpaySettings.Value.Environment == "Sandbox")
+                {
+                    <a asp-area="" asp-controller="Vnpay" asp-action="Index" asp-route-orderId="@(order?.IdOrder)" class="btn btn-outline-primary mb-3">@L["Ui.VNPAYPaymentStatus"]</a>
+                }
+                <partial name="~/Views/Shared/_OrderMoneySummary.cshtml" model="money" />
+                @if (ViewBag.PromotionPicker is KD_Restaurant.ViewModels.OrderPromotionPickerViewModel picker)
+                { <partial name="~/Views/Shared/_OrderPromotionPicker.cshtml" model="picker" /> }
+                @if (ViewBag.CanConfirmPayment == true)
+                {
+                <form asp-action="@(draft != null ? "SubmitBooking" : "ConfirmPayment")" asp-controller="Cart" method="post" id="paymentForm" data-booking-checkout>
+                    <fieldset disabled="@(money.HasOutstanding || quoteExpired || (!money.IsPaid && money.ConsistencyError != null))">
+                    <input type="hidden" name="id" value="@order?.IdOrder" />
+                    @if(draft != null){<input type="hidden" name="requestKey" value="@draft.RequestKey" />}
+                    @if(draft != null && (string.IsNullOrWhiteSpace(draft.FullName) || string.IsNullOrWhiteSpace(draft.PhoneNumber) || string.IsNullOrWhiteSpace(draft.Email)))
+                    {
+                        <div class="mb-3">
+                            <label class="form-label" for="ai-booking-name">@L["Ui.GuestName"]</label><input class="form-control" id="ai-booking-name" name="aiFullName" maxlength="200" required autocomplete="name" />
+                            <label class="form-label" for="ai-booking-phone">@L["Ui.PhoneNumber"]</label><input class="form-control" id="ai-booking-phone" name="aiPhone" maxlength="30" required type="tel" autocomplete="tel" />
+                            <label class="form-label" for="ai-booking-email">@L["Ui.ConfirmationEmail"]</label><input class="form-control" id="ai-booking-email" name="aiEmail" maxlength="255" required type="email" autocomplete="email" />
+                        </div>
+                    }
+
+                    @if (membership?.IsMember == true)
+                    {
+                        <div class="loyalty-panel">
+                            <div class="d-flex justify-content-between flex-wrap gap-2 align-items-center mb-2">
+                                <h6 class="mb-0">@L["Ui.KDLoyaltyMembershipCard"]</h6>
+                                <small class="text-muted">#@membership.CardNumber</small>
+                            </div>
+                            <div class="loyalty-badges">
+                                <span class="loyalty-badge">@L.Get("Money.PointsAvailable", membership.AvailablePoints)</span>
+                                <span class="loyalty-badge">@L.Get("Money.PointValue", membership.RedeemUnit.ToString("N0"))</span>
+                                <span class="loyalty-badge">@L.Get("Money.EarnRate", membership.EarnUnit.ToString("N0"))</span>
+                            </div>
+                            @if (membership.CanRedeem && membership.MaxRedeemPoints > 0)
+                            {
+                                <label class="form-label fw-semibold">@L["Ui.EnterTheNumberOfPointsToRedeem"]</label>
+                                <div class="loyalty-input">
+                                    <input type="number"
+                                           class="form-control form-control-lg"
+                                           name="redeemPoints"
+                                           id="redeemPoints"
+                                           value="@membership.CurrentRedeemPoints"
+                                           min="0"
+                                           max="@membership.MaxRedeemPoints"
+                                           data-redeem-unit="@membership.RedeemUnit"
+                                           readonly="@pointsSnapshotLocked"
+                                           data-available="@membership.AvailablePoints">
+                                    <span class="text-muted small">@L.Get("Money.MaxPoints", membership.MaxRedeemPoints, KD_Restaurant.Utilities.OrderMoney.Product(membership.MaxRedeemPoints, membership.RedeemUnit).ToString("N0"))</span>
+                                </div>
+                            }
+                            else
+                            {
+                                <p class="mb-0 text-muted">@membership.Message</p>
+                                <input type="hidden" name="redeemPoints" value="@membership.CurrentRedeemPoints" />
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="loyalty-panel disabled">
+                            <h6 class="mb-1">@L["Ui.NotAMemberYet"]</h6>
+                            <p class="mb-2">@L["Ui.SignInAndVisit"] <a href="/Account/Profile" class="fw-semibold">@L["Ui.MyProfile"]</a> @L["Ui.ToActivateKDLoyaltyAndUsePointsOnFuture"]</p>
+                            <small class="text-muted">@L["Ui.YourCardIsTemporarilyLockedOrYouAreNot"]</small>
+                            <input type="hidden" name="redeemPoints" value="0" />
+                        </div>
+                    }
+
+                    <p class="text-uppercase text-muted fw-semibold mb-2" style="letter-spacing:0.15rem;">@L["Ui.PayAtTheRestaurant"]</p>
+                    <label class="payment-card">
+                        <input type="radio" name="paymentMethod" value="IN_STORE" required disabled="@frozenPoints">
+                        <div class="payment-icon">POS</div>
+                        <div>
+                            <h6>@L["Ui.PayAtTheRestaurant2"]</h6>
+                            <p>@L["Ui.CompletePaymentAtTheReceptionDeskCashAndCard"]</p>
+                        </div>
+                    </label>
+
+                    @if (ViewBag.CanUseVnpay == true && LedgerSettings.Value.Enabled && VnpaySettings.Value.Enabled && VnpaySettings.Value.Environment == "Sandbox" && User.IsInRole("Customer"))
+                    {
+                        <label class="payment-card">
+                            <input type="radio" name="paymentMethod" value="VNPAY">
+                            <div class="payment-icon">VN</div>
+                            <div><h6>VNPAY Sandbox</h6><p>@L["Ui.OnlinePaymentBasedOnTheGoodsPromotionAndPoints"]</p></div>
+                        </label>
+                    }
+
+                    @if (ViewBag.MomoNewPaymentsEnabled == true) {
+                    <p class="text-uppercase text-muted fw-semibold mt-4 mb-2" style="letter-spacing:0.15rem;">@L["Ui.MoMoPaymentGateway"]</p>
+                    <label class="payment-card">
+                        <input type="radio" name="paymentMethod" value="MOMO_WALLET">
+                        <div class="payment-icon">Mo</div>
+                        <div>
+                            <h6>@L["Ui.MoMoWallet"]</h6>
+                            <p>@L["Ui.ConfirmInTheMoMoAppTheAmountIsReserved"]</p>
+                        </div>
+                        <span class="badge bg-warning text-dark position-absolute end-0 me-3">@L["Ui.Suggested"]</span>
+                    </label>
+
+                    <label class="payment-card">
+                        <input type="radio" name="paymentMethod" value="MOMO_ATM">
+                        <div class="payment-icon">ATM</div>
+                        <div>
+                            <h6>@L["Ui.DomesticATMCard"]</h6>
+                            <p>@L["Ui.UseInternetBankingToPayThroughMoMo"]</p>
+                        </div>
+                    </label>
+
+                    <label class="payment-card">
+                        <input type="radio" name="paymentMethod" value="MOMO_CARD">
+                        <div class="payment-icon">VISA</div>
+                        <div>
+                            <h6>Visa/Master/JCB</h6>
+                            <p>@L["Ui.EnterYourInternationalCardDetailsMoMoUsesPCIDSS"]</p>
+                        </div>
+                    </label>
+
+                    }
+                    else { <p class="support-note">@L["Booking.MomoUnavailable"]</p> }
+                    <p class="text-uppercase text-muted fw-semibold mt-4 mb-2" style="letter-spacing:0.15rem;">@L["Ui.BankTransferPayment"]</p>
+                    <label class="payment-card">
+                        <input type="radio" name="paymentMethod" value="BANK_TRANSFER" disabled="@frozenPoints">
+                        <div class="payment-icon">IB</div>
+                        <div>
+                            <h6>@L["Ui.BankTransfer"]</h6>
+                            <p>@L["Ui.ContactStaffForInstructionsSelectingThisMethodIsNot"]</p>
+                        </div>
+                    </label>
+
+                    @if(frozenPoints){<p class="support-note">@L["Ui.PointsHaveAlreadyBeenRecordedInTheLedgerDo"]</p>}
+                    <button type="submit" class="btn-checkout mt-3">@L["Ui.PlaceReservationContinueWithSelectedMethod"]</button>
+                    <p class="support-note">@L["Ui.ByContinuingYouAgreeToKDRestaurantSPrivacy"]</p>
+                    </fieldset>
+                </form>
+                }
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="summary-card h-100">
+                <h5 class="fw-semibold mb-4">@L["Ui.CostSummary"]</h5>
+                <div class="summary-row">
+                    <span>@L["Ui.Subtotal"]</span>
+                    <strong id="summarySubtotal" data-subtotal="@Math.Max(total - promotionDiscount, 0)">@(money.GoodsAmount.HasValue ? total.ToString("N0") + " đ" : L.Message("Chưa xác định"))</strong>
+                </div>
+                <div class="summary-row">
+                    <span>@L.Get("Money.OrderPromotion", money.PromotionCode)</span>
+                    <strong>-@promotionDiscount.ToString("N0") đ</strong>
+                </div>
+                <div class="summary-row">
+                    <span>@(money.IsPaid ? L.Message("Điểm đã ghi nhận sử dụng") : L.Message("Giảm điểm dự kiến (chưa trừ)"))</span>
+                    <strong id="summaryDiscount" data-discount="@redeemAmount">@(money.IsPaid && !money.RedeemedAmount.HasValue ? L.Message("Chưa xác định") : "-" + redeemAmount.ToString("N0") + " đ")</strong>
+                </div>
+                <div class="summary-row total">
+                    <span>@L["Ui.TotalAfterDiscounts"]</span>
+                    <strong id="summaryGrandTotal" data-payable="@payable">@(money.PayableAmount.HasValue ? payable.ToString("N0") + " đ" : L.Message("Chưa xác định"))</strong>
+                </div>
+                <p class="support-note">@L["Ui.ConfirmationEmailFollowsTheRestaurantSConfirmationAndTable"]</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="~/assets/js/booking-checkout.js" asp-append-version="true"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const cards = document.querySelectorAll('.payment-card');
+        cards.forEach(card => {
+            card.addEventListener('click', () => {
+                cards.forEach(c => c.classList.remove('active'));
+                card.classList.add('active');
+            });
+        });
+
+        const pointsInput = document.getElementById('redeemPoints');
+        const subtotalEl = document.getElementById('summarySubtotal');
+        const discountEl = document.getElementById('summaryDiscount');
+        const totalEl = document.getElementById('summaryGrandTotal');
+
+        const formatCurrency = (value) => value.toLocaleString('vi-VN');
+
+        if (pointsInput && subtotalEl && discountEl && totalEl && @Json.Serialize(!quoteExpired && !money.IsPaid && !money.HasOutstanding && money.ConsistencyError == null)) {
+            const subtotal = parseInt(subtotalEl.dataset.subtotal || '0', 10);
+            const redeemUnit = parseInt(pointsInput.dataset.redeemUnit || '1000', 10);
+            const maxPoints = parseInt(pointsInput.getAttribute('max') || '0', 10);
+
+            const recalc = () => {
+                let current = parseInt(pointsInput.value || '0', 10);
+                if (Number.isNaN(current) || current < 0) {
+                    current = 0;
+                }
+                if (current > maxPoints) {
+                    current = maxPoints;
+                    pointsInput.value = maxPoints;
+                }
+
+                const discount = Math.min(current * redeemUnit, subtotal);
+                const payable = Math.max(subtotal - discount, 0);
+                discountEl.dataset.discount = discount;
+                discountEl.textContent = `-${formatCurrency(discount)} đ`;
+                totalEl.dataset.payable = payable;
+                totalEl.textContent = `${formatCurrency(payable)} đ`;
+                document.querySelectorAll('[data-payable-total]').forEach(el => { el.textContent = `${formatCurrency(payable)} đ`; });
+            };
+
+            pointsInput.addEventListener('input', recalc);
+            const updatePointsMethod = () => {
+                const method = document.querySelector('#paymentForm input[name="paymentMethod"]:checked')?.value || '';
+                // Keep the saved points while the customer has not chosen a new method yet.
+                // Explicitly choosing POS/bank still uses the existing redemption rules.
+                if (!method) { pointsInput.disabled = true; recalc(); return; }
+                const online = method === 'VNPAY' || method === 'MOMO' || method.startsWith('MOMO_');
+                pointsInput.disabled = !online;
+                if (!online) pointsInput.value = '0';
+                if (online && @Json.Serialize(pointsSnapshotLocked)) pointsInput.value = pointsInput.defaultValue;
+                recalc();
+            };
+            document.querySelectorAll('#paymentForm input[name="paymentMethod"]').forEach(radio => radio.addEventListener('change', updatePointsMethod));
+            updatePointsMethod();
+            recalc();
+        }
+    });
+</script>

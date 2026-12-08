@@ -1,0 +1,18 @@
+﻿@model KD_Restaurant.ViewModels.BookingConfirmationViewModel
+@{ ViewData["Title"] = L["Booking.SuccessTitle"]; }
+<link rel="stylesheet" href="~/assets/css/booking-domain.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/assets/css/booking-customer-pages.css" asp-append-version="true" />
+<section class="booking-domain kd-booking-page container"><div class="booking-panel kd-result-card" data-result="success">
+<header class="kd-result-heading"><span class="kd-result-icon" aria-hidden="true"><i class="bi bi-calendar2-check"></i></span><div><span class="booking-eyebrow">@L["Ui.RESERVATIONREQUESTRECEIVED"]</span><h1>@L.Get("Reservation.Welcome", Model.Branch)</h1></div></header>
+<dl class="kd-booking-facts">
+    <div><dt>@L["Ui.BookingReference"]</dt><dd>#@Model.Id</dd></div><div><dt>@L["Ui.Branch"]</dt><dd>@Model.Branch</dd></div>
+    <div><dt>@L["Ui.ArrivalDateAndTime"]</dt><dd>@Model.Date.ToString("dd/MM/yyyy") · @Model.Time</dd></div><div><dt>@L["Ui.NumberOfGuests"]</dt><dd>@L.Get("Reservation.Guests", Model.Guests)</dd></div>
+</dl>
+<p>@L["Reservation.RequestSaved"]</p>
+@if(ViewData["Paid"] is true){<p class="alert alert-success">@L["Ui.PaymentHasBeenVerified"]</p>}
+else if(ViewData["HasOrders"] is true){<p class="alert alert-info">@L["Ui.NotYetPaidStaffWillAssistYouAndCollect"]</p>}
+else{<p>@L["Ui.TableReservationOnlyNoDishesOrderedNoPaymentRequest"]</p>}
+<div class="kd-actions"><a class="btn btn-primary" asp-controller="Home" asp-action="Menu">@L["Ui.ViewMenu"]</a>
+@if (User.Identity?.IsAuthenticated == true) { <a class="btn btn-outline-secondary" asp-controller="Reservations" asp-action="Details" asp-route-id="@Model.Id">@L["Ui.ViewReservationDetails"]</a> }
+</div>
+</div></section>

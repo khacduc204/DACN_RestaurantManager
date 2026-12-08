@@ -1,0 +1,24 @@
+﻿{
+    "OldListenerAbsent":  true,
+    "SelfCancelEnabled":  true,
+    "OutboxWorkerEnabled":  true,
+    "EmailEventTypes":  [
+                            1,
+                            2
+                        ],
+    "LateEmailDeferred":  true,
+    "LegacyBookingHighWatermark":  4059,
+    "Package":  "D:\\DACN\\KD_Restaurant\\KD_Restaurant\\bin\\ProductionPublish\\20261130_BookingWorkflow_Gmail",
+    "AssemblySha256":  "0F0420D8EC7EEDBB934782E907BA10EF04B83AC8D340E4395028EE63B0F5E818",
+    "NewProcessId":  9460,
+    "Serving":  true,
+    "Environment":  "Production",
+    "SmtpConfigured":  true,
+    "PasswordLogged":  false,
+    "Stdout":  "D:\\DACN\\KD_Restaurant\\KD_Restaurant\\docs\\runtime\\BookingWorkflowGmail_20261130_052702_613.stdout.log",
+    "Stderr":  "D:\\DACN\\KD_Restaurant\\KD_Restaurant\\docs\\runtime\\BookingWorkflowGmail_20261130_052702_613.stderr.log",
+    "RollbackStarted":  false,
+    "Error":  null,
+    "StartedAtUtc":  "2026-11-30T05:27:03.9387391Z",
+    "HttpLogin":  200
+}

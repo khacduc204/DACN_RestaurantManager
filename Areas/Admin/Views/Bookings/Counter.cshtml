@@ -1,0 +1,23 @@
+@model KD_Restaurant.ViewModels.CounterBookingViewModel
+@using KD_Restaurant.Utilities
+@{ ViewData["Title"] = "Booking tại quầy"; }
+<h1>Booking tại quầy</h1><p>Chỉ đặt bàn hoặc chọn món trước. Khuyến mãi chỉ áp dụng trên Order có món và khách liên kết tài khoản thật.</p>
+<div id="counterNotice" class="alert alert-info" role="status">Tiền món, giảm khuyến mãi và phải trả sẽ được tính ở server khi bấm xem báo giá.</div>
+<form asp-action="Create" method="post" id="counterBookingForm" class="row g-3">
+<div class="col-lg-5"><section class="border rounded p-3">
+<h2 class="h5">Khách và lịch hẹn</h2><label class="form-label" for="counterCustomer">Khách hiện có (trong phạm vi được phép)</label><select id="counterCustomer" name="CustomerId" class="form-select mb-2"><option value="">Khách vãng lai</option>@foreach (var c in Model.Customers) { <option value="@c.IdCustomer">#@c.IdCustomer · @c.FullName</option> }</select>
+<label class="form-label">Tên khách mới<input name="CustomerName" maxlength="150" class="form-control" /></label><label class="form-label">Số điện thoại<input name="CustomerPhone" maxlength="20" class="form-control" /></label>
+<label class="form-label w-100">Chi nhánh<select name="BranchId" class="form-select" required><option value="">Chọn chi nhánh</option>@foreach (var b in Model.Branches) { <option value="@b.IdBranch">@b.BranchName</option> }</select></label>
+<label class="form-label w-100">Bàn (có thể để sau)<select name="TableId" class="form-select"><option value="">Chưa xếp bàn</option>@foreach (var t in Model.Tables) { <option value="@t.IdTable">@t.TableName · chi nhánh #@t.Area?.IdBranch</option> }</select></label>
+<label class="form-label">Ngày<input name="BookingDate" type="date" value="@Model.BookingDate.ToString("yyyy-MM-dd")" class="form-control" required /></label>
+<label class="form-label">Giờ<select name="TimeSlot" class="form-select">@foreach (var time in BookingTimeSlotProvider.GetDefaultSlots()) { <option value="@time">@time</option> }</select></label>
+<label class="form-label">Số khách<input name="NumberGuests" type="number" min="1" max="100" value="2" class="form-control" required /></label>
+<label class="form-label w-100">Ghi chú<textarea name="Note" maxlength="255" class="form-control"></textarea></label>
+</section></div>
+<div class="col-lg-7"><section class="border rounded p-3"><h2 class="h5">Món ăn (không bắt buộc)</h2><div class="table-responsive"><table class="table"><thead><tr><th>Món</th><th>Số lượng</th></tr></thead><tbody>
+@for (int i=0; i<10; i++) { <tr><td><select name="Items[@i].MenuItemId" class="form-select" aria-label="Món dòng @(i+1)"><option value="0">Không chọn</option>@foreach (var m in Model.Menu) { <option value="@m.IdMenuItem">@m.Title · @OrderMoney.CatalogPrice(m.Price,m.PriceSale).ToString("N0") ₫</option> }</select></td><td><input name="Items[@i].Quantity" class="form-control" type="number" min="1" max="100" value="1" aria-label="Số lượng dòng @(i+1)" /></td></tr> }</tbody></table></div>
+<label class="form-label" security-action="ApplyPromotion">Mã khuyến mãi<input name="PromotionCode" maxlength="50" class="form-control" /></label>
+<p class="small">Tổng tiền dùng giá snapshot khi lưu. Không đổi điểm ở bước tạo; đổi điểm theo luồng Checkout hiện có.</p>
+<button type="button" id="counterQuote" class="btn btn-outline-primary">Xem báo giá</button><button class="btn btn-primary">Xác nhận lưu Booking</button>
+</section></div></form>
+@section Scripts { <script src="~/admin/assets/js/counter-booking.js" asp-append-version="true"></script> }

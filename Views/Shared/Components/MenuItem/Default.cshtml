@@ -1,0 +1,54 @@
+@model List<KD_Restaurant.Models.tblMenuItem>
+
+@if (Model == null || !Model.Any())
+{
+    <div class="col-12 text-center py-5">
+        <p class="text-muted mb-0">@L["Ui.ThereAreNoFeaturedDishesToDisplay"]</p>
+    </div>
+}
+else
+{
+    foreach (var item in Model)
+    {
+        var alias = item.Category?.Alias ?? "misc";
+        var detailUrl = $"/menu/{item.Alias}-{item.IdMenuItem}.html";
+        var description = string.IsNullOrWhiteSpace(item.Description)
+            ? "Món ăn đặc biệt do bếp trưởng đề xuất cho thực khách sành vị."
+            : item.Description!;
+        var preview = description.Length > 120 ? description.Substring(0, 117) + "..." : description;
+        var hasSale = item.PriceSale.HasValue && item.PriceSale.Value > 0 && item.PriceSale.Value < item.Price;
+
+        <div class="col-xl-4 col-md-6 col-sm-12 isotope-item filter-@alias">
+            <article class="featured-dish-card h-100">
+                <div class="dish-thumb position-relative">
+                    <img src="@Url.Content(item.Image ?? "~/assets/img/menu/default.jpg")" alt="@item.Title" class="img-fluid rounded-top" />
+                    <div class="dish-price">
+                        <span class="current-price">@KD_Restaurant.Utilities.OrderMoney.CatalogPrice(item.Price, item.PriceSale).ToString("N0") VNĐ</span>
+                        @if (hasSale)
+                        {
+                            <span class="old-price">@item.Price.ToString("N0") VNĐ</span>
+                        }
+                    </div>
+                </div>
+                <div class="dish-body">
+                    <p class="dish-category">@L.Category(item.Category?.Title) </p>
+                    <h4 class="dish-title">@item.Title</h4>
+                    <p class="dish-desc">@preview</p>
+                    <div class="dish-actions">
+                        <a class="btn btn-outline-dark rounded-pill" href="@detailUrl">
+                            <i class="bi bi-eye"></i>
+                            <span>@L["Ui.ViewDetails"]</span>
+                        </a>
+                        <button type="button"
+                                class="btn btn-warning rounded-pill fw-semibold btn-add-to-cart"
+                                data-item-id="@item.IdMenuItem"
+                                data-item-name="@item.Title">
+                            <i class="bi bi-bag-plus"></i>
+                            <span>@L["Ui.OrderDish"]</span>
+                        </button>
+                    </div>
+                </div>
+            </article>
+        </div>
+    }
+}

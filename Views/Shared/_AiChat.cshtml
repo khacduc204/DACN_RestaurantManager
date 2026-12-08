@@ -1,0 +1,25 @@
+﻿@if (User.Identity?.IsAuthenticated==true && User.IsInRole("Customer"))
+{
+    <link rel="stylesheet" href="~/assets/css/ai-chat.css" asp-append-version="true" />
+    <aside class="kd-ai-chat" aria-label="@L["Ui.KDRestaurantDiningAssistant"]">
+        <button class="kd-ai-chat-toggle" type="button" aria-controls="kd-ai-panel" aria-expanded="false"><i class="bi bi-chat-dots" aria-hidden="true"></i><span>@L["Ui.AIAdvice"]</span></button>
+        <section id="kd-ai-panel" class="kd-ai-chat-panel" hidden aria-label="@L["Ui.ChatPanel"]" role="region">
+            <div class="kd-ai-chat-header">
+                <div class="kd-ai-chat-brand"><i class="bi bi-stars" aria-hidden="true"></i><strong>@L["Ui.KDRestaurantAssistant"]</strong><button type="button" data-ai-close aria-label="@L["Ui.MinimiseChat"]" title="@L["Ui.Minimise"]"><i class="bi bi-dash-lg" aria-hidden="true"></i></button></div>
+                <div class="kd-ai-chat-toolbar"><select data-ai-history aria-label="@L["Ui.ConversationHistory"]"><option value="">@L["Ui.ConversationHistory"]</option></select><button type="button" data-ai-new aria-label="@L["Ui.StartANewConversation"]" title="@L["Ui.NewConversation"]"><i class="bi bi-plus-lg" aria-hidden="true"></i></button><button type="button" data-ai-archive aria-label="@L["Ui.ArchiveConversation"]" title="@L["Ui.ArchiveConversation"]"><i class="bi bi-archive" aria-hidden="true"></i></button></div>
+            </div>
+            <details class="kd-ai-chat-filters"><summary>@L["Ui.BudgetGroupSizeBranchAndSchedule"]</summary><div class="kd-ai-chat-fields">
+                <label>@L["Ui.TotalBudgetVND"]<input type="number" data-ai-budget min="1" max="100000000" step="1000" /></label>
+                <label>@L["Ui.GroupSize"]<input type="number" data-ai-people min="1" max="50" /></label>
+                <label>@L["Ui.Branch"]<select data-ai-branch><option value="">@L["Ui.NotSelected"]</option></select></label>
+                <label>@L["Ui.ServiceType2"]<select data-ai-type><option value="">@L["Ui.NotSelected"]</option><option value="1">@L["Ui.DineIn"]</option><option value="2">@L["Ui.Delivery"]</option></select></label>
+                <label>@L["Ui.Date"]<input type="date" data-ai-date /></label><label>@L["Ui.Time2"]<select data-ai-slot><option value="">@L["Ui.NotSelected"]</option></select></label>
+            </div><p class="kd-ai-chat-note">@L["Ai.Disclaimer"]</p></details>
+            <div class="kd-ai-chat-messages" role="log" aria-live="polite" aria-label="@L["Ui.ConversationMessages"]"><div class="kd-ai-chat-empty"><i class="bi bi-stars" aria-hidden="true"></i><p>@L["Ui.HelloWouldYouLikeHelpWithDishesCombosOr"]</p><small>@L["Ui.OpenTheOptionsAboveToChooseYourBudgetGroup"]</small></div></div>
+            <div class="kd-ai-chat-status" role="status" aria-live="polite"></div>
+            <div class="kd-ai-chat-quick"><button type="button" data-ai-prompt="@L["Ai.Prompt.Dishes"]">@L["Ui.DishSuggestions"]</button><button type="button" data-ai-prompt="@L["Ai.Prompt.Combos"]">@L["Ui.CombosOffers"]</button><button type="button" data-ai-prompt="@L["Ai.Prompt.Delivery"]">@L["Ui.DeliveryFeesHours"]</button></div>
+            <form class="kd-ai-chat-form" method="post" autocomplete="off">@Html.AntiForgeryToken()<label class="visually-hidden" for="kd-ai-text">@L["Ui.YourQuestion"]</label><textarea id="kd-ai-text" name="Text" maxlength="2000" rows="2" required placeholder="@L["Ui.AskAQuestionDoNotEnterPersonalInformation"]"></textarea><button type="submit"><i class="bi bi-send" aria-hidden="true"></i><span>@L["Ui.Send"]</span></button></form>
+        </section>
+    </aside>
+    <script src="~/assets/js/ai-chat.js" asp-append-version="true" defer></script>
+}

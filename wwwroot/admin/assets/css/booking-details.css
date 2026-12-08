@@ -1,0 +1,81 @@
+
+    .booking-detail-section .card {
+        border: none;
+        border-radius: 20px;
+        box-shadow: 0 12px 40px rgba(15, 23, 42, 0.08);
+    }
+
+    .booking-overview-card .label {
+        font-size: 0.85rem;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+    }
+
+    .booking-note {
+        background: #f5f5f7;
+        border-radius: 16px;
+        padding: 16px;
+    }
+
+    .timeline-list {
+        position: relative;
+        padding-left: 30px;
+    }
+
+    .timeline-list::before {
+        content: "";
+        position: absolute;
+        left: 12px;
+        top: 4px;
+        bottom: 4px;
+        width: 2px;
+        background: #e5e7eb;
+    }
+
+    .timeline-item {
+        position: relative;
+        display: flex;
+        gap: 12px;
+        margin-bottom: 20px;
+    }
+
+    .timeline-item:last-child {
+        margin-bottom: 0;
+    }
+
+    .timeline-icon {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: #fff;
+        border: 2px solid currentColor;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: absolute;
+        left: -40px;
+        top: 2px;
+    }
+
+    .info-card .card-body > div {
+        font-size: 0.95rem;
+    }
+
+    .order-card table {
+        border-radius: 16px;
+    }
+
+    .empty-state {
+        border: 1px dashed #d1d5db;
+        border-radius: 12px;
+    }
+
+    @media (max-width: 991px) {
+        .timeline-list::before {
+            left: 6px;
+        }
+
+        .timeline-icon {
+            left: -26px;
+        }
+    }

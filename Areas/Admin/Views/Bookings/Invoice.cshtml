@@ -1,0 +1,149 @@
+<link rel="stylesheet" href="~/admin/assets/css/booking-invoice.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/assets/css/booking-domain.css" asp-append-version="true" />
+@using KD_Restaurant.ViewModels
+@model BookingInvoiceViewModel
+@using KD_Restaurant.Services
+@{
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Hoá đơn đặt bàn";
+    var booking = Model.Booking ?? new BookingCardViewModel();
+    var orderItems = Model.OrderItems ?? new List<BookingOrderItemViewModel>();
+    var total = Model.Money.PayableAmount.GetValueOrDefault();
+    var autoPrint = Model.FinancialReadiness == OrderReadiness.Paid && ((ViewBag.AutoPrint as bool?) ?? false);
+    var timeInDisplay = Model.TimeIn?.ToString("dd/MM/yyyy HH:mm") ?? "—";
+    var timeOutDisplay = Model.TimeOut?.ToString("dd/MM/yyyy HH:mm") ?? "—";
+}
+
+<div data-selected-order-id="@Model.OrderId" class="pagetitle">
+    <h1>@ViewData["Title"]</h1>
+    <nav>
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a asp-area="Admin" asp-controller="Home" asp-action="Index">Dashboard</a></li>
+            <li class="breadcrumb-item"><a asp-area="Admin" asp-controller="Bookings" asp-action="Index">Lịch đặt bàn</a></li>
+            <li class="breadcrumb-item active">Hoá đơn</li>
+        </ol>
+    </nav>
+</div>
+
+<section class="section booking-domain">
+    <div class="card invoice-card">
+        @if (Model.PaymentMethod?.StartsWith(TenderPaymentService.DemoPrefix, StringComparison.Ordinal) == true) {
+            <div class="alert alert-warning m-3">HÓA ĐƠN MÔ PHỎNG · không phải chứng từ thu tiền ngân hàng thật. Phương thức gốc được giữ nguyên; các điều chỉnh kế toán xem tại lịch sử từng khoản thu.</div>
+        }
+        <div class="card-body">
+            <div class="d-flex justify-content-between flex-wrap gap-3 mb-4">
+                <div>
+                    <h3 class="mb-1">KD Restaurant</h3>
+                    <div class="text-muted">@(Model.FinancialReadiness == OrderReadiness.Paid ? "Hóa đơn" : "Phiếu Order / chưa xác nhận thu tiền") #INV-@Model.OrderId · Booking #@booking.Id</div>
+                </div>
+                <div class="text-end">
+                    <div class="fw-semibold">Ngày in / xem: @KD_Restaurant.Utilities.BookingSchedule.VietnamNow.ToString("dd/MM/yyyy")</div>
+                    <div class="text-muted">Bàn: @(booking.TableName ?? "Chưa xác định")</div>
+                </div>
+            </div>
+
+            <div class="row g-4 mb-4">
+                <div class="col-md-6">
+                    <div class="invoice-block">
+                        <div class="label">Khách hàng</div>
+                        <div class="value">@booking.CustomerName</div>
+                        <div class="text-muted">SĐT: @booking.CustomerPhone</div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="invoice-block">
+                        <div class="label">Thông tin đặt bàn</div>
+                        <div class="value">@booking.BookingDate.ToString("dd/MM/yyyy") · Khung giờ @booking.TimeSlot</div>
+                        <div class="text-muted">Số khách: @(booking.Guests ?? 0)</div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="invoice-block">
+                        <div class="label">Thời gian phục vụ</div>
+                        <div class="value">Giờ vào: @timeInDisplay</div>
+                        <div class="text-muted">Giờ ra: @timeOutDisplay</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-responsive mb-4">
+                <table class="table align-middle">
+                    <thead>
+                        <tr>
+                            <th>Món</th>
+                            <th class="text-center">Số lượng</th>
+                            <th class="text-end">Đơn giá</th>
+                            <th class="text-end">Thành tiền</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (orderItems.Any())
+                        {
+                            foreach (var item in orderItems)
+                            {
+                                var unitPrice = item.Price ?? 0;
+                                var lineTotal = item.Amount;
+                                <tr>
+                                    <td>@item.ItemName</td>
+                                    <td class="text-center">@item.Quantity</td>
+                                    <td class="text-end">@(item.Price.HasValue ? unitPrice.ToString("N0") + " ₫" : "Chưa xác định")</td>
+                                    <td class="text-end">@lineTotal.ToString("N0") ₫</td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="4" class="text-center text-muted py-4">Chưa có món trong hoá đơn.</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="row align-items-center">
+                <partial name="~/Views/Shared/_OrderMoneySummary.cshtml" model="Model.Money" />
+                <div class="col-md-6">
+                    <div class="payment-note">
+                        <div class="fw-semibold" data-financial-state="@Model.FinancialReadiness">@(Model.FinancialReadiness switch
+                        {
+                            OrderReadiness.Paid => "Đã thanh toán",
+                            OrderReadiness.Voided => "Đơn đã huỷ (Void)",
+                            OrderReadiness.Open => "Chưa thanh toán",
+                            OrderReadiness.Pending => "Đang chờ thanh toán",
+                            OrderReadiness.PaymentReceived => "Đã nhận tiền, chờ ghi nhận",
+                            _ => "Cần đối soát thanh toán"
+                        })</div>
+                        <div class="label">Phương thức thanh toán</div>
+                        <div class="value">@(!string.IsNullOrWhiteSpace(Model.PaymentMethod) ? Model.PaymentMethod : "Chưa cập nhật")</div>
+                        <div class="text-muted">Thời gian: @(Model.PaymentTime?.ToString("dd/MM/yyyy HH:mm") ?? "—")</div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="invoice-total text-end">
+                        <div class="label">Tổng cộng</div>
+                        <div class="amount">@(Model.Money.PayableAmount.HasValue ? total.ToString("N0") + " ₫" : "Chưa xác định")</div>
+                    </div>
+                </div>
+            </div>
+
+            @if(Model.Money.Ledger is {} ledger){
+            <section class="mt-3"><h6>Lịch sử khoản thu</h6>
+                <p>Đã xác nhận: @ledger.Confirmed.ToString("N0") ₫ · Đang giữ: @ledger.Held.ToString("N0") ₫ · Còn phải thu: @ledger.Remaining.ToString("N0") ₫</p>
+                <ul>@foreach(var p in ledger.Payments){<li>@p.PaymentMethod · @p.Amount.ToString("N0") ₫ · @p.Status · Nhân viên #@p.ActorId · @p.ConfirmedAtUtc?.ToString("dd/MM/yyyy HH:mm:ss") UTC</li>}</ul>
+                @foreach(var audit in ledger.Adjustments){<p>Điều chỉnh #@audit.Revision: @audit.BeforeMethod → @audit.AfterMethod · @audit.AdjustedAtUtc.ToString("dd/MM/yyyy HH:mm:ss") UTC · @audit.Reason</p>}
+            </section>}
+            <div class="d-flex justify-content-end gap-2 mt-4">
+                <button type="button" class="btn btn-outline-secondary" onclick="window.print()"><i class="bi bi-printer me-1"></i>In hoá đơn</button>
+                <a class="btn btn-primary" asp-area="Admin" asp-controller="Bookings" asp-action="Index" asp-route-date="@booking.BookingDate.ToString("yyyy-MM-dd")">Quay lại danh sách</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+
+@section Scripts {
+    <div id="bookingInvoiceConfig" hidden data-auto-print="@autoPrint.ToString().ToLowerInvariant()"></div>
+<script src="~/admin/assets/js/booking-invoice.js" asp-append-version="true" defer></script>
+}

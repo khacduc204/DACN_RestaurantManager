@@ -1,0 +1,173 @@
+@model KD_Restaurant.ViewModels.BookingManagementViewModel
+@{ var selectedDateValue = Model.SelectedDate.ToString("yyyy-MM-dd"); var selectedBranchValue = Model.SelectedBranchId?.ToString() ?? ""; var customers = Model.Customers; var branches = Model.Branches; var menuItems = Model.MenuItems; var timeSlotOptions = KD_Restaurant.Utilities.BookingTimeSlotProvider.GetDefaultSlots(); }
+<!-- Create booking modal -->
+<div class="modal fade" id="bookingCreateModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <form id="bookingCreateForm" method="post" asp-area="Admin" asp-controller="Bookings" asp-action="Create">
+                @Html.AntiForgeryToken()
+                <div class="modal-header">
+                    <h5 class="modal-title">Tạo lịch đặt bàn</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Khách hàng</label>
+                            <select class="form-select" name="CustomerId">
+                                <option value="">-- Chọn khách đã có --</option>
+                                @foreach (var customer in customers)
+                                {
+                                    <option value="@customer.Id">@customer.Name</option>
+                                }
+                            </select>
+                            <div class="form-text">Hoặc nhập nhanh thông tin bên dưới.</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Tên khách mới</label>
+                            <input type="text" class="form-control" name="CustomerName" maxlength="150" />
+                            <input type="tel" class="form-control mt-2" name="CustomerPhone" maxlength="20" placeholder="SĐT" />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Ngày</label>
+                            <input type="date" class="form-control" name="BookingDate" value="@selectedDateValue" required />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Khung giờ</label>
+                            <input type="text" class="form-control" name="TimeSlot" list="booking-time-slots" placeholder="HH:mm" pattern="(09|1[0-9]|2[0-2]):(00|30)|23:00" maxlength="5" required />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Số khách</label>
+                            <input type="number" class="form-control" name="NumberGuests" min="1" value="2" required />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Cơ sở</label>
+                            <select class="form-select" name="BranchId">
+                                <option value="">-- Chọn cơ sở --</option>
+                                @foreach (var branch in branches)
+                                {
+                                    <option value="@branch.Id" selected="@(selectedBranchValue == branch.Id.ToString() ? "selected" : null)">@branch.Name</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Bàn gợi ý</label>
+                            <select class="form-select" name="TableId" id="createTableSelect">
+                                <option value="">Đang tải danh sách...</option>
+                            </select>
+                            <div class="form-text">Hệ thống chỉ hiển thị bàn còn trống theo thời gian.</div>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Ghi chú</label>
+                            <textarea class="form-control" name="Note" rows="2" maxlength="255" placeholder="Yêu cầu đặc biệt, dị ứng..."></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Đóng</button>
+                    <button type="submit" class="btn btn-primary">Lưu đặt bàn</button>
+                </div>
+            </form>
+            <datalist id="booking-time-slots">
+                @foreach (var slot in timeSlotOptions)
+                {
+                    <option value="@slot"></option>
+                }
+            </datalist>
+        </div>
+    </div>
+</div>
+
+<!-- Assign table modal -->
+<div class="modal fade" id="assignTableModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form id="assignTableForm" method="post" asp-area="Admin" asp-controller="Bookings" asp-action="AssignTable">
+                @Html.AntiForgeryToken()
+                <div class="modal-header">
+                    <h5 class="modal-title">Xếp bàn cho khách</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" name="BookingId" />
+                    <div class="mb-3">
+                        <label class="form-label">Bàn khả dụng</label>
+                        <select class="form-select" name="TableId" id="assignTableSelect">
+                            <option value="">Đang tải...</option>
+                        </select>
+                        <div class="form-text">Danh sách lọc theo ngày & khung giờ của đặt bàn.</div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Huỷ</button>
+                    <button type="submit" class="btn btn-primary">Lưu</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Add menu modal -->
+<div class="modal fade" id="bookingMenuModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form id="bookingMenuForm" method="post" asp-area="Admin" asp-controller="Bookings" asp-action="AddMenuItem">
+                @Html.AntiForgeryToken()
+                <div class="modal-header">
+                    <h5 class="modal-title">Chọn món trước</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" name="BookingId" />
+                    <div class="mb-3">
+                        <label class="form-label">Món ăn</label>
+                        <select class="form-select" name="MenuItemId" required>
+                            <option value="">-- Chọn món --</option>
+                            @foreach (var item in menuItems)
+                            {
+                                <option value="@item.Id">@item.Name</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Số lượng</label>
+                        <input type="number" class="form-control" name="Quantity" min="1" value="1" />
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Đóng</button>
+                    <button type="submit" class="btn btn-primary">Thêm món</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Cancel modal -->
+<div class="modal fade" id="bookingCancelModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form id="bookingCancelForm" method="post" asp-area="Admin" asp-controller="Bookings" asp-action="Cancel">
+                @Html.AntiForgeryToken()
+                <div class="modal-header">
+                    <h5 class="modal-title">Huỷ đặt bàn</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" name="BookingId" />
+                    <div class="mb-3">
+                        <label class="form-label">Lý do</label>
+                        <textarea class="form-control" name="Reason" rows="2" maxlength="200" required placeholder="Lý do yêu cầu hủy hoặc xác minh khách không đến"></textarea>
+                        <label class="form-check mt-2"><input type="checkbox" class="form-check-input" name="NoShow" value="true" /> Khách không đến / boom đơn sau giờ hẹn</label>
+                        <p class="small text-warning">Chưa xếp bàn: có thể hủy theo yêu cầu khách. Đã xếp bàn: chỉ hủy khi quá giờ hẹn và chưa check-in. Không xóa món, không tự hoàn tiền.</p>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Để sau</button>
+                    <button type="submit" class="btn btn-danger">Xác nhận</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+

@@ -1,0 +1,369 @@
+<link rel="stylesheet" href="~/admin/assets/css/booking-details.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/assets/css/booking-domain.css" asp-append-version="true" />
+@using KD_Restaurant.ViewModels
+@using System.Net
+@model BookingDetailViewModel
+@if(await Access.RouteAsync(User,"BookingWorkflow","Index"))
+{
+    <a asp-controller="BookingWorkflow" asp-action="Index" asp-route-bookingId="@Model.Booking.Id" class="btn btn-outline-secondary mb-3">Xác nhận · Email · Hoàn tiền demo</a>
+}
+@{
+    var booking = Model.Booking;
+    var customer = Model.Customer;
+    var branch = Model.Branch;
+    var table = Model.Table;
+    var payment = Model.Payment;
+    var orderCards = ViewBag.AllBookingOrders as List<BookingOrderReadViewModel> ?? new();
+    var safeReturnUrl = !string.IsNullOrWhiteSpace(Model.ReturnUrl)
+        ? Model.ReturnUrl
+        : Url.Action("Index", "Bookings", new { area = "Admin" });
+    string FormatMoney(int value) => $"{value:N0} ₫";
+    var noteHtml = string.IsNullOrWhiteSpace(booking.Note)
+        ? null
+        : WebUtility.HtmlEncode(booking.Note!).Replace("\n", "<br />");
+    ViewData["Title"] = $"Chi tiết đặt bàn #{booking.Id}";
+}
+
+<div data-selected-order-id="@Model.Payment.OrderId" class="pagetitle booking-domain">
+    <h1>@ViewData["Title"]</h1>
+    <nav>
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a asp-area="Admin" asp-controller="Home" asp-action="Index">Dashboard</a></li>
+            <li class="breadcrumb-item"><a asp-area="Admin" asp-controller="Bookings" asp-action="Index">Đặt bàn</a></li>
+            <li class="breadcrumb-item active">Chi tiết</li>
+        </ol>
+    </nav>
+</div>
+
+<section class="section booking-domain booking-detail-section">
+    @if (ViewBag.CanCancelBooking is true) {
+    <details class="border rounded p-3 mb-3"><summary>Hủy Booking theo yêu cầu / khách không đến</summary>
+    <p class="text-warning">Nhà hàng có thể hủy theo yêu cầu khách trước khi check-in/phục vụ, kể cả đã xếp bàn, nếu đủ quyền và điều kiện tài chính. Giữ nguyên món và lịch sử thanh toán; hủy Booking không phải hoàn tiền. Chỉ chọn khách không đến sau giờ hẹn.</p>
+    <p>Order liên quan: @string.Join(", ", orderCards.Select(o => $"#{o.Id}: {o.StateLabel}"))</p>
+    <form asp-action="Cancel" method="post"><input type="hidden" name="BookingId" value="@booking.Id" />
+    <label class="form-check"><input type="checkbox" name="NoShow" value="true" class="form-check-input" /> Khách không đến / boom đơn sau giờ hẹn</label>
+    <label class="form-label w-100">Lý do bắt buộc<textarea class="form-control" name="Reason" maxlength="200" required></textarea></label>
+    <button class="btn btn-outline-danger">Xác nhận hủy Booking</button></form></details>
+    }
+    <div class="d-flex flex-wrap gap-2 mb-4">
+        <a class="btn btn-light" href="@safeReturnUrl">
+            <i class="bi bi-arrow-left"></i>
+            Quay lại
+        </a>
+        @if(orderCards.Count <= 1 || payment.OrderId.HasValue) {
+        <a class="btn btn-outline-secondary" asp-area="Admin" asp-controller="Bookings" asp-action="CurrentOrder" asp-route-bookingId="@booking.Id" asp-route-orderId="@payment.OrderId">
+            <i class="bi bi-pencil-square"></i>
+            Quản lý phục vụ
+        </a>
+        }
+        @if (payment.OrderId.HasValue)
+        {
+        @await Html.PartialAsync("~/Areas/Admin/Views/PaymentLedger/_EntryLink.cshtml", payment.OrderId.Value)
+        <a class="btn btn-outline-primary" asp-area="Admin" asp-controller="Bookings" asp-action="Invoice" asp-route-bookingId="@booking.Id" asp-route-orderId="@payment.OrderId">
+            <i class="bi bi-printer"></i>
+            In hoá đơn
+        </a>
+        }
+    </div>
+
+    <div class="row g-4">
+        <div class="col-xl-8">
+            <div class="card booking-overview-card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start gap-3 flex-wrap">
+                        <div>
+                            <div class="eyebrow-label text-uppercase text-muted">Khung giờ phục vụ</div>
+                            <h3 class="mb-1">@(!string.IsNullOrWhiteSpace(booking.TimeSlot) ? booking.TimeSlot : "Chưa xác định")</h3>
+                            <p class="text-muted mb-0">@booking.BookingDate.ToString("dddd, dd/MM/yyyy")</p>
+                        </div>
+                        <span class="badge @booking.StatusBadgeClass px-3 py-2 fs-6">@booking.StatusName</span>
+                    </div>
+                    <div class="row row-cols-2 row-cols-md-4 g-3 mt-4">
+                        <div>
+                            <div class="label text-muted">Số khách</div>
+                            <div class="value fw-semibold">@(booking.Guests ?? 0)</div>
+                        </div>
+                        <div>
+                            <div class="label text-muted">Cơ sở</div>
+                            <div class="value fw-semibold">@(!string.IsNullOrWhiteSpace(booking.BranchName) ? booking.BranchName : "Chưa gán")</div>
+                        </div>
+                        <div>
+                            <div class="label text-muted">Bàn</div>
+                            <div class="value fw-semibold">@(!string.IsNullOrWhiteSpace(booking.TableName) ? booking.TableName : "Chưa xếp")</div>
+                        </div>
+                        <div>
+                            <div class="label text-muted">Trạng thái</div>
+                            <div class="value fw-semibold text-capitalize">@booking.StatusKey</div>
+                        </div>
+                    </div>
+                    @if (!string.IsNullOrWhiteSpace(noteHtml))
+                    {
+                        <div class="booking-note mt-4">
+                            <strong>Ghi chú của khách</strong>
+                            <p class="mb-0">@Html.Raw(noteHtml)</p>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="card timeline-card mb-4">
+                <div class="card-header border-0 bg-transparent">
+                    <h5 class="card-title mb-0">Dòng thời gian</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.Timeline.Any())
+                    {
+                        <ul class="timeline-list list-unstyled mb-0">
+                            @foreach (var entry in Model.Timeline)
+                            {
+                                <li class="timeline-item">
+                                    <div class="timeline-icon @entry.StatusClass">
+                                        <i class="bi @entry.Icon"></i>
+                                    </div>
+                                    <div>
+                                        <div class="fw-semibold">@entry.Title</div>
+                                        @if (!string.IsNullOrWhiteSpace(entry.Description))
+                                        {
+                                            <div class="text-muted small">@entry.Description</div>
+                                        }
+                                        @if (entry.Time.HasValue)
+                                        {
+                                            <div class="text-muted small">@entry.Time?.ToString("dd/MM/yyyy HH:mm")</div>
+                                        }
+                                        else if (entry.CancellationSource.HasValue)
+                                        {
+                                            <div class="text-muted small">Chưa ghi nhận thời điểm</div>
+                                        }
+                                    </div>
+                                </li>
+                            }
+                        </ul>
+                    }
+                    else
+                    {
+                        <div class="text-muted">Chưa có sự kiện nào được ghi nhận.</div>
+                    }
+                </div>
+            </div>
+
+            @if(payment.OrderId.HasValue) {
+            <div class="card order-card mb-4">
+                <div class="card-header border-0 bg-transparent d-flex justify-content-between align-items-center">
+                    <div>
+                        <h5 class="card-title mb-0">Món đã chọn</h5>
+                        <p class="text-muted mb-0">Tổng cộng: @(payment.Money.GoodsAmount.HasValue ? FormatMoney(payment.Subtotal) : "Chưa xác định")</p>
+                    </div>
+                    <a class="btn btn-sm btn-outline-secondary" asp-area="Admin" asp-controller="Bookings" asp-action="CurrentOrder" asp-route-bookingId="@booking.Id" asp-route-orderId="@payment.OrderId">
+                        <i class="bi bi-receipt-cutoff"></i> Chỉnh sửa
+                    </a>
+                </div>
+                <div class="card-body">
+                    @if (Model.OrderItems.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>Món</th>
+                                        <th class="text-center">SL</th>
+                                        <th class="text-end">Đơn giá</th>
+                                        <th class="text-end">Thành tiền</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model.OrderItems)
+                                    {
+                                        var unitPrice = item.Price ?? 0;
+                                        var lineTotal = item.Amount;
+                                        <tr>
+                                            <td>@item.ItemName</td>
+                                            <td class="text-center">@item.Quantity</td>
+                                            <td class="text-end">@(item.Price.HasValue ? unitPrice.ToString("N0") + " ₫" : "Chưa xác định")</td>
+                                            <td class="text-end fw-semibold">@lineTotal.ToString("N0") ₫</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                                <tfoot>
+                                    <tr>
+                                        <th colspan="3" class="text-end">Tổng tạm tính</th>
+                                        <th class="text-end">@(payment.Money.GoodsAmount.HasValue ? FormatMoney(payment.Subtotal) : "Chưa xác định")</th>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="empty-state text-center py-4 text-muted">
+                            Chưa có món nào được chọn trước cho đặt bàn này.
+                        </div>
+                    }
+                </div>
+            </div>
+
+            }
+                <div class="card cancellation-card mb-4" data-booking-audit="@(Model.BookingCancellationAudit == null ? "missing" : "recorded")">
+                    <div class="card-header border-0 bg-transparent">
+                        <h5 class="card-title mb-0">Audit hủy cấp Booking</h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="@(Model.BookingCancellationAudit == null && booking.StatusKey == "cancelled" ? "text-warning" : "text-muted")">@booking.CancellationAuditMessage</p>
+                        <dl class="row mb-0">
+                            <dt class="col-sm-4">Người hủy Booking</dt><dd class="col-sm-8 text-break">@(Model.BookingCancellationAudit?.ActorDisplay ?? "Chưa xác định người hủy")</dd>
+                            <dt class="col-sm-4">Thời điểm hủy Booking</dt><dd class="col-sm-8">@(Model.BookingCancellationAudit?.TimeDisplay ?? "Chưa ghi nhận")</dd>
+                            <dt class="col-sm-4">Lý do hủy Booking</dt><dd class="col-sm-8 text-break">@(Model.BookingCancellationAudit?.ReasonDisplay ?? "Chưa ghi nhận")</dd>
+                        </dl>
+                    </div>
+                </div>
+                <div class="card cancellation-card" data-cancellation-source="Order">
+                    <div class="card-header border-0 bg-transparent"><h5 class="card-title mb-0">Lịch sử hủy Order</h5></div>
+                    <div class="card-body">
+                        <p class="text-muted small">Sự kiện của từng Order thuộc Booking; không phải audit hủy cấp Booking.</p>
+                        @if (Model.OrderCancellationHistory.Any())
+                        {
+                            <ul class="list-group list-group-flush">
+                                @foreach (var cancel in Model.OrderCancellationHistory)
+                                {
+                                    <li class="list-group-item px-0" data-source-order-id="@cancel.OrderId">
+                                        <div class="d-flex flex-wrap justify-content-between gap-2"><strong>@cancel.Label</strong><span class="text-muted small">@cancel.TimeDisplay</span></div>
+                                        <div class="text-break">@cancel.ActorDisplay</div><div class="text-muted small text-break">Lý do: @cancel.ReasonDisplay</div>
+                                    </li>
+                                }
+                            </ul>
+                        }
+                        else { <p class="text-muted">Chưa ghi nhận lịch sử hủy Order.</p> }
+                    </div>
+                </div>
+        </div>
+
+        <div class="col-xl-4">
+            <div class="card info-card">
+                <div class="card-header border-0 bg-transparent">
+                    <h5 class="card-title mb-0">Khách hàng</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <div class="text-muted small">Họ tên</div>
+                        <div class="fw-semibold">@customer.Name</div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="text-muted small">Điện thoại</div>
+                        <div class="fw-semibold">@(customer.Phone ?? "—")</div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="text-muted small">Email</div>
+                        <div class="fw-semibold">@(customer.Email ?? "—")</div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="text-muted small">Địa chỉ</div>
+                        <div>@(customer.Address ?? "—")</div>
+                    </div>
+                    <div class="d-flex justify-content-between text-muted small">
+                        <span>Tổng lượt đặt</span>
+                        <span class="fw-semibold">@customer.TotalBookings</span>
+                    </div>
+                    <div class="d-flex justify-content-between text-muted small">
+                        <span>Lần gần nhất</span>
+                        <span class="fw-semibold">@(customer.LastBookingDate?.ToString("dd/MM/yyyy") ?? "—")</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card info-card">
+                <div class="card-header border-0 bg-transparent">
+                    <h5 class="card-title mb-0">Chi nhánh</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <div class="text-muted small">Tên chi nhánh</div>
+                        <div class="fw-semibold">@(branch.Name ?? "Chưa gán")</div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="text-muted small">Địa chỉ</div>
+                        <div>@(branch.Address ?? "—")</div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="text-muted small">Số điện thoại</div>
+                        <div>@(branch.Phone ?? "—")</div>
+                    </div>
+                    <div class="text-muted small">
+                        <div class="text-muted small">Email</div>
+                        <div>@(branch.Email ?? "—")</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card info-card">
+                <div class="card-header border-0 bg-transparent">
+                    <h5 class="card-title mb-0">Thông tin bàn</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <div class="text-muted small">Bàn</div>
+                        <div class="fw-semibold">@(table.Name ?? "Chưa xếp")</div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="text-muted small">Khu vực</div>
+                        <div>@(table.Area ?? "—")</div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="text-muted small">Loại bàn</div>
+                        <div>@(table.Type ?? "—")</div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="text-muted small">Số ghế tối đa</div>
+                        <div>@(table.MaxSeats?.ToString() ?? "—")</div>
+                    </div>
+                    <div class="text-muted small">
+                        <div class="text-muted small">Trạng thái hiện tại</div>
+                        <div>@(table.StatusName ?? "—")</div>
+                    </div>
+                </div>
+            </div>
+
+            @if(payment.OrderId.HasValue) {
+            <div class="card info-card">
+                <div class="card-header border-0 bg-transparent">
+                    <h5 class="card-title mb-0">Thanh toán Order #@payment.OrderId</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <div class="text-muted small">Tổng tiền</div>
+                        <div class="fw-semibold">@(payment.Money.GoodsAmount.HasValue ? FormatMoney(payment.Subtotal) : "Chưa xác định")</div>
+                    </div>
+                    <div class="mb-3">
+                        <partial name="~/Views/Shared/_OrderMoneySummary.cshtml" model="payment.Money" />
+                    </div>
+                    <div class="mb-3">
+                        <div class="text-muted small">Phương thức</div>
+                        <div>@(string.IsNullOrWhiteSpace(payment.PaymentMethod) ? "—" : payment.PaymentMethod)</div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="text-muted small">Thời gian nhận bàn</div>
+                        <div>@(payment.TimeIn?.ToString("dd/MM/yyyy HH:mm") ?? "—")</div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="text-muted small">Thời gian trả bàn</div>
+                        <div>@(payment.TimeOut?.ToString("dd/MM/yyyy HH:mm") ?? "—")</div>
+                    </div>
+                    <div>
+                        <div class="text-muted small">Thời gian thanh toán</div>
+                        <div>@(payment.PaymentTime?.ToString("dd/MM/yyyy HH:mm") ?? "—")</div>
+                    </div>
+                    @if (!string.IsNullOrWhiteSpace(payment.Notes))
+                    {
+                        <div class="mt-3 text-muted small">
+                            <div>Ghi chú thu ngân</div>
+                            <div>@payment.Notes</div>
+                        </div>
+                    }
+                </div>
+            </div>
+            }
+        </div>
+    </div>
+    <div class="booking-domain mt-4"><h2>Các Order của Booking #@booking.Id</h2>
+    @{ ViewData["AdminBookingOrders"] = true; }
+    <partial name="_BookingOrders" model="orderCards" />
+    </div>
+</section>

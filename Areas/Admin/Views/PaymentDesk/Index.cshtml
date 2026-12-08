@@ -1,0 +1,45 @@
+@model KD_Restaurant.ViewModels.PaymentDeskViewModel
+@using KD_Restaurant.Models
+@using KD_Restaurant.ViewModels
+@using KD_Restaurant.Services
+@{ ViewData["Title"] = "Thanh toán demo tại quầy"; }
+<header class="mb-3"><h1>Thanh toán demo · Order #@Model.OrderId</h1><a asp-controller="Bookings" asp-action="CurrentOrder" asp-route-orderId="@Model.OrderId">Quay lại Order</a></header>
+<div class="alert alert-warning" role="alert">MÔ PHỎNG: ATM TEST và tiền mặt ở trang này không phải khoản thu thật, không cộng vào doanh thu thật. Không nhập số thẻ, OTP hoặc thông tin ngân hàng.</div>
+@if (TempData["TenderError"] is string error) { <div class="alert alert-danger" role="alert">@error</div> }
+@if (TempData["TenderNotice"] is string notice) { <div class="alert alert-info" role="status">@notice</div> }
+@if (!Model.Ready) { <div class="alert alert-warning">Chức năng từng khoản thu chưa sẵn sàng. Cần review và đồng bộ schema riêng.</div> }
+else {
+@if (Model.Paid && Model.Payments.Count == 0) { <div class="alert alert-info">Đơn cũ chưa có biên nhận từng khoản với thời điểm đã xác minh. Trang demo không điều chỉnh khoản thu cũ hoặc giao dịch MoMo thật.</div> }
+<div class="row g-3 mb-3"><div class="col-lg-5"><dl class="border rounded p-3">
+<dt>Tiền món</dt><dd>@Model.Goods.ToString("N0") ₫</dd><dt>Khuyến mãi</dt><dd>@Model.Promotion.ToString("N0") ₫</dd><dt>Đổi điểm</dt><dd>@Model.Redeem.ToString("N0") ₫</dd>
+<dt>Phải thu</dt><dd>@Model.Payable.ToString("N0") ₫</dd><dt>Đã thu thành công (demo)</dt><dd>@Model.Received.ToString("N0") ₫</dd><dt>Còn phải thu</dt><dd>@Model.Remaining.ToString("N0") ₫</dd></dl></div>
+<div class="col-lg-7">
+@if (Model.Remaining == 0 && !Model.Paid && !Model.ReviewRequired) { <p>Không cần phát sinh khoản thu mới. Quay lại Order để dùng quy trình xác nhận đơn không còn phải trả.</p> }
+else if (!Model.Locked) { <form asp-action="Collect" method="post" class="border rounded p-3" data-payment-confirm="Xác nhận ghi nhận khoản thu mô phỏng? Kết quả ATM do kịch bản server quyết định.">
+<input type="hidden" name="orderId" value="@Model.OrderId" /><input type="hidden" name="requestKey" value="@Model.RequestKey" />
+<h2 class="h5">Ghi nhận từng khoản</h2><p>Nhập một hoặc hai khoản. Kết quả ATM do kịch bản phía server quyết định; Pending không được tính là đã thu.</p>
+<label for="cash">Tiền mặt mô phỏng</label><input id="cash" name="cash" type="number" min="0" max="@Model.Remaining" step="1" value="0" class="form-control mb-2" required />
+<label for="atm">ATM TEST</label><input id="atm" name="atm" type="number" min="0" max="@Model.Remaining" step="1" value="0" class="form-control mb-2" required />
+<button class="btn btn-primary">Xác nhận khoản thu demo</button></form> }
+else { <div class="alert alert-info">@(Model.Paid ? "Order đã thanh toán; không được thu lần nữa." : "Đơn bị khóa hoặc có khoản cần đối soát. Không thu thêm hoặc sửa Order.")</div> }
+</div></div>
+<div class="table-responsive"><table class="table align-middle"><caption>Biên nhận gốc bất biến · thời gian hiển thị UTC+7</caption><thead><tr><th>Mã tham chiếu</th><th>Phương thức gốc</th><th>Số tiền</th><th>Trạng thái</th><th>Xử lý</th></tr></thead><tbody>
+@foreach (var p in Model.Payments) { var audit = Model.Adjustments.Where(a => a.PaymentId == p.Id).OrderByDescending(a => a.Revision).FirstOrDefault();
+<tr><td class="text-break">@p.Reference<br /><small>Nhân viên #@p.CreatedByUserId · tạo @PromotionCatalogService.ToLocal(p.CreatedAtUtc).ToString("dd/MM/yyyy HH:mm:ss")<br />Thành công: @(p.SucceededAtUtc.HasValue ? PromotionCatalogService.ToLocal(p.SucceededAtUtc.Value).ToString("dd/MM/yyyy HH:mm:ss") : "Chưa ghi nhận") (UTC+7)</small></td><td>@PaymentDeskViewModel.Method(p.Method)<br /><small>Kế toán hiện tại: @PaymentDeskViewModel.Method(audit?.AfterMethod ?? p.Method)</small></td><td>@p.Amount.ToString("N0") ₫</td><td>@p.State</td><td>
+@if (p.State == TenderState.Pending) { <form asp-action="Resolve" method="post"><input type="hidden" name="orderId" value="@Model.OrderId" /><input type="hidden" name="paymentId" value="@p.Id" /><button class="btn btn-outline-secondary">Kiểm tra kịch bản server</button></form> }
+@if (p.SucceededAtUtc.HasValue) { <p class="small">Hạn điều chỉnh: @PromotionCatalogService.ToLocal(p.SucceededAtUtc.Value.Add(TenderPaymentService.CorrectionWindow)).ToString("dd/MM/yyyy HH:mm:ss") · Còn @Math.Max(0, Math.Ceiling((p.SucceededAtUtc.Value.Add(TenderPaymentService.CorrectionWindow)-Model.NowUtc).TotalMinutes)).ToString("N0") phút tại lúc tải trang.</p> }
+@if (Model.CanAdjust && Model.Paid && !p.IsDisputed && p.RefundedAtUtc == null && p.State == TenderState.Succeeded && p.SucceededAtUtc.HasValue && Model.NowUtc >= p.SucceededAtUtc.Value && Model.NowUtc <= p.SucceededAtUtc.Value.Add(TenderPaymentService.CorrectionWindow)) {
+<details><summary>Điều chỉnh phương thức kế toán</summary><form asp-action="Adjust" method="post" class="mt-2" data-payment-confirm="Xác nhận thêm audit điều chỉnh kế toán? Biên nhận gốc và số tiền không thay đổi; đây không phải giao dịch chuyển tiền.">
+<input type="hidden" name="orderId" value="@Model.OrderId" /><input type="hidden" name="paymentId" value="@p.Id" /><input type="hidden" name="revision" value="@(audit?.Revision ?? 0)" /><input type="hidden" name="requestKey" value="@Guid.NewGuid()" />
+<label>Phương thức kế toán mới<select name="method" class="form-select"><option value="0">Tiền mặt mô phỏng</option><option value="1">ATM TEST</option></select></label>
+<label>Lý do bắt buộc<textarea name="reason" required maxlength="500" class="form-control"></textarea></label><label>Bằng chứng mô phỏng / mã ghi chú<input name="evidence" maxlength="200" class="form-control" /></label>
+<p class="small text-warning">Chỉ đổi phân loại kế toán demo; không chuyển tiền, không thay biên nhận, thời điểm Paid hoặc hóa đơn gốc.</p><button class="btn btn-outline-primary">Xác nhận ghi audit</button></form></details> }
+</td></tr> }</tbody></table></div>
+<h2 class="h5">Lịch sử điều chỉnh</h2><ul>@foreach (var a in Model.Adjustments) { <li class="text-break">@PromotionCatalogService.ToLocal(a.CreatedAtUtc).ToString("dd/MM/yyyy HH:mm:ss") · @a.PaymentId · lần @a.Revision · @PaymentDeskViewModel.Method(a.BeforeMethod) → @PaymentDeskViewModel.Method(a.AfterMethod) · @a.Amount.ToString("N0") ₫ · nhân viên #@a.ActorId · @a.Reason · @a.EvidenceReference · @a.BeforeState → @a.AfterState</li> }</ul>
+@if (!Model.Adjustments.Any()) { <p>Chưa có điều chỉnh.</p> }
+}
+<div class="modal fade" id="paymentDeskConfirm" tabindex="-1" aria-labelledby="paymentConfirmTitle" aria-hidden="true"><div class="modal-dialog"><div class="modal-content">
+<div class="modal-header"><h2 class="modal-title h5" id="paymentConfirmTitle">Xác nhận thao tác demo</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button></div>
+<div class="modal-body" data-payment-message></div><div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Quay lại</button><button type="button" class="btn btn-primary" data-confirm-payment>Xác nhận</button></div>
+</div></div></div>
+@section Scripts { <script src="~/admin/assets/js/payment-desk.js" asp-append-version="true"></script> }

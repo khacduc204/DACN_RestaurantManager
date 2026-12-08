@@ -1,0 +1,54 @@
+@model KD_Restaurant.ViewModels.PromotionFormModel
+@{ ViewData["Title"] = Model.Id == 0 ? "Tạo khuyến mãi" : "Chỉnh sửa khuyến mãi"; }
+<div class="pagetitle"><h1>@ViewData["Title"]</h1></div>
+<form asp-action="@(Model.Id == 0 ? "Create" : "Edit")" asp-route-id="@Model.Id" method="post" data-promotion-editor>
+<div class="mb-3"><label asp-for="ProductScope">Phạm vi sản phẩm</label><select asp-for="ProductScope" class="form-select"><option value="1">Món lẻ</option><option value="2">Combo</option><option value="3">Món lẻ và Combo</option></select></div>
+<div class="mb-3"><label asp-for="OrderTypeScope">Hình thức phục vụ</label><select asp-for="OrderTypeScope" class="form-select"><option value="1">Ăn tại nhà hàng</option><option value="2">Giao hàng</option><option value="3">Cả hai</option></select><span asp-validation-for="OrderTypeScope" class="text-danger"></span></div>
+    <input asp-for="Id" type="hidden" /><input asp-for="RowVersion" type="hidden" />
+    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+    @if (Model.HasUsage) { <div class="alert alert-info">Chương trình đã có đơn áp dụng. Mã được giữ nguyên; các sửa đổi chỉ dùng cho lần áp dụng mới hoặc báo giá lại. Snapshot hóa đơn và giao dịch đang chờ được giữ nguyên.</div> }
+    <div class="card"><div class="card-body pt-4"><div class="row g-3">
+<div class="mb-3"><label asp-for="MaxTotalUses" class="form-label">Tổng lượt tối đa toàn chương trình</label><input asp-for="MaxTotalUses" type="number" min="1" step="1" class="form-control" /><span asp-validation-for="MaxTotalUses" class="text-danger"></span><p class="form-text">Để trống để không giới hạn. Lượt đã ghi nhận và đang giữ chiếm hạn mức toàn chuỗi.</p></div>
+        <div class="col-md-4"><label asp-for="Code" class="form-label">Mã khuyến mãi</label><input asp-for="Code" class="form-control text-uppercase" readonly="@Model.HasUsage" required /><span asp-validation-for="Code" class="text-danger"></span></div>
+        <div class="col-md-8"><label asp-for="Name" class="form-label">Tên chương trình</label><input asp-for="Name" class="form-control" required /></div>
+        <div class="col-12"><label asp-for="Description" class="form-label">Mô tả</label><textarea asp-for="Description" class="form-control" rows="3"></textarea></div>
+        <div class="col-12"><label asp-for="MaxUsesPerCustomer" class="form-label">Số lần sử dụng tối đa trên mỗi khách hàng</label><input asp-for="MaxUsesPerCustomer" type="number" min="1" step="1" class="form-control" aria-describedby="customerLimitHelp" /><span asp-validation-for="MaxUsesPerCustomer" class="text-danger"></span><div id="customerLimitHelp" class="form-text">Để trống để không giới hạn. Tính riêng từng khách, từng mã trên toàn chuỗi. Lượt đang giữ cũng chiếm hạn mức; không xóa lịch sử khi sửa giới hạn.</div></div>
+        <div class="col-md-4"><label asp-for="DiscountType" class="form-label">Loại giảm</label><select asp-for="DiscountType" class="form-select" id="promotionType"><option value="1">Phần trăm</option><option value="2">Số tiền cố định</option></select></div>
+        <div class="col-md-4"><label asp-for="PercentValue" class="form-label">Phần trăm (%)</label><input asp-for="PercentValue" type="number" min="0.01" max="100" step="0.01" class="form-control" data-percent /></div>
+        <div class="col-md-4"><label asp-for="FixedAmount" class="form-label">Tiền giảm cố định (₫)</label><input asp-for="FixedAmount" type="number" min="1" step="1" class="form-control" data-fixed /></div>
+        <div class="col-md-6"><label asp-for="MinOrderAmount" class="form-label">Tiền món tối thiểu (₫)</label><input asp-for="MinOrderAmount" type="number" min="0" step="1" class="form-control" /></div>
+        <div class="col-md-6"><label asp-for="MaxDiscountAmount" class="form-label">Trần giảm phần trăm (₫, có thể để trống)</label><input asp-for="MaxDiscountAmount" type="number" min="1" step="1" class="form-control" data-cap /></div>
+        <div class="col-md-6"><label asp-for="StartLocal" class="form-label">Bắt đầu (giờ Việt Nam, UTC+7)</label><input asp-for="StartLocal" type="datetime-local" asp-format="{0:yyyy-MM-ddTHH:mm}" class="form-control" required /></div>
+        <div class="col-md-6"><label asp-for="EndLocal" class="form-label">Kết thúc (UTC+7, không bao gồm thời điểm này)</label><input asp-for="EndLocal" type="datetime-local" asp-format="{0:yyyy-MM-ddTHH:mm}" class="form-control" required /></div>
+        <div class="col-12"><div class="form-check"><input asp-for="ApplyToAllBranches" class="form-check-input" id="globalPromotion" /><label asp-for="ApplyToAllBranches" for="globalPromotion" class="form-check-label">Áp dụng toàn chuỗi</label></div></div>
+        <fieldset class="col-12" id="branchScope"><legend class="fs-6">Chi nhánh áp dụng</legend><div class="row g-2">
+        @foreach (var b in Model.BranchOptions) { <div class="col-md-6"><label class="form-check"><input class="form-check-input" type="checkbox" name="BranchIds" value="@b.IdBranch" checked="@Model.BranchIds.Contains(b.IdBranch)" /><span>@b.BranchName @(!b.IsActive ? "(ngừng hoạt động)" : "")</span></label></div> }
+        </div></fieldset>
+        <div class="col-12"><label class="form-check"><input asp-for="IsActive" class="form-check-input" /><span>Cho phép áp dụng trong thời gian hiệu lực</span></label></div>
+        <div class="col-12 text-muted small">Mỗi đơn chỉ dùng một chương trình. Phiên bản này không hỗ trợ khuyến mãi giảm toàn bộ tiền món về 0.</div>
+    </div></div></div>
+    <div class="d-flex gap-2 mb-4"><button class="btn btn-primary">Lưu chương trình</button><a asp-action="Index" class="btn btn-outline-secondary">Quay lại</a></div>
+</form>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (() => {
+            const type = document.getElementById('promotionType'), global = document.getElementById('globalPromotion');
+            const sync = () => {
+                const fixed = type.value === '2';
+                document.querySelector('[data-percent]').disabled = fixed;
+                document.querySelector('[data-cap]').disabled = fixed;
+                document.querySelector('[data-fixed]').disabled = !fixed;
+                document.getElementById('branchScope').disabled = global.checked;
+            };
+            type.addEventListener('change', sync); global.addEventListener('change', sync); sync();
+            const form = document.querySelector('[data-promotion-editor]');
+            form.addEventListener('submit', event => {
+                if (form.dataset.submitting === 'true') { event.preventDefault(); return; }
+                if (!form.checkValidity() || (window.jQuery && !window.jQuery(form).valid())) return;
+                form.dataset.submitting = 'true'; form.setAttribute('aria-busy', 'true');
+                form.querySelector('button').disabled = true; form.querySelector('button').textContent = 'Đang lưu…';
+            });
+        })();
+    </script>
+}

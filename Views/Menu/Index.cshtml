@@ -1,0 +1,463 @@
+﻿@model KD_Restaurant.ViewModels.MenuPageViewModel
+@using KD_Restaurant.Models
+
+@{
+    var paginationModel = Model ?? new KD_Restaurant.ViewModels.MenuPageViewModel();
+    var categories = ViewBag.Categories as List<tblMenuCategory>;
+    var pagedItems = paginationModel.Items ?? new List<tblMenuItem>();
+    var comboLookup = paginationModel.Combos.ToDictionary(c=>c.IdCombo);
+}
+
+<!-- Page Title -->
+<div class="page-title dark-background py-5 mb-4">
+    <div class="heading">
+        <div class="container">
+            <div class="row d-flex justify-content-center text-center">
+                <div class="col-lg-8">
+                    <h1 class="heading-title text-white mb-3">@L["Ui.Menu2"]</h1>
+                    <p class="mb-0 text-light fs-5">
+                        @L["Ui.DiscoverOurDiverseMenuOfFreshDishesAndThoughtful"]
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <nav class="breadcrumbs mt-4">
+        <div class="container">
+            <ol class="breadcrumb bg-transparent justify-content-center mb-0">
+                <li class="breadcrumb-item"><a href="/">Home</a></li>
+                <li class="breadcrumb-item active">@L["Ui.Menu2"]</li>
+            </ol>
+        </div>
+    </nav>
+</div>
+
+<style>
+.page-title.dark-background {
+    background: #2c1c13;
+    color: #fff;
+}
+.heading-title {
+    font-family: 'Pacifico', cursive;
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: #fff;
+}
+.breadcrumb {
+    background: transparent;
+    padding: 0;
+    margin-bottom: 0;
+}
+.breadcrumb-item a {
+    color: #ffb03b;
+    text-decoration: none;
+}
+.breadcrumb-item.active {
+    color: #fff;
+    font-weight: 600;
+}
+
+.menu-pagination {
+    margin-top: 2.5rem;
+}
+
+.menu-pagination .page-link {
+    color: #2c1c13;
+    border-radius: 50px;
+    margin: 0 4px;
+    min-width: 40px;
+    text-align: center;
+    border: 1px solid rgba(44, 28, 19, 0.2);
+}
+
+.menu-pagination .page-item.active .page-link {
+    background: #ffb03b;
+    border-color: #ffb03b;
+    color: #fff;
+}
+
+.menu-pagination .page-item.disabled .page-link {
+    color: #aaa;
+    border-color: rgba(0, 0, 0, 0.1);
+}
+</style>
+
+<section id="menu" class="menu section">
+  <div class="container section-title" data-aos="fade-up">
+    <h2>@L["Ui.Menu2"]</h2>
+    <div><span>@L["Ui.AllDishes"]</span> <span class="description-title">@L["Ui.AvailableNow"]</span></div>
+    <p class="mt-2 text-muted">@L["Ui.ChooseADishAndClickAddToCartYou"]</p>
+  </div>
+
+  <div class="container" data-aos="fade-up" data-aos-delay="150">
+    <div id="menu-toast" class="alert d-none" role="alert"></div>
+
+    <style>
+        .menu-filters-inline {
+            display: flex;
+            gap: 0.75rem;
+            overflow-x: auto;
+            padding-bottom: 0.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .menu-filters-inline button {
+            border: 1px solid rgba(44, 28, 19, 0.2);
+            background: #fff;
+            color: #2c1c13;
+            padding: 0.45rem 1.25rem;
+            border-radius: 999px;
+            font-weight: 600;
+            transition: all .2s ease;
+        }
+
+        .menu-filters-inline button.active,
+        .menu-filters-inline button:hover {
+            background: #2c1c13;
+            color: #fff;
+            border-color: #2c1c13;
+        }
+
+        .featured-menu-grid {
+            margin-top: 1rem;
+            margin-bottom: 3rem;
+        }
+
+        .featured-menu-grid > [class*='col-'] {
+            margin-bottom: 2rem;
+        }
+
+        .featured-dish-card {
+            border: 1px solid rgba(0,0,0,0.08);
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 8px 24px rgba(15,23,42,0.1);
+            transition: transform .3s ease, box-shadow .3s ease;
+            background: #fff;
+            display: flex;
+            flex-direction: column;
+            min-height: 520px;
+            height: 100%;
+        }
+
+        .featured-dish-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 16px 48px rgba(15,23,42,0.2);
+        }
+
+        .dish-thumb img {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+        }
+
+        .dish-price {
+            position: absolute;
+            bottom: 16px;
+            right: 16px;
+            background: rgba(0,0,0,0.75);
+            color: #fff;
+            padding: 6px 16px;
+            border-radius: 999px;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 2px;
+            font-weight: 600;
+        }
+
+        .dish-price .old-price {
+            font-size: 0.85rem;
+            text-decoration: line-through;
+            opacity: 0.7;
+        }
+
+        .dish-body {
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+
+        .dish-category {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: #a27b5c;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .dish-title {
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: #2c1c13;
+            margin-bottom: 0.75rem;
+            line-height: 1.3;
+            min-height: 2.6rem;
+        }
+
+        .dish-desc {
+            color: #5c4c43;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            margin-bottom: 1.25rem;
+            min-height: 4.8rem;
+        }
+
+        .dish-actions {
+            margin-top: auto;
+            padding-top: 1rem;
+        }
+
+        .dish-actions .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            font-weight: 600;
+            transition: all .25s ease;
+            width: 100%;
+            margin-bottom: 0.5rem;
+        }
+
+        .dish-actions .btn:last-child {
+            margin-bottom: 0;
+        }
+
+        .dish-actions .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+    </style>
+
+        <div class="menu-filters-inline">
+            <button type="button" class="@(!paginationModel.CombosOnly&&!paginationModel.SelectedCategoryId.HasValue?"active":"")" data-filter="*" data-url="@Url.Action("Index")">@L["Ui.All"]</button>
+            <button type="button" class="@(paginationModel.CombosOnly?"active":"")" data-filter=".filter-kd-combo" data-url="@Url.Action("Index",new{combosOnly=true})">@L["Promotion.Combos"]</button>
+            @foreach (var category in categories ?? new List<tblMenuCategory>())
+            {
+                <button type="button" class="@(paginationModel.SelectedCategoryId==category.IdCategory?"active":"")" data-filter=".filter-@category.Alias" data-url="@Url.Action("Index",new{categoryId=category.IdCategory})">@L.Category(category.Title)</button>
+            }
+        </div>
+
+    <div class="row g-4 featured-menu-grid" id="menuGrid">
+        @if (pagedItems.Any())
+        {
+            foreach (var item in pagedItems)
+            {
+                var isCombo = item.IdMenuItem < 0;
+                var combo = isCombo ? comboLookup.GetValueOrDefault(-item.IdMenuItem) : null;
+                var alias = isCombo ? "kd-combo" : item.Category?.Alias ?? "misc";
+                var detailUrl = $"/menu/{item.Alias}-{item.IdMenuItem}.html";
+                var description = string.IsNullOrWhiteSpace(item.Description)
+                    ? (isCombo ? L["Menu.ComboDetail"] : L["Menu.ChefDish"])
+                    : item.Description!;
+                var preview = description.Length > 140 ? description.Substring(0, 137) + "..." : description;
+                var hasSale = item.PriceSale.HasValue && item.PriceSale.Value > 0 && item.PriceSale.Value < item.Price;
+
+                <div class="col-xl-4 col-md-6 col-sm-12 filter-@alias menu-card-item">
+                    <article class="featured-dish-card">
+                        <div class="dish-thumb position-relative">
+                            @if(isCombo)
+                            {
+                                @if(!string.IsNullOrWhiteSpace(item.Image)){<img src="@Url.Content(item.Image)" alt="@item.Title" class="img-fluid rounded-top" loading="lazy" data-menu-combo-image />}
+                                <div class="menu-combo-placeholder" data-menu-combo-placeholder hidden="@(!string.IsNullOrWhiteSpace(item.Image))"><i class="bi bi-basket2" aria-hidden="true"></i><span>@L["Promotion.Combos"]</span></div>
+                            }
+                            else
+                            {
+                                <img src="@Url.Content(item.Image ?? "~/assets/img/menu/default.jpg")" alt="@item.Title" class="img-fluid rounded-top" />
+                            }
+                            <div class="dish-price">
+                                <span class="current-price">@KD_Restaurant.Utilities.OrderMoney.CatalogPrice(item.Price, item.PriceSale).ToString("N0") VNĐ</span>
+                                @if (hasSale)
+                                {
+                                    <span class="old-price">@item.Price.ToString("N0") VNĐ</span>
+                                }
+                            </div>
+                        </div>
+                        <div class="dish-body">
+                            <p class="dish-category">@(isCombo?"Combo":L.Category(item.Category?.Title))</p>
+                            @if(combo!=null){<p class="small text-muted">@L.Message(KD_Restaurant.Services.ComboCatalog.ScopeLabel(combo.OrderTypeScope))</p>}
+                            <h4 class="dish-title">@item.Title</h4>
+                            <p class="dish-desc">@preview</p>
+                            <div class="dish-actions d-grid gap-2">
+                                @if(combo!=null)
+                                {
+                                    <button type="button" class="btn btn-outline-dark rounded-pill" data-bs-toggle="modal" data-bs-target="#menu-combo-@combo.IdCombo"><i class="bi bi-eye"></i><span>@L["Ui.ViewDetails"]</span></button>
+                                }
+                                else
+                                {
+                                <a class="btn btn-outline-dark rounded-pill" href="@detailUrl">
+                                    <i class="bi bi-eye"></i>
+                                    <span>@L["Ui.ViewDetails"]</span>
+                                </a>
+                                }
+                                <button type="button"
+                                        class="btn btn-warning rounded-pill fw-semibold btn-add-to-cart"
+                                        data-item-id="@item.IdMenuItem"
+                                        data-item-name="@item.Title">
+                                    <i class="bi bi-bag-plus"></i>
+                                    <span>@L["Ui.OrderDish"]</span>
+                                </button>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="col-12 text-center py-5">
+                <p class="text-muted mb-0">@L["Ui.ThereAreNoDishesToDisplay"]</p>
+            </div>
+        }
+    </div>
+
+    @if (paginationModel.TotalPages > 1)
+    {
+        <nav class="menu-pagination" aria-label="@L["Ui.MenuPagination"]">
+            <ul class="pagination justify-content-center flex-wrap">
+                <li class="page-item @(paginationModel.HasPreviousPage ? string.Empty : "disabled")">
+                    <a class="page-link" asp-action="Index" asp-route-categoryId="@paginationModel.SelectedCategoryId" asp-route-combosOnly="@paginationModel.CombosOnly" asp-route-page="@(paginationModel.HasPreviousPage ? paginationModel.CurrentPage - 1 : 1)" aria-label="@L["Ui.PreviousPage"]">&laquo;</a>
+                </li>
+                @for (var i = 1; i <= paginationModel.TotalPages; i++)
+                {
+                    <li class="page-item @(i == paginationModel.CurrentPage ? "active" : string.Empty)">
+                        <a class="page-link" asp-action="Index" asp-route-categoryId="@paginationModel.SelectedCategoryId" asp-route-combosOnly="@paginationModel.CombosOnly" asp-route-page="@i">@i</a>
+                    </li>
+                }
+                <li class="page-item @(paginationModel.HasNextPage ? string.Empty : "disabled")">
+                    <a class="page-link" asp-action="Index" asp-route-categoryId="@paginationModel.SelectedCategoryId" asp-route-combosOnly="@paginationModel.CombosOnly" asp-route-page="@(paginationModel.HasNextPage ? paginationModel.CurrentPage + 1 : paginationModel.TotalPages)" aria-label="@L["Ui.NextPage"]">&raquo;</a>
+                </li>
+            </ul>
+        </nav>
+    }
+  </div>
+</section>
+
+@foreach(var combo in paginationModel.Combos)
+{
+    <div class="modal fade menu-combo-modal" id="menu-combo-@combo.IdCombo" tabindex="-1" aria-labelledby="menu-combo-title-@combo.IdCombo" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable"><div class="modal-content rounded-4">
+            <div class="modal-header"><h2 class="modal-title fs-4" id="menu-combo-title-@combo.IdCombo">@combo.Name</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@L["Ui.Close"]"></button></div>
+            <div class="modal-body">
+                <div class="row g-4">
+                    @if(!string.IsNullOrWhiteSpace(combo.Image)){<div class="col-md-5"><div class="dish-thumb"><img src="@Url.Content(combo.Image)" alt="@combo.Name" class="img-fluid rounded-4" loading="lazy" data-menu-combo-image /><div class="menu-combo-placeholder" data-menu-combo-placeholder hidden><i class="bi bi-basket2" aria-hidden="true"></i><span>@L["Promotion.Combos"]</span></div></div></div>}
+                    <div class="@(string.IsNullOrWhiteSpace(combo.Image)?"col-12":"col-md-7")">
+                        <p class="menu-combo-description">@combo.Description</p>
+                        <p class="small text-muted">@L.Message(KD_Restaurant.Services.ComboCatalog.ScopeLabel(combo.OrderTypeScope))</p>
+                        <h3 class="h6">@L["Ui.ComboComponents"]</h3>
+                        <ul class="list-group list-group-flush mb-3">
+                            @foreach(var component in combo.Items){<li class="list-group-item d-flex justify-content-between gap-3 px-0"><span>@component.MenuItem.Title</span><strong class="text-nowrap">× @component.Quantity</strong></li>}
+                        </ul>
+                        <p class="fw-bold fs-4">@combo.Price.ToString("N0") VNĐ</p>
+                        <p class="text-muted small">@L["Combo.Included"] @(combo.ApplyToAllBranches?L.Message("Áp dụng toàn chuỗi."):L.Message("Áp dụng tại các chi nhánh được chỉ định; hệ thống kiểm tra lại khi đặt bàn."))</p>
+                        <label for="menu-combo-quantity-@combo.IdCombo" class="form-label">@L["Ui.ComboQuantity"]</label>
+                        <input id="menu-combo-quantity-@combo.IdCombo" type="number" min="1" step="1" value="1" required class="form-control" />
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer"><button type="button" class="btn btn-outline-dark rounded-pill" data-bs-dismiss="modal">@L["Ui.Close"]</button>
+                <button type="button" class="btn btn-warning rounded-pill fw-semibold btn-add-to-cart" data-item-id="@(-combo.IdCombo)" data-quantity-target="menu-combo-quantity-@combo.IdCombo"><i class="bi bi-bag-plus me-2"></i>@L["Ui.OrderDish"]</button>
+            </div>
+        </div></div>
+    </div>
+}
+<style>
+    .menu-combo-modal .modal-content { color: #2c1c13; }
+    .menu-combo-modal .modal-body, .menu-combo-modal .modal-title { overflow-wrap: anywhere; }
+    .menu-combo-modal .menu-combo-description { white-space: pre-line; color: #5c4c43; }
+    .menu-combo-modal .dish-thumb img { width: 100%; height: 220px; object-fit: cover; }
+    .menu-combo-modal .btn { min-height: 44px; white-space: normal; }
+    #menuGrid .menu-combo-placeholder, .menu-combo-modal .menu-combo-placeholder { height: 220px; background: #f7f3ed; color: #866447; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
+    #menuGrid .menu-combo-placeholder i, .menu-combo-modal .menu-combo-placeholder i { font-size: 3rem; }
+    #menuGrid .menu-combo-placeholder[hidden], .menu-combo-modal .menu-combo-placeholder[hidden] { display: none; }
+</style>
+
+@section Scripts {
+    <script>
+function kdText(source) { return window.kdL ? window.kdL.message(source) : source; }
+
+        (() => {
+            const initMenuPage = () => {
+                const toastEl = document.getElementById('menu-toast');
+                const filterButtons = document.querySelectorAll('.menu-filters-inline button');
+                document.querySelectorAll('[data-menu-combo-image]').forEach(img => {
+                    const fallback = () => { img.hidden = true; img.parentElement.querySelector('[data-menu-combo-placeholder]').hidden = false; };
+                    img.addEventListener('error', fallback, { once: true });
+                    if(img.complete && img.naturalWidth===0)fallback();
+                });
+
+                const updateCartBadge = (count) => {
+                    const badge = document.getElementById('cart-count');
+                    if (badge) {
+                        badge.textContent = count;
+                        badge.style.display = count > 0 ? 'inline-block' : 'none';
+                    }
+                };
+
+                let toastTimer;
+                const showToast = (message, isSuccess, source) => {
+                    if (!toastEl) return;
+                    clearTimeout(toastTimer);
+                    const modalBody = source?.closest('.menu-combo-modal')?.querySelector('.modal-body');
+                    let target = modalBody?.querySelector('[data-combo-warning]');
+                    if(modalBody && !target){target=document.createElement('div');target.className='alert';target.dataset.comboWarning='';target.setAttribute('role','alert');modalBody.prepend(target);}
+                    target=target||toastEl;
+                    target.textContent = message;
+                    target.classList.remove('d-none', 'alert-success', 'alert-danger');
+                    target.classList.add(isSuccess ? 'alert-success' : 'alert-danger');
+                    if(isSuccess)toastTimer=setTimeout(() => target.classList.add('d-none'), 3000);
+                    else {target.scrollIntoView({block:'center',behavior:'smooth'});target.setAttribute('tabindex','-1');target.focus({preventScroll:true});}
+                };
+
+                document.querySelectorAll('.btn-add-to-cart').forEach(btn => {
+                    btn.addEventListener('click', async () => {
+                        const id = btn.dataset.itemId;
+                        const quantityInput = btn.dataset.quantityTarget ? document.getElementById(btn.dataset.quantityTarget) : null;
+                        if(quantityInput && !quantityInput.reportValidity())return;
+                        const quantity = quantityInput ? quantityInput.valueAsNumber : 1;
+                        const originalContent = btn.innerHTML;
+                        btn.disabled = true;
+                        btn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span>' + window.kdL.message('Đang thêm...') + '</span>';
+                        try {
+                            const response = await fetch('/Cart/AddToCart', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
+                                credentials: 'same-origin',
+                                body: new URLSearchParams({ id, quantity })
+                            });
+                            const data = await response.json();
+                            showToast(data.message || kdText('Đã cập nhật giỏ món.'), response.ok && data.success===true, btn);
+                            if (data.success) {
+                                const currentCount = parseInt(document.getElementById('cart-count')?.textContent || '0');
+                                updateCartBadge(currentCount + quantity);
+                                if(btn.closest('.menu-combo-modal'))bootstrap.Modal.getInstance(btn.closest('.menu-combo-modal'))?.hide();
+                            }
+                        } catch (err) {
+                            console.error(err);
+                            showToast(kdText('Không thể thêm món, vui lòng thử lại.'), false, btn);
+                        } finally {
+                            btn.disabled = false;
+                            btn.innerHTML = originalContent;
+                        }
+                    });
+                });
+
+                filterButtons.forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        window.location.href = btn.dataset.url;
+                    });
+                });
+            };
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', initMenuPage);
+            }
+            else {
+                initMenuPage();
+            }
+        })();
+    </script>
+}

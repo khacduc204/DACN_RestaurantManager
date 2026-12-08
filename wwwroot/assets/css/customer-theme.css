@@ -1,0 +1,155 @@
+/* Phase 2: only customer layout opts in. No sizing, positioning or image transformations. */
+:root{--kd-theme-bg:#faf7f2;--kd-theme-surface:#fff;--kd-theme-soft:#e9e0d2;--kd-theme-text:#252525;--kd-theme-gold:#c6a15b;--kd-theme-accent:#88652e;--kd-theme-border:#ddd5c9;--kd-theme-muted:#686158;--kd-theme-hover:#f1e9db;--kd-theme-focus:#88652e;--kd-theme-input:#fff;--kd-theme-overlay:rgba(20,19,17,.55);--kd-theme-shadow:0 8px 28px #14131112;--kd-theme-success:#256142;--kd-theme-success-bg:#e8f3ec;--kd-theme-warning:#74500d;--kd-theme-warning-bg:#fff1d4;--kd-theme-danger:#a02e28;--kd-theme-danger-bg:#fcebe8;--kd-theme-info:#225e77;--kd-theme-info-bg:#e9f3f7;--kd-theme-on-gold:#20190d;--kd-theme-image-text:#faf7f2;--kd-theme-image-muted:#e9e0d2}
+:root[data-theme=dark]{--kd-theme-bg:#141311;--kd-theme-surface:#23211e;--kd-theme-soft:#302d28;--kd-theme-text:#f5f0e8;--kd-theme-accent:#e2c58b;--kd-theme-border:#403b33;--kd-theme-muted:#bdb3a6;--kd-theme-hover:#38332b;--kd-theme-focus:#e2c58b;--kd-theme-input:#1c1a17;--kd-theme-overlay:rgba(0,0,0,.7);--kd-theme-shadow:0 8px 28px #0004;--kd-theme-success:#a0dbb6;--kd-theme-success-bg:#20392b;--kd-theme-warning:#f2d088;--kd-theme-warning-bg:#40341c;--kd-theme-danger:#ffb5ad;--kd-theme-danger-bg:#472723;--kd-theme-info:#a6d8ed;--kd-theme-info-bg:#203742}
+html[data-theme] body.kd-customer{background:var(--kd-theme-bg);color:var(--kd-theme-text);--background-color:var(--kd-theme-bg);--surface-color:var(--kd-theme-surface);--default-color:var(--kd-theme-text);--heading-color:var(--kd-theme-text);--accent-color:var(--kd-theme-gold);--contrast-color:var(--kd-theme-on-gold);--kd-ivory:var(--kd-theme-bg);--kd-white:var(--kd-theme-surface);--kd-sand:var(--kd-theme-soft);--kd-muted:var(--kd-theme-muted);--bs-body-bg:var(--kd-theme-bg);--bs-body-color:var(--kd-theme-text);--bs-secondary-color:var(--kd-theme-muted);--bs-tertiary-color:var(--kd-theme-muted);--bs-secondary-bg:var(--kd-theme-soft);--bs-tertiary-bg:var(--kd-theme-soft);--bs-emphasis-color:var(--kd-theme-text);--bs-border-color:var(--kd-theme-border);--bs-link-color:var(--kd-theme-accent);--bs-link-hover-color:var(--kd-theme-text);--bs-focus-ring-color:var(--kd-theme-focus);--bs-light-rgb:250,247,242}
+html[data-theme=dark] body.kd-customer{--bs-light-rgb:48,45,40}
+html[data-theme] .kd-customer>.main{background-color:var(--kd-theme-bg);color:var(--kd-theme-text)}
+html[data-theme] .kd-customer :is(.booking-domain,.kd-booking-page){--bk-ink:var(--kd-theme-text);--bk-muted:var(--kd-theme-muted);--bk-bg:var(--kd-theme-bg);--bk-surface:var(--kd-theme-surface);--bk-border:var(--kd-theme-border);--bk-accent:var(--kd-theme-accent)}
+/* Chrome: keep the hero's high-contrast overlay independent of page theme. */
+html[data-theme] .kd-customer #header.kd-site-header,html[data-theme] .kd-customer .kd-footer{background:var(--kd-theme-surface);color:var(--kd-theme-text);border-color:var(--kd-theme-border)}
+html[data-theme] .kd-customer :is(.kd-wordmark,.kd-topbar a,.kd-footer a,.kd-footer h2){color:var(--kd-theme-text)}
+html[data-theme] .kd-customer :is(.kd-topbar,.kd-footer-bottom){border-color:var(--kd-theme-border)}
+html[data-theme] .kd-customer :is(.kd-footer p,.kd-footer-note,.kd-footer-bottom){color:var(--kd-theme-muted)}
+html[data-theme] .kd-customer .kd-wordmark :is(small),html[data-theme] .kd-customer .kd-topbar i{color:var(--kd-theme-accent)}
+html[data-theme] .kd-customer :is(.kd-branch-form select,.kd-site-header .navmenu .nav-link,.kd-site-header .btn-user){color:var(--kd-theme-text)}
+html[data-theme] .kd-customer .kd-branch-form select option{background:var(--kd-theme-surface);color:var(--kd-theme-text)}
+html[data-theme] .kd-customer .kd-site-header .navmenu .nav-link:is(:hover,.active){color:var(--kd-theme-accent)}
+html[data-theme] .kd-customer .kd-site-header :is(.mobile-nav-toggle,.btn-outline-light){color:var(--kd-theme-text);border-color:var(--kd-theme-border)}
+html[data-theme] .kd-customer .kd-site-header :is(.btn-outline-light,.btn-user):is(:hover,:focus-visible,:active){background:var(--kd-theme-hover);color:var(--kd-theme-text);border-color:var(--kd-theme-focus)}
+html[data-theme] .kd-customer .kd-site-header :is(.user-avatar,.dropdown-menu){background:var(--kd-theme-soft);color:var(--kd-theme-text);border-color:var(--kd-theme-border)}
+html[data-theme] .kd-customer .kd-branch-form [role=alert]{background:var(--kd-theme-surface);color:var(--kd-theme-danger);border-color:var(--kd-theme-border)}
+.kd-customer .kd-theme-toggle{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;flex-shrink:0;border:1px solid var(--kd-theme-border);border-radius:50%;background:var(--kd-theme-surface);color:var(--kd-theme-accent);padding:0;cursor:pointer}
+.kd-customer .kd-theme-toggle:hover{background:var(--kd-theme-hover)}
+.kd-customer .kd-theme-toggle:focus-visible{outline:2px solid var(--kd-theme-focus);outline-offset:3px}
+/* Homepage colors only: never remap #141311 / the real image pixels through inversion. */
+html[data-theme] .kd-customer .kd-home{color:var(--kd-theme-text);background:var(--kd-theme-bg)}
+html[data-theme] .kd-customer :is(.kd-experience,.kd-offers){background:var(--kd-theme-soft)}
+html[data-theme] .kd-customer :is(.kd-product-card,.kd-offer-card,.kd-branch-card){background:var(--kd-theme-surface);border-color:var(--kd-theme-border);color:var(--kd-theme-text)}
+html[data-theme] .kd-customer :is(.kd-product-description,.kd-section-heading p,.kd-services p,.kd-fine,.kd-branch-card p,.kd-branch-card>a,.kd-editorial-copy>p:not(.kd-eyebrow)){color:var(--kd-theme-muted)}
+html[data-theme] .kd-customer :is(.kd-home em,.kd-eyebrow,.kd-scope,.kd-offer-card .kd-offer-value,.kd-services>a>i:first-of-type){color:var(--kd-theme-accent)}
+html[data-theme] .kd-customer :is(.kd-services>a,.kd-add-product){color:var(--kd-theme-text);border-color:var(--kd-theme-border)}
+html[data-theme] .kd-customer :is(.kd-product-bottom,.kd-services,.kd-branches,.kd-services>a,.kd-branch-card){border-color:var(--kd-theme-border)}
+html[data-theme] .kd-customer .kd-image-tag{background:var(--kd-theme-surface);color:var(--kd-theme-text)}
+html[data-theme] .kd-customer .kd-hero{color:var(--kd-theme-image-text)}
+html[data-theme] .kd-customer .kd-hero :is(h1,h2,.kd-hero-delivery){color:var(--kd-theme-image-text)}
+html[data-theme] .kd-customer .kd-hero .kd-eyebrow{color:#e5c88f}
+html[data-theme] .kd-customer .kd-hero .kd-hero-description{color:var(--kd-theme-image-muted)}
+/* These components deliberately sit on permanent dark/image backgrounds. */
+html[data-theme] .kd-customer .kd-hero .kd-button-outline{color:var(--kd-theme-image-text)!important}
+html[data-theme] .kd-customer .kd-hero :is(.kd-banner-controls button,.kd-slider-controls button,.kd-banner-image-error){color:var(--kd-theme-image-text)}
+html[data-theme] .kd-customer .floating-contact__heading{color:var(--kd-theme-image-text)}
+html[data-theme] .kd-customer .kd-home-notice{background:var(--kd-theme-surface);color:var(--kd-theme-text);border-color:var(--kd-theme-focus)}
+html[data-theme] .kd-customer .kd-hero .kd-hero-content .kd-eyebrow,
+html[data-theme] .kd-customer .kd-home .kd-ai-feature .kd-eyebrow{color:#e5c88f}
+html[data-theme] body.kd-customer .kd-home .kd-ai-feature em{color:#e2c58b}
+html[data-theme] .kd-customer :is(.kd-ai-feature,.kd-editorial-image>span,.kd-editorial-image>span em){color:var(--kd-theme-image-text)}
+html[data-theme] .kd-customer .kd-ai-feature .kd-eyebrow{color:#e2c58b}
+html[data-theme] .kd-customer :is(.kd-button-gold,.kd-discount-badge){color:var(--kd-theme-on-gold)!important;background:var(--kd-theme-gold)}
+/* Existing business surfaces; all selectors are inside the customer layout. */
+html[data-theme] .kd-customer :is(.featured-dish-card,.dish-body,.combo-card,.combo-filter,.combo-empty,.booking-panel,.booking-empty,.cart-card,.booking-card,.summary-card,.checkout-shell,.info-card,.alert-modern,.loyalty-panel,.auth-card,.auth-form,.profile-card,.security-card,.membership-history,.menu-panel,.menu-description,.review-summary,.review-card,.review-form-card,.review-empty,.related-card,.about-contact-card,.contact-card,.store-branch-list,.store-empty-state,.branch-card,.card,.modal-content,.list-group-item){background:var(--kd-theme-surface);color:var(--kd-theme-text);border-color:var(--kd-theme-border);box-shadow:var(--kd-theme-shadow)}
+html[data-theme] .kd-customer :is(.cart-card__header,.info-grid,.badge-chip,.loyalty-badge,.menu-panel__chip,.combo-components,.booking-grid .booking-panel .booking-panel,.booking-kpi,.review-score,.booking-filters,.profile-meta span,.menu-gallery__thumb,.avatar-initials,.about-contact-card__highlight,.contact-panel__item){background:var(--kd-theme-soft);color:var(--kd-theme-text);border-color:var(--kd-theme-border)}
+html[data-theme] .kd-customer :is(.cart-page,.auth-wrapper,.profile-wrapper,.store-page,.store-locator,.menu-detail-page,.about-overview,.about-values,.combo-catalog,.success-alert-custom){background:var(--kd-theme-bg);color:var(--kd-theme-text)}
+html[data-theme] .kd-customer :is(.about-value-card,.about-contact-panel,.store-search-box,.store-actions,.store-alert,.review-form-card form){background-color:var(--kd-theme-surface);color:var(--kd-theme-text);border-color:var(--kd-theme-border)}
+html[data-theme] .kd-customer :is(.dish-title,.auth-form-header h2,.auth-form .form-label,.form-label,.summary-card__value,.summary-row,.info-card strong,.info-card h3,.cart-empty h2,.cart-empty h3,.menu-description h2,.review-score__value,.review-card h3,.related-card h3,.about-value-card h3,.booking-panel h2,.booking-panel h3,.checkout-shell h3){color:var(--kd-theme-text)}
+html[data-theme] .kd-customer :is(.dish-desc,.dish-category,.summary-card__label,.support-note,.note-helper,.info-card span,.info-card small,.checkout-shell .text-muted,.menu-description p,.review-card p,.review-empty p,.auth-form-header p,.profile-summary-text p,.review-list .small,.store-hero p,.store-search-box p,.branch-card p,.combo-toolbar p,.combo-components,.auth-form .link-highlight){color:var(--kd-theme-muted)}
+html[data-theme] .kd-customer :is(.price-current,.current-price,.combo-price,.summary-card__value--emphasis,.heading-title,.menu-panel__price,.booking-eyebrow,.booking-money,.booking-row strong){color:var(--kd-theme-accent)}
+html[data-theme] .kd-customer :is(.price-old,.old-price,.kd-old-price){color:var(--kd-theme-muted)}
+/* Image-backed intro panels deliberately retain readable light type. */
+html[data-theme] .kd-customer :is(.page-title,.menu-hero,.about-hero,.combo-hero,.auth-visual,.profile-summary){color:var(--kd-theme-image-text)}
+html[data-theme] .kd-customer :is(.page-title,.menu-hero,.about-hero,.combo-hero,.auth-visual,.profile-summary) :is(h1,h2,h3,h4,.heading-title,.breadcrumb-item,.breadcrumb-item a,.breadcrumbs,.profile-summary-text p){color:var(--kd-theme-image-text)}
+html[data-theme] .kd-customer .dish-price{color:var(--kd-theme-image-text)}
+html[data-theme] .kd-customer .dish-price .current-price{color:var(--kd-theme-image-text)}
+/* Bootstrap and native controls inherit semantic variables, including browser date/time popup. */
+html[data-theme] .kd-customer :is(.form-control,.form-select,.loyalty-input,input:not([type=checkbox]):not([type=radio]):not([type=submit]):not([type=button]):not([type=hidden]),textarea){background-color:var(--kd-theme-input);color:var(--kd-theme-text);border-color:var(--kd-theme-border);caret-color:var(--kd-theme-text)}
+html[data-theme] .kd-customer :is(.form-control,.form-select,input,textarea):focus{border-color:var(--kd-theme-focus);box-shadow:0 0 0 3px color-mix(in srgb,var(--kd-theme-focus) 22%,transparent)}
+html[data-theme] .kd-customer :is(input,textarea)::placeholder{color:var(--kd-theme-muted);opacity:1}
+html[data-theme] .kd-customer :is(.form-control,.form-select,input,textarea):disabled{background-color:var(--kd-theme-soft);color:var(--kd-theme-muted)}
+html[data-theme] .kd-customer :is(.form-check-input,input[type=checkbox],input[type=radio]){accent-color:var(--kd-theme-accent)}
+html[data-theme] .kd-customer .form-check-input{background-color:var(--kd-theme-input);border-color:var(--kd-theme-muted)}
+html[data-theme] .kd-customer .form-check-input:checked{background-color:var(--kd-theme-accent);border-color:var(--kd-theme-accent)}
+html[data-theme] .kd-customer option{background:var(--kd-theme-input);color:var(--kd-theme-text)}
+html[data-theme] .kd-customer :is(.dropdown-menu,.popover,.tooltip){--bs-dropdown-bg:var(--kd-theme-surface);--bs-dropdown-color:var(--kd-theme-text);--bs-dropdown-link-color:var(--kd-theme-text);--bs-dropdown-link-hover-bg:var(--kd-theme-hover);--bs-dropdown-link-hover-color:var(--kd-theme-text);--bs-dropdown-border-color:var(--kd-theme-border);--bs-popover-bg:var(--kd-theme-surface);--bs-popover-body-color:var(--kd-theme-text);--bs-tooltip-bg:var(--kd-theme-text);--bs-tooltip-color:var(--kd-theme-bg)}
+html[data-theme] .kd-customer .dropdown-item{color:var(--kd-theme-text)}
+html[data-theme] .kd-customer :is(.dropdown-item:hover,.page-link:hover,.list-group-item-action:hover){background:var(--kd-theme-hover);color:var(--kd-theme-text)}
+html[data-theme] .kd-customer .table{--bs-table-bg:var(--kd-theme-surface);--bs-table-color:var(--kd-theme-text);--bs-table-border-color:var(--kd-theme-border);--bs-table-striped-bg:var(--kd-theme-soft);--bs-table-striped-color:var(--kd-theme-text);--bs-table-hover-bg:var(--kd-theme-hover);--bs-table-hover-color:var(--kd-theme-text);color:var(--kd-theme-text)}
+html[data-theme] .kd-customer :is(.table th,.table-modern thead,.cart-table thead){background:var(--kd-theme-soft);color:var(--kd-theme-muted);border-color:var(--kd-theme-border)}
+html[data-theme] .kd-customer :is(.modal-header,.modal-footer,.card-header,.card-footer){background:var(--kd-theme-soft);border-color:var(--kd-theme-border);color:var(--kd-theme-text)}
+html[data-theme] .kd-customer .page-link{background:var(--kd-theme-surface);color:var(--kd-theme-text);border-color:var(--kd-theme-border)}
+html[data-theme] .kd-customer .page-item.active .page-link{background:var(--kd-theme-accent);color:var(--kd-theme-bg);border-color:var(--kd-theme-accent)}
+html[data-theme] .kd-customer .page-item.disabled .page-link{background:var(--kd-theme-soft);color:var(--kd-theme-muted)}
+html[data-theme] .kd-customer :is(.btn-primary,.btn-booking,.btn-auth,.btn-gradient,.btn-checkout,.btn-location,.btn-search){background:var(--kd-theme-gold);border-color:var(--kd-theme-gold);color:var(--kd-theme-on-gold)}
+html[data-theme] .kd-customer :is(.btn-outline-dark,.btn-outline-primary,.btn-outline-secondary){color:var(--kd-theme-text);border-color:var(--kd-theme-muted)}
+html[data-theme] .kd-customer :is(.btn-outline-dark,.btn-outline-primary,.btn-outline-secondary):hover{background:var(--kd-theme-hover);color:var(--kd-theme-text)}
+html[data-theme] .kd-customer .btn-link{color:var(--kd-theme-accent)}
+/* Semantic feedback. !important only where Bootstrap utility classes already use it. */
+html[data-theme] .kd-customer .text-muted{color:var(--kd-theme-muted)!important}
+html[data-theme] .kd-customer .text-dark{color:var(--kd-theme-text)!important}
+html[data-theme] .kd-customer .bg-warning.text-dark{color:var(--kd-theme-on-gold)!important}
+html[data-theme] .kd-customer .bg-white{background-color:var(--kd-theme-surface)!important}
+html[data-theme] .kd-customer .text-success{color:var(--kd-theme-success)!important}
+html[data-theme] .kd-customer :is(.text-danger,.field-validation-error,.validation-summary-errors){color:var(--kd-theme-danger)!important}
+html[data-theme] .kd-customer .text-warning{color:var(--kd-theme-warning)!important}
+html[data-theme] .kd-customer .text-info{color:var(--kd-theme-info)!important}
+html[data-theme] .kd-customer :is(.alert-success,.alert-soft-success){color:var(--kd-theme-success);background:var(--kd-theme-success-bg);border-color:var(--kd-theme-success)}
+html[data-theme] .kd-customer .alert-warning{color:var(--kd-theme-warning);background:var(--kd-theme-warning-bg);border-color:var(--kd-theme-warning)}
+html[data-theme] .kd-customer .alert-danger{color:var(--kd-theme-danger);background:var(--kd-theme-danger-bg);border-color:var(--kd-theme-danger)}
+html[data-theme] .kd-customer .alert-info{color:var(--kd-theme-info);background:var(--kd-theme-info-bg);border-color:var(--kd-theme-info)}
+html[data-theme] .kd-customer .booking-status{background:var(--kd-theme-soft);color:var(--kd-theme-text)}
+html[data-theme] .kd-customer :is(.booking-status[data-booking-status*="hủy"],.booking-status[data-payment-state=Voided]){background:var(--kd-theme-danger-bg);color:var(--kd-theme-danger)}
+html[data-theme] .kd-customer :is(.booking-status[data-payment-state=Paid],.booking-status[data-booking-status*="hoàn thành"]){background:var(--kd-theme-success-bg);color:var(--kd-theme-success)}
+html[data-theme] .kd-customer :is(.booking-status[data-payment-state=Pending],.booking-status[data-payment-state=NeedsReview],.booking-overdue){background:var(--kd-theme-warning-bg);color:var(--kd-theme-warning)}
+/* AI has its own stylesheet loaded in the body; higher scoped specificity wins without reinitializing JS. */
+html[data-theme] .kd-customer .kd-ai-chat{color:var(--kd-theme-text);--ai-accent:var(--kd-theme-accent)}
+html[data-theme] .kd-customer .kd-ai-chat :is(.kd-ai-chat-panel,.kd-ai-chat-form,.kd-ai-chat-header,.kd-ai-chat-action,.kd-ai-chat-product){background:var(--kd-theme-surface);color:var(--kd-theme-text);border-color:var(--kd-theme-border)}
+html[data-theme] .kd-customer .kd-ai-chat :is(.kd-ai-chat-toggle,.kd-ai-chat-form button){background:var(--kd-theme-soft);color:var(--kd-theme-accent);border-color:var(--kd-theme-border)}
+html[data-theme] .kd-customer .kd-ai-chat :is(button,select,input,textarea){background:var(--kd-theme-input);color:var(--kd-theme-text);border-color:var(--kd-theme-border)}
+html[data-theme] .kd-customer .kd-ai-chat button:hover{background:var(--kd-theme-hover)}
+html[data-theme] .kd-customer .kd-ai-chat :is(.kd-ai-chat-filters,.kd-ai-chat-message,.kd-ai-chat-quick){background:var(--kd-theme-soft);color:var(--kd-theme-text);border-color:var(--kd-theme-border)}
+html[data-theme] .kd-customer .kd-ai-chat .kd-ai-chat-message[data-role="1"]{background:var(--kd-theme-hover);color:var(--kd-theme-text)}
+html[data-theme] .kd-customer .kd-ai-chat :is(.kd-ai-chat-note,.kd-ai-chat-empty,small){color:var(--kd-theme-muted)}
+html[data-theme] .kd-customer .kd-ai-chat :is(a,.kd-ai-chat-product a,.kd-ai-chat-action>a,.kd-ai-chat-brand>i){color:var(--kd-theme-accent)}
+html[data-theme] .kd-customer .kd-ai-chat .kd-ai-chat-action :is(button,a){background:var(--kd-theme-soft);border-color:var(--kd-theme-border)}
+html[data-theme] .kd-customer .kd-ai-chat .kd-ai-chat-status{color:var(--kd-theme-danger);background:var(--kd-theme-danger-bg)}
+html[data-theme] .kd-customer .kd-ai-chat .kd-ai-chat-status[data-loading=true]{color:var(--kd-theme-info);background:var(--kd-theme-info-bg)}
+html[data-theme] .kd-customer .kd-ai-chat :is(table,th,td,code){border-color:var(--kd-theme-border);background:var(--kd-theme-soft);color:var(--kd-theme-text)}
+html[data-theme] .kd-customer :is(.kd-ai-chat-messages,.modal-body,.dropdown-menu){scrollbar-color:var(--kd-theme-muted) var(--kd-theme-surface)}
+html[data-theme] .kd-customer :is(a,button,input,select,textarea):focus-visible{outline-color:var(--kd-theme-focus)}
+html[data-theme] .kd-customer :is(.menu-detail-page .card-panel,.loyalty-section,.menu-related__grid .related-card,.about-rich-text,.hero-card--schedule,.menu-combo-placeholder,.combo-image-placeholder){background:var(--kd-theme-surface);color:var(--kd-theme-text);border-color:var(--kd-theme-border)}
+html[data-theme] .kd-customer .about-values .about-value-card{background:var(--kd-theme-surface);color:var(--kd-theme-text);border-color:var(--kd-theme-border);transition-property:transform,box-shadow}
+html[data-theme] .kd-customer :is(.info-card .value,.cart-table td,.cart-table td strong,.table-modern td,.auth-form h3,.menu-panel h1,.about-value-card h5){color:var(--kd-theme-text)}
+html[data-theme] .kd-customer :is(.info-card .label,.about-value-card p,.about-rich-text p,.about-overview__note,.contact-panel__item,.menu-panel__chip,.summary-card__row,.summary-card .summary-row,.menu-panel .small,.rating-bar,.review-card__head,.menu-description,.store-branch-list,.menu-combo-description){color:var(--kd-theme-muted)}
+html[data-theme] .kd-customer .loyalty-card{background:var(--kd-theme-soft);color:var(--kd-theme-text);border-color:var(--kd-theme-border)}
+html[data-theme] .kd-customer :is(.about-values h2,.about-values h3,.about-values h5,.about-overview h2,.contact-panel__item h2){color:var(--kd-theme-text)}
+html[data-theme] .kd-customer .rating-bar__track{background:var(--kd-theme-soft)}
+html[data-theme] .kd-customer :is(.menu-description a,.about-rich-text a,.contact-panel__item a,.branch-card-actions a){color:var(--kd-theme-accent)}
+html[data-theme] .kd-customer :is(.cart-table td,.table-modern td,.table-modern th,.membership-history .history-item){border-color:var(--kd-theme-border)}
+html[data-theme] .kd-customer .text-secondary{color:var(--kd-theme-muted)!important}
+html[data-theme] .kd-customer :is(.auth-visual,.profile-summary,.page-title,.menu-hero) :is(.text-muted,.text-secondary){color:var(--kd-theme-image-muted)!important}
+html[data-theme] .kd-customer .store-alert.is-error{background:var(--kd-theme-danger-bg);color:var(--kd-theme-danger)}
+html[data-theme] .kd-customer .store-alert.is-warning{background:var(--kd-theme-warning-bg);color:var(--kd-theme-warning)}
+html[data-theme] .kd-customer .store-alert.is-success{background:var(--kd-theme-success-bg);color:var(--kd-theme-success)}
+html[data-theme] .kd-customer .store-alert.is-info{background:var(--kd-theme-info-bg);color:var(--kd-theme-info)}
+@media(max-width:1199px){html[data-theme] .kd-customer .kd-site-header .navmenu .menu-top{background:var(--kd-theme-surface)}}
+/* Shared Cart/BookingCheckout method cards are neutral surfaces, not image-backed panels. */
+html[data-theme] .kd-customer .payment-card{background:var(--kd-theme-surface);color:var(--kd-theme-text);border-color:var(--kd-theme-border)}
+html[data-theme] .kd-customer .payment-card h6{color:var(--kd-theme-text)}
+html[data-theme] .kd-customer .payment-card p{color:var(--kd-theme-muted);opacity:1}
+html[data-theme] .kd-customer .payment-card .payment-icon{background:var(--kd-theme-soft);color:var(--kd-theme-text)}
+html[data-theme] .kd-customer .payment-card:is(:hover,.active,:has(input:checked)){background:var(--kd-theme-hover);border-color:var(--kd-theme-focus)}
+html[data-theme] .kd-customer .payment-card:is(.active,:has(input:checked)) .payment-icon{background:var(--kd-theme-gold);color:var(--kd-theme-on-gold)}
+html[data-theme] .kd-customer .payment-card:has(input:focus-visible){outline:2px solid var(--kd-theme-focus);outline-offset:3px}
+html[data-theme] .kd-customer .payment-card:has(input:disabled){background:var(--kd-theme-soft);border-color:var(--kd-theme-border);cursor:not-allowed}
+html[data-theme] .kd-customer .payment-card:has(input:disabled) :is(h6,p,.payment-icon){color:var(--kd-theme-muted);opacity:1}
+html[data-theme] .kd-customer .payment-card:has(input:disabled) .payment-icon{background:var(--kd-theme-surface)}
+html[data-theme] .kd-customer .payment-card input:disabled{cursor:not-allowed}
+html[data-theme] .kd-customer #scroll-top{background:var(--kd-theme-surface);color:var(--kd-theme-text);border-color:var(--kd-theme-accent)}
+html[data-theme] .kd-customer #scroll-top:is(:hover,:focus-visible){background:var(--kd-theme-hover);color:var(--kd-theme-text);border-color:var(--kd-theme-focus)}
+html[data-theme] .kd-customer #scroll-top i{color:inherit}
+@media(max-width:767px){.kd-customer .kd-theme-toggle{width:28px;height:28px}.kd-customer .kd-topbar-live{gap:6px}.kd-customer .kd-topbar [data-kd-weather]{max-width:105px}}
+@media print{html[data-theme] body.kd-customer{--kd-theme-success:#256142;--kd-theme-success-bg:#fff;--kd-theme-warning:#74500d;--kd-theme-warning-bg:#fff;--kd-theme-danger:#a02e28;--kd-theme-danger-bg:#fff;--kd-theme-info:#225e77;--kd-theme-info-bg:#fff}}
+@media print{html[data-theme] body.kd-customer{color-scheme:light;--kd-theme-bg:#fff;--kd-theme-surface:#fff;--kd-theme-soft:#f2f2f2;--kd-theme-text:#111;--kd-theme-muted:#444;--kd-theme-accent:#543b17;--kd-theme-border:#bbb;--kd-theme-shadow:none;background:#fff;color:#111}html[data-theme] .kd-customer :is(.kd-site-header,.kd-footer,.kd-theme-toggle,.kd-ai-chat,.floating-contact,#scroll-top){display:none!important}html[data-theme] .kd-customer :is(.table,.booking-panel,.card){background:#fff;color:#111;box-shadow:none}}
+/* Language switch uses the existing customer theme tokens only. */
+.kd-topbar .kd-language-switch { display:inline-flex; align-items:center; gap:.25rem; margin:0; flex-shrink:0; }
+.kd-language-switch button { font:inherit; color:inherit; background:transparent; border:1px solid transparent; border-radius:.25rem; padding:.2rem .3rem; }
+.kd-language-switch button[aria-pressed="true"] { font-weight:700; text-decoration:underline; text-underline-offset:.25em; }
+.kd-language-switch button:focus-visible { outline:2px solid currentColor; outline-offset:2px; }

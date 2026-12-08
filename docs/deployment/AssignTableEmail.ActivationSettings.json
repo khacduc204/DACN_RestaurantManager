@@ -1,0 +1,9 @@
+{
+  "BookingWorkflow": {
+    "SelfCancelEnabled": true,
+    "LegacyBookingHighWatermark": 4059,
+    "OutboxWorkerEnabled": true,
+    "MaxEmailAttempts": 3,
+    "EmailTimeoutSeconds": 30
+  }
+}

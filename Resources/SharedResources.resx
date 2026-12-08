@@ -1,0 +1,3405 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms</value>
+  </resheader>
+  <data name="Language.Busy" xml:space="preserve">
+    <value>Vui lòng chờ thao tác đang xử lý hoàn tất.</value>
+  </data>
+  <data name="Language.Label" xml:space="preserve">
+    <value>Ngôn ngữ</value>
+  </data>
+  <data name="Language.Unsaved" xml:space="preserve">
+    <value>Bạn có thay đổi chưa lưu. Đổi ngôn ngữ sẽ tải lại trang. Tiếp tục?</value>
+  </data>
+  <data name="Ui.09002300In30MinuteStepsYou" xml:space="preserve">
+    <value>09:00–23:00, cách 30 phút. Có thể nhập giờ bằng bàn phím.</value>
+  </data>
+  <data name="Ui.ABOUTKDRESTAURANT" xml:space="preserve">
+    <value>Về KD RESTAURANT</value>
+  </data>
+  <data name="Ui.ADeliciousOccasion" xml:space="preserve">
+    <value>Một cuộc hẹn ngon</value>
+  </data>
+  <data name="Ui.ADiningSpaceForACompleteExperience" xml:space="preserve">
+    <value>Không gian ẩm thực dành cho trải nghiệm trọn vẹn</value>
+  </data>
+  <data name="Ui.AIAdvice" xml:space="preserve">
+    <value>Tư vấn AI</value>
+  </data>
+  <data name="Ui.ALITTLEINSPIRATIONFORYOURMEAL" xml:space="preserve">
+    <value>MỘT CHÚT CẢM HỨNG CHO BỮA ĂN</value>
+  </data>
+  <data name="Ui.ALovelyMeal" xml:space="preserve">
+    <value>“Một bữa ngon</value>
+  </data>
+  <data name="Ui.ANOTHERREASONTOMEET" xml:space="preserve">
+    <value>THÊM MỘT LÝ DO ĐỂ HẸN</value>
+  </data>
+  <data name="Ui.ANewExperience" xml:space="preserve">
+    <value>Một trải nghiệm.</value>
+  </data>
+  <data name="Ui.ARefinedDiningExperience" xml:space="preserve">
+    <value>Trải nghiệm ẩm thực tinh tế</value>
+  </data>
+  <data name="Ui.AboutUs" xml:space="preserve">
+    <value>Giới thiệu</value>
+  </data>
+  <data name="Ui.AccessDenied" xml:space="preserve">
+    <value>Không có quyền truy cập</value>
+  </data>
+  <data name="Ui.Account" xml:space="preserve">
+    <value>Tài khoản</value>
+  </data>
+  <data name="Ui.AccountSecurity" xml:space="preserve">
+    <value>Bảo mật tài khoản</value>
+  </data>
+  <data name="Ui.ActivateCard" xml:space="preserve">
+    <value>Kích hoạt thẻ</value>
+  </data>
+  <data name="Ui.AddToCart" xml:space="preserve">
+    <value>Thêm vào giỏ hàng</value>
+  </data>
+  <data name="Ui.AddToCart2" xml:space="preserve">
+    <value>Thêm vào giỏ</value>
+  </data>
+  <data name="Ui.Address" xml:space="preserve">
+    <value>Địa chỉ</value>
+  </data>
+  <data name="Ui.AdjustmentsAreAuditedOnTheReceiptPageWhenPermitted" xml:space="preserve">
+    <value>Điều chỉnh chỉ được ghi audit ở trang từng khoản thu khi có quyền và còn trong hạn. Biên nhận, số tiền và hóa đơn gốc được giữ nguyên.</value>
+  </data>
+  <data name="Ui.AdminDashboard" xml:space="preserve">
+    <value>Trang quản trị</value>
+  </data>
+  <data name="Ui.All" xml:space="preserve">
+    <value>Tất cả</value>
+  </data>
+  <data name="Ui.AllBranches" xml:space="preserve">
+    <value>Tất cả chi nhánh</value>
+  </data>
+  <data name="Ui.AllDishes" xml:space="preserve">
+    <value>Tất cả món ăn</value>
+  </data>
+  <data name="Ui.AlreadyHaveAnAccount" xml:space="preserve">
+    <value>Đã có tài khoản?</value>
+  </data>
+  <data name="Ui.Amount" xml:space="preserve">
+    <value>Số tiền</value>
+  </data>
+  <data name="Ui.AmountBeforePointsRedemption" xml:space="preserve">
+    <value>Phải trả trước đổi điểm</value>
+  </data>
+  <data name="Ui.AmountPayable" xml:space="preserve">
+    <value>Phải thanh toán</value>
+  </data>
+  <data name="Ui.AnInspiringSetting" xml:space="preserve">
+    <value>Không gian giàu cảm hứng</value>
+  </data>
+  <data name="Ui.AnOrderLinkRequiresRestaurantReviewNoOtherCustomer" xml:space="preserve">
+    <value>Có liên kết đơn hàng cần nhà hàng đối soát. Không hiển thị dữ liệu khách khác.</value>
+  </data>
+  <data name="Ui.Apply" xml:space="preserve">
+    <value>Áp dụng</value>
+  </data>
+  <data name="Ui.ArchiveConversation" xml:space="preserve">
+    <value>Lưu trữ hội thoại</value>
+  </data>
+  <data name="Ui.ArrivalDate" xml:space="preserve">
+    <value>Ngày đến *</value>
+  </data>
+  <data name="Ui.ArrivalDateAndTime" xml:space="preserve">
+    <value>Ngày và giờ đến</value>
+  </data>
+  <data name="Ui.AskAQuestionDoNotEnterPersonalInformation" xml:space="preserve">
+    <value>Nhập câu hỏi… (không nhập thông tin cá nhân)</value>
+  </data>
+  <data name="Ui.AvailableCombos" xml:space="preserve">
+    <value>Combo đang phục vụ</value>
+  </data>
+  <data name="Ui.AvailableNow" xml:space="preserve">
+    <value>đang phục vụ</value>
+  </data>
+  <data name="Ui.AvailablePoints" xml:space="preserve">
+    <value>Điểm hiện có</value>
+  </data>
+  <data name="Ui.AverageRating" xml:space="preserve">
+    <value>Đánh giá trung bình</value>
+  </data>
+  <data name="Ui.BETTERSHARED" xml:space="preserve">
+    <value>NGON HƠN KHI SẺ CHIA</value>
+  </data>
+  <data name="Ui.BackToDeliveryOrder" xml:space="preserve">
+    <value>Quay lại đơn giao hàng</value>
+  </data>
+  <data name="Ui.BackToHome" xml:space="preserve">
+    <value>Về trang chủ</value>
+  </data>
+  <data name="Ui.BackToHomepage" xml:space="preserve">
+    <value>Quay về trang chủ</value>
+  </data>
+  <data name="Ui.BackToHomepage2" xml:space="preserve">
+    <value>Quay lại trang chủ</value>
+  </data>
+  <data name="Ui.BackToMyHistory" xml:space="preserve">
+    <value>← Lịch sử của tôi</value>
+  </data>
+  <data name="Ui.BackToReservation" xml:space="preserve">
+    <value>Quay lại Booking</value>
+  </data>
+  <data name="Ui.BackToTop" xml:space="preserve">
+    <value>Trở về đầu trang</value>
+  </data>
+  <data name="Ui.BankTransfer" xml:space="preserve">
+    <value>Chuyển khoản ngân hàng</value>
+  </data>
+  <data name="Ui.BankTransferPayment" xml:space="preserve">
+    <value>Thanh toán chuyển khoản</value>
+  </data>
+  <data name="Ui.BeTheFirstToShareYourExperience" xml:space="preserve">
+    <value>Hãy là người đầu tiên chia sẻ cảm nhận của bạn nhé.</value>
+  </data>
+  <data name="Ui.BookATable" xml:space="preserve">
+    <value>Đặt bàn</value>
+  </data>
+  <data name="Ui.BookATableManageOrdersAndAccessMemberOffers" xml:space="preserve">
+    <value>Đặt bàn, quản lý đơn hàng và nhận ưu đãi thành viên chỉ với vài thao tác.</value>
+  </data>
+  <data name="Ui.BookATableNow" xml:space="preserve">
+    <value>Đặt bàn ngay</value>
+  </data>
+  <data name="Ui.BookingOrderReference" xml:space="preserve">
+    <value>Mã đặt bàn / đơn hàng</value>
+  </data>
+  <data name="Ui.BookingReference" xml:space="preserve">
+    <value>Mã đặt bàn</value>
+  </data>
+  <data name="Ui.Branch" xml:space="preserve">
+    <value>Chi nhánh</value>
+  </data>
+  <data name="Ui.BranchInformationIsBeingUpdated" xml:space="preserve">
+    <value>Thông tin chi nhánh đang được cập nhật.</value>
+  </data>
+  <data name="Ui.BranchList" xml:space="preserve">
+    <value>Danh sách chi nhánh</value>
+  </data>
+  <data name="Ui.Breadcrumb" xml:space="preserve">
+    <value>Đường dẫn</value>
+  </data>
+  <data name="Ui.BudgetGroupSizeBranchAndSchedule" xml:space="preserve">
+    <value>Ngân sách, số người, chi nhánh và lịch</value>
+  </data>
+  <data name="Ui.ByContinuingYouAgreeToKDRestaurantSPrivacy" xml:space="preserve">
+    <value>Bằng việc tiếp tục, bạn đồng ý với chính sách bảo mật và điều kiện đặt bàn của KD Restaurant.</value>
+  </data>
+  <data name="Ui.CODDelivery" xml:space="preserve">
+    <value>Giao hàng COD</value>
+  </data>
+  <data name="Ui.CODIsRecordedOnlyWhenMoneyIsCollectedVNPAY" xml:space="preserve">
+    <value>COD chỉ ghi nhận khi thực thu. VNPAY phải được máy chủ xác minh. Riêng SandboxDemo Development cho phép xác minh chữ ký Return, không cần IPN/QueryDR trước.</value>
+  </data>
+  <data name="Ui.CODPayOnDelivery" xml:space="preserve">
+    <value>COD — thanh toán khi nhận hàng</value>
+  </data>
+  <data name="Ui.CS127PhMThTOTrNg" xml:space="preserve">
+    <value>CS1: 27 Phạm Thị Tảo, Trường Vinh, Nghệ An</value>
+  </data>
+  <data name="Ui.CS2184LDuNTrNgVinhNgh" xml:space="preserve">
+    <value>CS2: 184 Lê Duẫn, Trường Vinh, Nghệ An</value>
+  </data>
+  <data name="Ui.CallForAdvice" xml:space="preserve">
+    <value>Gọi tư vấn</value>
+  </data>
+  <data name="Ui.CallNow" xml:space="preserve">
+    <value>Gọi ngay</value>
+  </data>
+  <data name="Ui.CancelDeliveryRequest" xml:space="preserve">
+    <value>Hủy yêu cầu giao hàng</value>
+  </data>
+  <data name="Ui.CancelRequest" xml:space="preserve">
+    <value>Hủy yêu cầu</value>
+  </data>
+  <data name="Ui.CancelReservation" xml:space="preserve">
+    <value>Hủy đặt bàn</value>
+  </data>
+  <data name="Ui.CancellationIsOnlyAvailableBeforeRestaurantAcceptanceAndWhen" xml:space="preserve">
+    <value>Chỉ được hủy trước khi nhà hàng tiếp nhận và chưa phát sinh nghĩa vụ tài chính.</value>
+  </data>
+  <data name="Ui.CardNumber" xml:space="preserve">
+    <value>Mã thẻ</value>
+  </data>
+  <data name="Ui.Cart" xml:space="preserve">
+    <value>Giỏ hàng</value>
+  </data>
+  <data name="Ui.ChangePassword" xml:space="preserve">
+    <value>Đổi mật khẩu</value>
+  </data>
+  <data name="Ui.ChatPanel" xml:space="preserve">
+    <value>Cửa sổ tư vấn</value>
+  </data>
+  <data name="Ui.ChatWithOurAssistant" xml:space="preserve">
+    <value>Trò chuyện cùng trợ lý</value>
+  </data>
+  <data name="Ui.CheckDeliveryFeeAndTotal" xml:space="preserve">
+    <value>Kiểm tra phí giao và tổng tiền</value>
+  </data>
+  <data name="Ui.CheckPendingTransaction" xml:space="preserve">
+    <value>Kiểm tra giao dịch đang chờ</value>
+  </data>
+  <data name="Ui.CheckResultWithVNPAY" xml:space="preserve">
+    <value>Kiểm tra kết quả tại VNPAY</value>
+  </data>
+  <data name="Ui.ChooseAComboToEnjoyTogether" xml:space="preserve">
+    <value>Chọn Combo yêu thích, thưởng thức cùng nhau.</value>
+  </data>
+  <data name="Ui.ChooseADishAndClickAddToCartYou" xml:space="preserve">
+    <value>Chọn món yêu thích và nhấn "Đặt món" để đưa vào giỏ đặt bàn. Bạn có thể xem chi tiết từng món trước khi xác nhận.</value>
+  </data>
+  <data name="Ui.ChooseAnotherMethodPayAtTheRestaurant" xml:space="preserve">
+    <value>Chọn lại phương thức / tiền mặt tại nhà hàng</value>
+  </data>
+  <data name="Ui.ChooseBanner" xml:space="preserve">
+    <value>Chọn banner</value>
+  </data>
+  <data name="Ui.ChooseDishesAndCombos" xml:space="preserve">
+    <value>Chọn món và Combo</value>
+  </data>
+  <data name="Ui.ChooseMinutes00Or30DuringOpeningHoursLeave" xml:space="preserve">
+    <value>Chọn phút 00 hoặc 30, trong giờ hoạt động nhà hàng. Bỏ trống khi giao ngay.</value>
+  </data>
+  <data name="Ui.ChooseWhatYouLoveKDWillTakeCareOf" xml:space="preserve">
+    <value>Chọn món bạn thích, để KD chuẩn bị phần còn lại.</value>
+  </data>
+  <data name="Ui.ChooseYourFavourites" xml:space="preserve">
+    <value>Chọn món yêu thích</value>
+  </data>
+  <data name="Ui.ClearCart" xml:space="preserve">
+    <value>Xóa hết</value>
+  </data>
+  <data name="Ui.Close" xml:space="preserve">
+    <value>Đóng</value>
+  </data>
+  <data name="Ui.ComboComponents" xml:space="preserve">
+    <value>Món trong Combo</value>
+  </data>
+  <data name="Ui.ComboQuantity" xml:space="preserve">
+    <value>Số lượng Combo</value>
+  </data>
+  <data name="Ui.CombosAreBeingUpdatedYouCanStillExploreOur" xml:space="preserve">
+    <value>Combo đang được cập nhật. Bạn có thể khám phá thực đơn món lẻ.</value>
+  </data>
+  <data name="Ui.CombosOffers" xml:space="preserve">
+    <value>Combo / ưu đãi</value>
+  </data>
+  <data name="Ui.CompletePaymentAtTheReceptionDeskCashAndCard" xml:space="preserve">
+    <value>Hoàn tất tại quầy lễ tân, hỗ trợ tiền mặt và quẹt thẻ.</value>
+  </data>
+  <data name="Ui.CompleteTheDetailsSoTheKDTeamCanAssist" xml:space="preserve">
+    <value>Nhập đầy đủ thông tin để đội ngũ KD hỗ trợ bạn nhanh nhất có thể.</value>
+  </data>
+  <data name="Ui.ConditionsAndLimitsAreCheckedAgain" xml:space="preserve">
+    <value>Điều kiện và hạn mức được kiểm tra lại</value>
+  </data>
+  <data name="Ui.ConfirmInTheMoMoAppTheAmountIsReserved" xml:space="preserve">
+    <value>Xác nhận trên ứng dụng MoMo, tiền được giữ chỗ ngay.</value>
+  </data>
+  <data name="Ui.ConfirmPassword" xml:space="preserve">
+    <value>Xác nhận mật khẩu</value>
+  </data>
+  <data name="Ui.ConfirmYourReservationAndDishesBeforeCompletingPaymentWe" xml:space="preserve">
+    <value>Xác nhận thông tin đặt bàn và thực đơn trước khi hoàn tất thanh toán. Chúc bạn có trải nghiệm tuyệt vời tại nhà hàng!</value>
+  </data>
+  <data name="Ui.Confirmation" xml:space="preserve">
+    <value>Xác nhận:</value>
+  </data>
+  <data name="Ui.ConfirmationEmail" xml:space="preserve">
+    <value>Email xác nhận</value>
+  </data>
+  <data name="Ui.ConfirmationEmailFollowsTheRestaurantSConfirmationAndTable" xml:space="preserve">
+    <value>Email xác nhận được gửi theo luồng nhà hàng xác nhận và xếp bàn. Chọn phương thức chưa đồng nghĩa với đã thu tiền.</value>
+  </data>
+  <data name="Ui.ContactStaffForInstructionsSelectingThisMethodIsNot" xml:space="preserve">
+    <value>Liên hệ nhân viên để nhận hướng dẫn. Việc chọn phương thức này chưa phải bằng chứng chuyển tiền và không tự xác nhận đã thanh toán.</value>
+  </data>
+  <data name="Ui.ContactUs" xml:space="preserve">
+    <value>Gửi thông tin</value>
+  </data>
+  <data name="Ui.ContinueChoosingDishes" xml:space="preserve">
+    <value>Tiếp tục chọn món</value>
+  </data>
+  <data name="Ui.ContinueToCheckout" xml:space="preserve">
+    <value>Tiếp tục đến thanh toán</value>
+  </data>
+  <data name="Ui.ContinueToReservationSuccess" xml:space="preserve">
+    <value>Tiếp tục đến trang đặt bàn thành công</value>
+  </data>
+  <data name="Ui.ContinueToVNPAY" xml:space="preserve">
+    <value>Tiếp tục sang VNPAY</value>
+  </data>
+  <data name="Ui.ConversationHistory" xml:space="preserve">
+    <value>Lịch sử hội thoại</value>
+  </data>
+  <data name="Ui.ConversationMessages" xml:space="preserve">
+    <value>Nội dung hội thoại</value>
+  </data>
+  <data name="Ui.CostSummary" xml:space="preserve">
+    <value>Tóm tắt chi phí</value>
+  </data>
+  <data name="Ui.CreateAnAccount" xml:space="preserve">
+    <value>Tạo tài khoản mới</value>
+  </data>
+  <data name="Ui.CurrentStatus" xml:space="preserve">
+    <value>Trạng thái hiện tại:</value>
+  </data>
+  <data name="Ui.Customer" xml:space="preserve">
+    <value>Khách hàng</value>
+  </data>
+  <data name="Ui.DELIVERYORDER" xml:space="preserve">
+    <value>ĐƠN GIAO HÀNG</value>
+  </data>
+  <data name="Ui.Date" xml:space="preserve">
+    <value>Ngày</value>
+  </data>
+  <data name="Ui.Delivery" xml:space="preserve">
+    <value>Giao hàng</value>
+  </data>
+  <data name="Ui.DeliveryAddress" xml:space="preserve">
+    <value>Địa chỉ giao hàng</value>
+  </data>
+  <data name="Ui.DeliveryAvailabilityIsCheckedSeparatelyAtCheckout" xml:space="preserve">
+    <value>Lịch nhận giao hàng được kiểm tra riêng tại checkout.</value>
+  </data>
+  <data name="Ui.DeliveryBranch" xml:space="preserve">
+    <value>Chi nhánh giao hàng</value>
+  </data>
+  <data name="Ui.DeliveryCheckout" xml:space="preserve">
+    <value>Đặt giao hàng</value>
+  </data>
+  <data name="Ui.DeliveryDetails" xml:space="preserve">
+    <value>Thông tin giao hàng</value>
+  </data>
+  <data name="Ui.DeliveryFee" xml:space="preserve">
+    <value>Phí giao</value>
+  </data>
+  <data name="Ui.DeliveryFeesHours" xml:space="preserve">
+    <value>Phí giao / giờ mở</value>
+  </data>
+  <data name="Ui.DeliveryHistory" xml:space="preserve">
+    <value>Lịch sử giao hàng</value>
+  </data>
+  <data name="Ui.DeliverySchedule" xml:space="preserve">
+    <value>Lịch giao</value>
+  </data>
+  <data name="Ui.DeliveryScheduleVietnamTime" xml:space="preserve">
+    <value>Lịch giao (giờ Việt Nam)</value>
+  </data>
+  <data name="Ui.DeliveryStatus" xml:space="preserve">
+    <value>Trạng thái giao</value>
+  </data>
+  <data name="Ui.DeliveryTime" xml:space="preserve">
+    <value>Thời gian giao</value>
+  </data>
+  <data name="Ui.DineIn" xml:space="preserve">
+    <value>Ăn tại nhà hàng</value>
+  </data>
+  <data name="Ui.DineInEditCart" xml:space="preserve">
+    <value>Ăn tại nhà hàng / sửa giỏ hàng</value>
+  </data>
+  <data name="Ui.DiscoverAPremiumDiningLifestyle" xml:space="preserve">
+    <value>Kết nối phong cách sống ẩm thực cao cấp</value>
+  </data>
+  <data name="Ui.DiscoverOurDiverseMenuOfFreshDishesAndThoughtful" xml:space="preserve">
+    <value>Khám phá các món ăn đặc sắc của nhà hàng chúng tôi. Đa dạng, tươi ngon, phục vụ tận tâm!</value>
+  </data>
+  <data name="Ui.DiscoverOurStory" xml:space="preserve">
+    <value>Giữ câu chuyện thương hiệu sống động ở phần giới thiệu</value>
+  </data>
+  <data name="Ui.DiscoverTheKDRestaurantDigitalExperience" xml:space="preserve">
+    <value>Trải nghiệm hệ sinh thái số hóa của KD Restaurant</value>
+  </data>
+  <data name="Ui.DiscoverTheKDStory" xml:space="preserve">
+    <value>Khám phá câu chuyện KD</value>
+  </data>
+  <data name="Ui.Dish" xml:space="preserve">
+    <value>Món ăn</value>
+  </data>
+  <data name="Ui.DishCombo" xml:space="preserve">
+    <value>Món / Combo</value>
+  </data>
+  <data name="Ui.DishInformationWillBeUpdated" xml:space="preserve">
+    <value>Thông tin món ăn sẽ được cập nhật.</value>
+  </data>
+  <data name="Ui.DishPhoto" xml:space="preserve">
+    <value>Ảnh món ăn</value>
+  </data>
+  <data name="Ui.DishSuggestions" xml:space="preserve">
+    <value>Gợi ý món</value>
+  </data>
+  <data name="Ui.DomesticATMCard" xml:space="preserve">
+    <value>Thẻ ATM nội địa</value>
+  </data>
+  <data name="Ui.EachReservationOrderAndInvoiceIsStoredSeparately" xml:space="preserve">
+    <value>Mỗi lần đặt bàn, đơn hàng và hóa đơn được lưu riêng.</value>
+  </data>
+  <data name="Ui.EarnAndRedeemPointsAtKDRestaurant" xml:space="preserve">
+    <value>Tích luỹ và sử dụng điểm tại KD Restaurant.</value>
+  </data>
+  <data name="Ui.EditProfile" xml:space="preserve">
+    <value>Chỉnh sửa thông tin</value>
+  </data>
+  <data name="Ui.Email" xml:space="preserve">
+    <value>Hộp thư</value>
+  </data>
+  <data name="Ui.EnjoyMemorableMomentsWithFamilyAndFriendsAlongWith" xml:space="preserve">
+    <value>Đến với chúng tôi, bạn sẽ tận hưởng những khoảnh khắc tuyệt vời bên gia đình và bạn bè, đồng thời trải nghiệm những món ăn tinh tế, đậm đà hương vị.</value>
+  </data>
+  <data name="Ui.EnterACodeOrChooseAnOfferBelow" xml:space="preserve">
+    <value>Nhập mã hoặc chọn ưu đãi bên dưới</value>
+  </data>
+  <data name="Ui.EnterAnAddressWardOrDistrict" xml:space="preserve">
+    <value>Nhập địa chỉ, phường/xã, quận/huyện...</value>
+  </data>
+  <data name="Ui.EnterOrChooseAPromotionCode" xml:space="preserve">
+    <value>Nhập hoặc chọn mã khuyến mãi</value>
+  </data>
+  <data name="Ui.EnterTheNumberOfPointsToRedeem" xml:space="preserve">
+    <value>Nhập số điểm muốn quy đổi</value>
+  </data>
+  <data name="Ui.EnterYourDetailsSoStaffCanConfirmYourReservation" xml:space="preserve">
+    <value>Điền các thông tin bên dưới để nhân viên xác nhận đặt bàn và chuẩn bị món trước cho bạn.</value>
+  </data>
+  <data name="Ui.EnterYourInternationalCardDetailsMoMoUsesPCIDSS" xml:space="preserve">
+    <value>Nhập thông tin thẻ quốc tế, MoMo bảo mật theo chuẩn PCI-DSS.</value>
+  </data>
+  <data name="Ui.EstimatedPointsDiscountNotYetRedeemed" xml:space="preserve">
+    <value>Giảm điểm dự kiến (chưa trừ)</value>
+  </data>
+  <data name="Ui.EveryDestination" xml:space="preserve">
+    <value>Mỗi điểm đến.</value>
+  </data>
+  <data name="Ui.EveryOccasion" xml:space="preserve">
+    <value>mọi cuộc hẹn.</value>
+  </data>
+  <data name="Ui.ExclusiveOffersForLoyalCustomers" xml:space="preserve">
+    <value>Ưu đãi độc quyền cho khách hàng thân thiết</value>
+  </data>
+  <data name="Ui.ExperienceHighlights" xml:space="preserve">
+    <value>Trải nghiệm nổi bật</value>
+  </data>
+  <data name="Ui.Explore" xml:space="preserve">
+    <value>Khám phá</value>
+  </data>
+  <data name="Ui.ExploreCombos" xml:space="preserve">
+    <value>Khám phá Combo</value>
+  </data>
+  <data name="Ui.ExploreKDRestaurantBranches" xml:space="preserve">
+    <value>Khám phá chi nhánh KD Restaurant</value>
+  </data>
+  <data name="Ui.ExploreTheDishesOnOurMenu" xml:space="preserve">
+    <value>Khám phá những món ăn đang có trong thực đơn.</value>
+  </data>
+  <data name="Ui.ExploreTheFullMenu" xml:space="preserve">
+    <value>Xem toàn bộ thực đơn</value>
+  </data>
+  <data name="Ui.ExploreTheMenu" xml:space="preserve">
+    <value>Khám phá thực đơn</value>
+  </data>
+  <data name="Ui.ExploreTheMenuWithOurAIAssistant" xml:space="preserve">
+    <value>Khám phá thực đơn cùng trợ lý AI.</value>
+  </data>
+  <data name="Ui.FROMTHEKDKITCHEN" xml:space="preserve">
+    <value>TỪ CĂN BẾP KD</value>
+  </data>
+  <data name="Ui.FilterHistory" xml:space="preserve">
+    <value>Lọc lịch sử</value>
+  </data>
+  <data name="Ui.FinalStep" xml:space="preserve">
+    <value>Bước cuối cùng</value>
+  </data>
+  <data name="Ui.FindARestaurant" xml:space="preserve">
+    <value>Tìm nhà hàng</value>
+  </data>
+  <data name="Ui.FirstName" xml:space="preserve">
+    <value>Tên</value>
+  </data>
+  <data name="Ui.FlavourDelivered" xml:space="preserve">
+    <value>Hương vị tận nhà</value>
+  </data>
+  <data name="Ui.FlavourServiceOrPairingSuggestions" xml:space="preserve">
+    <value>Hương vị, phong cách phục vụ, gợi ý kết hợp...</value>
+  </data>
+  <data name="Ui.FlavoursFor" xml:space="preserve">
+    <value>Hương vị cho</value>
+  </data>
+  <data name="Ui.FlexibleSpacesForIntimateGatheringsDatesOrBusinessEvents" xml:space="preserve">
+    <value>Bố cục linh hoạt cho tiệc thân mật, hẹn hò hay sự kiện doanh nghiệp.</value>
+  </data>
+  <data name="Ui.ForExampleAPrivateRoomOrBirthdayDecorations" xml:space="preserve">
+    <value>Ví dụ: cần phòng riêng, trang trí sinh nhật...</value>
+  </data>
+  <data name="Ui.ForThePeople" xml:space="preserve">
+    <value>cho những người</value>
+  </data>
+  <data name="Ui.ForYou" xml:space="preserve">
+    <value>Dành cho bạn</value>
+  </data>
+  <data name="Ui.ForgotYourPasswordContactAnAdministrator" xml:space="preserve">
+    <value>Quên mật khẩu? Liên hệ quản trị viên</value>
+  </data>
+  <data name="Ui.FromDiningWithUsToEnjoyingAMealAt" xml:space="preserve">
+    <value>Từ bữa hẹn tại nhà hàng đến bữa ngon tại nhà, hãy chọn cách tận hưởng phù hợp với bạn.</value>
+  </data>
+  <data name="Ui.FromIngredientsAndSettingToServiceEveryDetailIs" xml:space="preserve">
+    <value>Từ nguyên liệu, không gian đến cách phục vụ, mọi chi tiết đều được thiết kế để đem lại cảm xúc và sự tinh tế.</value>
+  </data>
+  <data name="Ui.FromOurStoryToYourVisitFindEverythingYou" xml:space="preserve">
+    <value>Từ câu chuyện thương hiệu đến trải nghiệm thực tế, mọi thông tin liên hệ đều được chuẩn bị để bạn dễ dàng kết nối.</value>
+  </data>
+  <data name="Ui.FullName" xml:space="preserve">
+    <value>Họ tên *</value>
+  </data>
+  <data name="Ui.FullName2" xml:space="preserve">
+    <value>Họ và tên</value>
+  </data>
+  <data name="Ui.GoodsAtAgreedSellingPrices" xml:space="preserve">
+    <value>Tiền món theo giá bán</value>
+  </data>
+  <data name="Ui.GoodsTotal" xml:space="preserve">
+    <value>Tiền món</value>
+  </data>
+  <data name="Ui.GroupSize" xml:space="preserve">
+    <value>Số người</value>
+  </data>
+  <data name="Ui.GuestName" xml:space="preserve">
+    <value>Tên khách đặt bàn</value>
+  </data>
+  <data name="Ui.GuestReviews" xml:space="preserve">
+    <value>Cảm nhận thực khách</value>
+  </data>
+  <data name="Ui.Guests" xml:space="preserve">
+    <value>Số khách *</value>
+  </data>
+  <data name="Ui.HappeningNow" xml:space="preserve">
+    <value>đang diễn ra.</value>
+  </data>
+  <data name="Ui.HelloWouldYouLikeHelpWithDishesCombosOr" xml:space="preserve">
+    <value>Xin chào! Bạn muốn tư vấn món ăn, Combo hay phí giao hàng?</value>
+  </data>
+  <data name="Ui.HistoryPagination" xml:space="preserve">
+    <value>Phân trang lịch sử</value>
+  </data>
+  <data name="Ui.Home" xml:space="preserve">
+    <value>Trang chủ</value>
+  </data>
+  <data name="Ui.HomeDelivery" xml:space="preserve">
+    <value>Giao hàng tận nơi</value>
+  </data>
+  <data name="Ui.HomeDelivery2" xml:space="preserve">
+    <value>Giao tận nơi</value>
+  </data>
+  <data name="Ui.IfTheOutcomeIsUnclearDoNotCreateAnother" xml:space="preserve">
+    <value>Nếu chưa rõ kết quả, không tạo thêm thanh toán hoặc trả lại bằng phương thức khác. Tải lại trang để kiểm tra hoặc liên hệ nhà hàng.</value>
+  </data>
+  <data name="Ui.InterfaceBasedOn" xml:space="preserve">
+    <value>Giao diện kế thừa</value>
+  </data>
+  <data name="Ui.KDChef" xml:space="preserve">
+    <value>Bếp trưởng KD</value>
+  </data>
+  <data name="Ui.KDLoyaltyMembershipCard" xml:space="preserve">
+    <value>Thẻ thành viên KD Loyalty</value>
+  </data>
+  <data name="Ui.KDRESTAURANTPAYMENT" xml:space="preserve">
+    <value>KD RESTAURANT · THANH TOÁN</value>
+  </data>
+  <data name="Ui.KDRESTAURANTTHEARTOFDINING" xml:space="preserve">
+    <value>KD RESTAURANT · THE ART OF DINING</value>
+  </data>
+  <data name="Ui.KDRestaurantAssistant" xml:space="preserve">
+    <value>Trợ lý KD Restaurant</value>
+  </data>
+  <data name="Ui.KDRestaurantBranchMap" xml:space="preserve">
+    <value>Bản đồ các chi nhánh KD Restaurant</value>
+  </data>
+  <data name="Ui.KDRestaurantDiningAssistant" xml:space="preserve">
+    <value>Trợ lý tư vấn KD Restaurant</value>
+  </data>
+  <data name="Ui.KDRestaurantHome" xml:space="preserve">
+    <value>KD Restaurant — Trang chủ</value>
+  </data>
+  <data name="Ui.KDRestaurantInformation" xml:space="preserve">
+    <value>Thông tin KD Restaurant</value>
+  </data>
+  <data name="Ui.KDRestaurantServices" xml:space="preserve">
+    <value>Dịch vụ KD Restaurant</value>
+  </data>
+  <data name="Ui.KeepYourDetailsUpToDateForABetter" xml:space="preserve">
+    <value>Cập nhật dữ liệu giúp trải nghiệm chuẩn xác hơn</value>
+  </data>
+  <data name="Ui.LastName" xml:space="preserve">
+    <value>Họ</value>
+  </data>
+  <data name="Ui.LetKDHelp" xml:space="preserve">
+    <value>Để KD gợi ý.</value>
+  </data>
+  <data name="Ui.LineTotal" xml:space="preserve">
+    <value>Thành tiền</value>
+  </data>
+  <data name="Ui.LoadingWeather" xml:space="preserve">
+    <value>Đang tải thời tiết</value>
+  </data>
+  <data name="Ui.MainHotline" xml:space="preserve">
+    <value>Hotline chính</value>
+  </data>
+  <data name="Ui.MainNavigation" xml:space="preserve">
+    <value>Điều hướng chính</value>
+  </data>
+  <data name="Ui.ManageDeliveryOrder" xml:space="preserve">
+    <value>Quản lý đơn giao hàng</value>
+  </data>
+  <data name="Ui.ManageReservationsAcrossAllBranches" xml:space="preserve">
+    <value>Đồng bộ đặt bàn với mọi chi nhánh</value>
+  </data>
+  <data name="Ui.ManagementDashboardAccessForAuthorisedStaff" xml:space="preserve">
+    <value>Truy cập bảng điều khiển quản trị cho quản lý</value>
+  </data>
+  <data name="Ui.ManyFlavours" xml:space="preserve">
+    <value>Nhiều hương vị.</value>
+  </data>
+  <data name="Ui.Member" xml:space="preserve">
+    <value>Thành viên</value>
+  </data>
+  <data name="Ui.MembershipCard" xml:space="preserve">
+    <value>Thẻ thành viên</value>
+  </data>
+  <data name="Ui.MemorableMoments" xml:space="preserve">
+    <value>Những khoảnh khắc đáng nhớ.</value>
+  </data>
+  <data name="Ui.Menu" xml:space="preserve">
+    <value>Thực đơn</value>
+  </data>
+  <data name="Ui.Menu2" xml:space="preserve">
+    <value>Thực Đơn</value>
+  </data>
+  <data name="Ui.MenuPagination" xml:space="preserve">
+    <value>Phân trang thực đơn</value>
+  </data>
+  <data name="Ui.MessageToTheRestaurant" xml:space="preserve">
+    <value>Lời nhắn với nhà hàng</value>
+  </data>
+  <data name="Ui.Method" xml:space="preserve">
+    <value>Phương thức</value>
+  </data>
+  <data name="Ui.Minimise" xml:space="preserve">
+    <value>Thu nhỏ</value>
+  </data>
+  <data name="Ui.MinimiseChat" xml:space="preserve">
+    <value>Thu nhỏ tư vấn</value>
+  </data>
+  <data name="Ui.MoMoPaymentGateway" xml:space="preserve">
+    <value>Cổng thanh toán MoMo</value>
+  </data>
+  <data name="Ui.MoMoWallet" xml:space="preserve">
+    <value>Ví MoMo</value>
+  </data>
+  <data name="Ui.MoreThanAMeal" xml:space="preserve">
+    <value>Hơn một bữa ăn.</value>
+  </data>
+  <data name="Ui.MyDeliveryOrders" xml:space="preserve">
+    <value>Đơn giao hàng của tôi</value>
+  </data>
+  <data name="Ui.MyProfile" xml:space="preserve">
+    <value>Hồ sơ cá nhân</value>
+  </data>
+  <data name="Ui.MyReservations" xml:space="preserve">
+    <value>Đặt bàn của tôi</value>
+  </data>
+  <data name="Ui.NewConversation" xml:space="preserve">
+    <value>Hội thoại mới</value>
+  </data>
+  <data name="Ui.NewHere" xml:space="preserve">
+    <value>Chưa có tài khoản?</value>
+  </data>
+  <data name="Ui.NewReservation" xml:space="preserve">
+    <value>Đặt bàn mới</value>
+  </data>
+  <data name="Ui.NextBanner" xml:space="preserve">
+    <value>Banner tiếp theo</value>
+  </data>
+  <data name="Ui.NextPage" xml:space="preserve">
+    <value>Trang tiếp theo</value>
+  </data>
+  <data name="Ui.NguyNVNA" xml:space="preserve">
+    <value>Nguyễn Văn A</value>
+  </data>
+  <data name="Ui.NoBranchIsAcceptingDeliveryOrders" xml:space="preserve">
+    <value>Chưa có chi nhánh nhận giao hàng</value>
+  </data>
+  <data name="Ui.NoCategory" xml:space="preserve">
+    <value>Không có danh mục</value>
+  </data>
+  <data name="Ui.NoDishesOrdered" xml:space="preserve">
+    <value>Chưa đặt món</value>
+  </data>
+  <data name="Ui.NoMatchingCombos" xml:space="preserve">
+    <value>Chưa có Combo phù hợp</value>
+  </data>
+  <data name="Ui.NoMatchingReservations" xml:space="preserve">
+    <value>Chưa có đặt bàn phù hợp</value>
+  </data>
+  <data name="Ui.NoPointsTransactionsYet" xml:space="preserve">
+    <value>Chưa có giao dịch điểm nào.</value>
+  </data>
+  <data name="Ui.NoRequestsYet" xml:space="preserve">
+    <value>Chưa có yêu cầu.</value>
+  </data>
+  <data name="Ui.NoReviewsYet" xml:space="preserve">
+    <value>Chưa có đánh giá nào</value>
+  </data>
+  <data name="Ui.NotAMemberYet" xml:space="preserve">
+    <value>Chưa có thẻ thành viên?</value>
+  </data>
+  <data name="Ui.NotSelected" xml:space="preserve">
+    <value>Chưa chọn</value>
+  </data>
+  <data name="Ui.NotSureWhatToChoose" xml:space="preserve">
+    <value>Chưa biết chọn gì?</value>
+  </data>
+  <data name="Ui.NotYetPaidStaffWillAssistYouAndCollect" xml:space="preserve">
+    <value>Chưa thanh toán. Nhân viên sẽ hướng dẫn và thu tiền thực tế tại nhà hàng.</value>
+  </data>
+  <data name="Ui.Notes" xml:space="preserve">
+    <value>Ghi chú</value>
+  </data>
+  <data name="Ui.NumberOfGuests" xml:space="preserve">
+    <value>Số lượng khách</value>
+  </data>
+  <data name="Ui.Offers" xml:space="preserve">
+    <value>Ưu đãi</value>
+  </data>
+  <data name="Ui.OffersAreRecheckedWhenYouSubmitTheOrderMembership" xml:space="preserve">
+    <value>Ưu đãi được kiểm tra lại khi gửi đơn. Điểm thành viên được chọn ở bước thanh toán.</value>
+  </data>
+  <data name="Ui.OneChoice" xml:space="preserve">
+    <value>Một lựa chọn.</value>
+  </data>
+  <data name="Ui.OnlinePaymentBasedOnTheGoodsPromotionAndPoints" xml:space="preserve">
+    <value>Thanh toán online theo tiền món, mã khuyến mãi và điểm được máy chủ kiểm tra. Chỉ ghi nhận khi khoản thu được xác minh hợp lệ.</value>
+  </data>
+  <data name="Ui.OnlyCodesValidForDeliveryBothServiceTypesAnd" xml:space="preserve">
+    <value>Chỉ mã có phạm vi giao hàng/cả hai và sản phẩm đủ điều kiện.</value>
+  </data>
+  <data name="Ui.OpenNavigationMenu" xml:space="preserve">
+    <value>Mở thực đơn điều hướng</value>
+  </data>
+  <data name="Ui.OpenTheOptionsAboveToChooseYourBudgetGroup" xml:space="preserve">
+    <value>Mở tùy chọn phía trên để chọn ngân sách, số người và chi nhánh. Đây là tư vấn, chưa tạo đơn hàng.</value>
+  </data>
+  <data name="Ui.OpeningDays" xml:space="preserve">
+    <value>Ngày mở cửa</value>
+  </data>
+  <data name="Ui.OpeningHours" xml:space="preserve">
+    <value>Giờ hoạt động</value>
+  </data>
+  <data name="Ui.OpeningHours2" xml:space="preserve">
+    <value>Giờ mở cửa</value>
+  </data>
+  <data name="Ui.OpeningSchedule" xml:space="preserve">
+    <value>Lịch hoạt động</value>
+  </data>
+  <data name="Ui.OrderCompletion" xml:space="preserve">
+    <value>Hoàn thành đơn</value>
+  </data>
+  <data name="Ui.OrderDish" xml:space="preserve">
+    <value>Đặt món</value>
+  </data>
+  <data name="Ui.OrderOnlineToReceiveConfirmationAndEarnMemberPoints" xml:space="preserve">
+    <value>Đặt món trực tuyến để nhận xác nhận ngay và tích điểm thành viên. Mọi đánh giá sẽ được duyệt trong vòng 24 giờ làm việc.</value>
+  </data>
+  <data name="Ui.OrderPromotion" xml:space="preserve">
+    <value>Khuyến mãi đơn hàng</value>
+  </data>
+  <data name="Ui.OrderPromotionDiscount" xml:space="preserve">
+    <value>Giảm khuyến mãi đơn</value>
+  </data>
+  <data name="Ui.OrderReference" xml:space="preserve">
+    <value>Mã đơn hàng</value>
+  </data>
+  <data name="Ui.OrderStatus" xml:space="preserve">
+    <value>Trạng thái đơn hàng</value>
+  </data>
+  <data name="Ui.OrdersForThisReservation" xml:space="preserve">
+    <value>Các đơn hàng trong đặt bàn</value>
+  </data>
+  <data name="Ui.OriginalCurrentAccountingMethod" xml:space="preserve">
+    <value>Gốc / kế toán hiện tại</value>
+  </data>
+  <data name="Ui.OriginalGoodsTotalBeforePromotions" xml:space="preserve">
+    <value>Tổng giá gốc trước khuyến mãi</value>
+  </data>
+  <data name="Ui.OriginalPriceSnapshot" xml:space="preserve">
+    <value>Giá gốc snapshot</value>
+  </data>
+  <data name="Ui.OriginalReturnURLEnterOnlyHere" xml:space="preserve">
+    <value>URL Return gốc (chỉ nhập tại đây)</value>
+  </data>
+  <data name="Ui.OurRestaurants" xml:space="preserve">
+    <value>Hệ thống nhà hàng</value>
+  </data>
+  <data name="Ui.OurStory" xml:space="preserve">
+    <value>Câu chuyện của chúng tôi</value>
+  </data>
+  <data name="Ui.OurTeamIsHereToHelpYouPersonaliseYour" xml:space="preserve">
+    <value>Đội ngũ tư vấn và phục vụ luôn sẵn sàng giúp bạn cá nhân hóa từng trải nghiệm.</value>
+  </data>
+  <data name="Ui.OurValues" xml:space="preserve">
+    <value>Giá trị cốt lõi</value>
+  </data>
+  <data name="Ui.PNGJPGUpTo2MB" xml:space="preserve">
+    <value>PNG/JPG ≤ 2MB</value>
+  </data>
+  <data name="Ui.Password" xml:space="preserve">
+    <value>Mật khẩu</value>
+  </data>
+  <data name="Ui.PauseBannerRotation" xml:space="preserve">
+    <value>Tạm dừng chuyển banner</value>
+  </data>
+  <data name="Ui.PayAtTheRestaurant" xml:space="preserve">
+    <value>Thanh toán trực tiếp</value>
+  </data>
+  <data name="Ui.PayAtTheRestaurant2" xml:space="preserve">
+    <value>Thanh toán tại nhà hàng</value>
+  </data>
+  <data name="Ui.PayCheckResult" xml:space="preserve">
+    <value>Thanh toán / kiểm tra kết quả</value>
+  </data>
+  <data name="Ui.PayTheEntireOrderTheAmountCannotBeChanged" xml:space="preserve">
+    <value>Thanh toán toàn bộ Order. Không thể sửa số tiền hoặc tự chia nhỏ. Chỉ hoàn tất khi máy chủ xác minh bằng chứng thanh toán hợp lệ từ cổng thanh toán.</value>
+  </data>
+  <data name="Ui.PayableAfterPoints" xml:space="preserve">
+    <value>Phải thanh toán sau điểm</value>
+  </data>
+  <data name="Ui.Payment" xml:space="preserve">
+    <value>Thanh toán</value>
+  </data>
+  <data name="Ui.Payment2" xml:space="preserve">
+    <value>Thanh toán:</value>
+  </data>
+  <data name="Ui.PaymentHasBeenVerified" xml:space="preserve">
+    <value>Thanh toán đã được xác minh.</value>
+  </data>
+  <data name="Ui.PaymentMethod" xml:space="preserve">
+    <value>Phương thức thanh toán</value>
+  </data>
+  <data name="Ui.PaymentStatusIsNotYetVerifiedFurtherPaymentIs" xml:space="preserve">
+    <value>Chưa xác minh được trạng thái thanh toán. Đơn tạm khóa thanh toán để tránh thu trùng.</value>
+  </data>
+  <data name="Ui.PendingOrUnderReviewDoNotPayAgainCompletion" xml:space="preserve">
+    <value>Pending hoặc cần đối soát: không thanh toán lại. Chỉ hoàn tất khi máy chủ xác minh bằng chứng thanh toán hợp lệ.</value>
+  </data>
+  <data name="Ui.PersonalInformation" xml:space="preserve">
+    <value>Thông tin cá nhân</value>
+  </data>
+  <data name="Ui.PersonalService" xml:space="preserve">
+    <value>Dịch vụ đồng hành</value>
+  </data>
+  <data name="Ui.Phone" xml:space="preserve">
+    <value>Điện thoại</value>
+  </data>
+  <data name="Ui.PhoneNumber" xml:space="preserve">
+    <value>Số điện thoại</value>
+  </data>
+  <data name="Ui.PhoneNumber2" xml:space="preserve">
+    <value>Số điện thoại *</value>
+  </data>
+  <data name="Ui.PlaceANewOrder" xml:space="preserve">
+    <value>Đặt món mới</value>
+  </data>
+  <data name="Ui.PlaceReservationContinueWithSelectedMethod" xml:space="preserve">
+    <value>Đặt bàn · tiếp tục với phương thức đã chọn</value>
+  </data>
+  <data name="Ui.Please" xml:space="preserve">
+    <value>Vui lòng</value>
+  </data>
+  <data name="Ui.PleaseChooseAnotherBranchOrExploreIndividualDishes" xml:space="preserve">
+    <value>Vui lòng chọn chi nhánh khác hoặc xem các món trong thực đơn.</value>
+  </data>
+  <data name="Ui.PleaseChooseDineInOrReturnLater" xml:space="preserve">
+    <value>Vui lòng chọn ăn tại nhà hàng hoặc quay lại sau.</value>
+  </data>
+  <data name="Ui.PointsDiscountAlreadyRedeemed" xml:space="preserve">
+    <value>Giảm điểm đã ghi nhận sử dụng</value>
+  </data>
+  <data name="Ui.PointsHaveAlreadyBeenRecordedInTheLedgerDo" xml:space="preserve">
+    <value>Điểm đã được chốt trong lịch sử Ledger. Không sửa snapshot hoặc chuyển sang thu tiền mặt/chuyển khoản khi chưa có quy trình xử lý tương ứng.</value>
+  </data>
+  <data name="Ui.PointsRedemption" xml:space="preserve">
+    <value>Đổi điểm</value>
+  </data>
+  <data name="Ui.PointsToRedeem" xml:space="preserve">
+    <value>Điểm muốn sử dụng</value>
+  </data>
+  <data name="Ui.PreparingServerSideVerification" xml:space="preserve">
+    <value>Đang chuẩn bị xác minh tại máy chủ.</value>
+  </data>
+  <data name="Ui.PreparingToRedirectToThePaymentGatewayDoNot" xml:space="preserve">
+    <value>Đang chuẩn bị chuyển cổng thanh toán. Không gửi lại yêu cầu…</value>
+  </data>
+  <data name="Ui.PreviousBanner" xml:space="preserve">
+    <value>Banner trước</value>
+  </data>
+  <data name="Ui.PreviousPage" xml:space="preserve">
+    <value>Trang trước</value>
+  </data>
+  <data name="Ui.PriceInCart" xml:space="preserve">
+    <value>Giá trong giỏ</value>
+  </data>
+  <data name="Ui.PricesAndAvailabilityAreRecheckedByTheServerWhen" xml:space="preserve">
+    <value>Giá và khả dụng được kiểm tra lại trên máy chủ khi tính phí và đặt đơn.</value>
+  </data>
+  <data name="Ui.PricesIncludeTableServiceDisplayedDiscountsApplyToOnline" xml:space="preserve">
+    <value>Giá đã gồm phí phục vụ tại bàn. Giảm giá hiển thị áp dụng cho khách đặt online.</value>
+  </data>
+  <data name="Ui.ProcessingPleaseDoNotSubmitAgain" xml:space="preserve">
+    <value>Đang xử lý, vui lòng không gửi lại yêu cầu…</value>
+  </data>
+  <data name="Ui.Promotion" xml:space="preserve">
+    <value>Khuyến mãi</value>
+  </data>
+  <data name="Ui.PromotionBranch" xml:space="preserve">
+    <value>Chi nhánh nhận ưu đãi</value>
+  </data>
+  <data name="Ui.PromotionCode" xml:space="preserve">
+    <value>Mã khuyến mãi</value>
+  </data>
+  <data name="Ui.PromotionsAreLockedOnceTheOrderIsPaidVoided" xml:space="preserve">
+    <value>Khuyến mãi được khóa khi đơn đã thanh toán, đã Void, đặt bàn đã kết thúc hoặc giao dịch đang chờ xử lý.</value>
+  </data>
+  <data name="Ui.Quantity" xml:space="preserve">
+    <value>Số lượng</value>
+  </data>
+  <data name="Ui.QuickAssistance" xml:space="preserve">
+    <value>Tư vấn nhanh</value>
+  </data>
+  <data name="Ui.QuickContact" xml:space="preserve">
+    <value>Liên hệ nhanh</value>
+  </data>
+  <data name="Ui.QuickRegistrationIn60Seconds" xml:space="preserve">
+    <value>Đăng ký nhanh trong 60 giây</value>
+  </data>
+  <data name="Ui.RESERVATIONDETAILS" xml:space="preserve">
+    <value>THÔNG TIN ĐẶT BÀN</value>
+  </data>
+  <data name="Ui.RESERVATIONREQUESTRECEIVED" xml:space="preserve">
+    <value>ĐÃ GHI NHẬN YÊU CẦU ĐẶT BÀN</value>
+  </data>
+  <data name="Ui.Rating15" xml:space="preserve">
+    <value>Điểm hài lòng (1-5)</value>
+  </data>
+  <data name="Ui.Reason" xml:space="preserve">
+    <value>Lý do</value>
+  </data>
+  <data name="Ui.ReceiptCollectedAwaitingApplicationReview" xml:space="preserve">
+    <value>Biên nhận đã thu, chờ áp dụng/đối soát</value>
+  </data>
+  <data name="Ui.ReceiptHistory" xml:space="preserve">
+    <value>Lịch sử từng khoản thu</value>
+  </data>
+  <data name="Ui.ReceiptHistorySIMULATION" xml:space="preserve">
+    <value>Lịch sử từng khoản thu · MÔ PHỎNG</value>
+  </data>
+  <data name="Ui.ReceivePersonalisedOffersAndGifts" xml:space="preserve">
+    <value>Nhận ưu đãi và quà tặng cá nhân hóa</value>
+  </data>
+  <data name="Ui.RecentActivity" xml:space="preserve">
+    <value>Hoạt động gần đây</value>
+  </data>
+  <data name="Ui.Recipient" xml:space="preserve">
+    <value>Người nhận</value>
+  </data>
+  <data name="Ui.RecipientName" xml:space="preserve">
+    <value>Tên người nhận</value>
+  </data>
+  <data name="Ui.RecordedPayment" xml:space="preserve">
+    <value>Tiền ghi nhận thanh toán</value>
+  </data>
+  <data name="Ui.RecoverSandboxDemoReturnResult" xml:space="preserve">
+    <value>Khôi phục kết quả Return SandboxDemo</value>
+  </data>
+  <data name="Ui.Reference" xml:space="preserve">
+    <value>Mã tham chiếu</value>
+  </data>
+  <data name="Ui.RefinedFlavours" xml:space="preserve">
+    <value>Hương vị tinh tế.</value>
+  </data>
+  <data name="Ui.RefreshStatus" xml:space="preserve">
+    <value>Tải lại trạng thái</value>
+  </data>
+  <data name="Ui.Refund" xml:space="preserve">
+    <value>Hoàn tiền:</value>
+  </data>
+  <data name="Ui.Register" xml:space="preserve">
+    <value>Đăng ký thành viên</value>
+  </data>
+  <data name="Ui.Register2" xml:space="preserve">
+    <value>Đăng ký</value>
+  </data>
+  <data name="Ui.RegisterNow" xml:space="preserve">
+    <value>Đăng ký ngay</value>
+  </data>
+  <data name="Ui.RemainingAmountDue" xml:space="preserve">
+    <value>Còn phải thu</value>
+  </data>
+  <data name="Ui.RemoveCode" xml:space="preserve">
+    <value>Gỡ mã</value>
+  </data>
+  <data name="Ui.RemoveItem" xml:space="preserve">
+    <value>Xóa món</value>
+  </data>
+  <data name="Ui.RemoveTheCodeFromYourCartToContinueWithout" xml:space="preserve">
+    <value>Bỏ mã khỏi giỏ hàng để tiếp tục không dùng khuyến mãi</value>
+  </data>
+  <data name="Ui.ReopenURL" xml:space="preserve">
+    <value>Mở lại URL</value>
+  </data>
+  <data name="Ui.RequestReference" xml:space="preserve">
+    <value>Mã yêu cầu</value>
+  </data>
+  <data name="Ui.RequestedAmountNotASuccessfulReceipt" xml:space="preserve">
+    <value>Số tiền yêu cầu, chưa phải khoản thu thành công.</value>
+  </data>
+  <data name="Ui.RequestedTransactionAmount" xml:space="preserve">
+    <value>Số tiền yêu cầu giao dịch</value>
+  </data>
+  <data name="Ui.ReservationAndOrderHistory" xml:space="preserve">
+    <value>Lịch sử đặt bàn và món ăn</value>
+  </data>
+  <data name="Ui.ReservationDetailsLabel" xml:space="preserve">
+    <value>Thông tin đặt bàn</value>
+  </data>
+  <data name="Ui.ReservationHistory" xml:space="preserve">
+    <value>Lịch sử đặt bàn</value>
+  </data>
+  <data name="Ui.ReservationPayment" xml:space="preserve">
+    <value>Thanh toán đơn đặt bàn</value>
+  </data>
+  <data name="Ui.ReservationPlacedSuccessfully" xml:space="preserve">
+    <value>Đặt bàn thành công!</value>
+  </data>
+  <data name="Ui.ReserveATableAndEnjoyYourFavouriteDishesWith" xml:space="preserve">
+    <value>Đặt bàn tại nhà hàng chúng tôi để thưởng thức những món ăn ngon nhất.</value>
+  </data>
+  <data name="Ui.ReserveATableAndMakeTimeForEachOther" xml:space="preserve">
+    <value>Đặt bàn, dành thời gian cho nhau.</value>
+  </data>
+  <data name="Ui.ReserveATableOnlyWithoutOrderingDishesKeepItems" xml:space="preserve">
+    <value>Chỉ đặt bàn, chưa đặt món (giữ món trong giỏ hàng)</value>
+  </data>
+  <data name="Ui.Reset" xml:space="preserve">
+    <value>Đặt lại</value>
+  </data>
+  <data name="Ui.ResponseWithin24Hours" xml:space="preserve">
+    <value>Phản hồi trong 24h</value>
+  </data>
+  <data name="Ui.RestaurantDiningSpace" xml:space="preserve">
+    <value>Không gian thưởng thức ẩm thực tại nhà hàng</value>
+  </data>
+  <data name="Ui.RestaurantOffersAndInformation" xml:space="preserve">
+    <value>Ưu đãi và thông tin nhà hàng</value>
+  </data>
+  <data name="Ui.ReviewYourBookingAndPayment" xml:space="preserve">
+    <value>Chốt thanh toán &amp; sẵn sàng dùng bữa</value>
+  </data>
+  <data name="Ui.ReviewYourItemsAddressAndTotalChooseCODOr" xml:space="preserve">
+    <value>Kiểm tra món, địa chỉ và tổng tiền trước khi đặt. Chọn COD hoặc VNPAY.</value>
+  </data>
+  <data name="Ui.ReviewYourReservationDishesAndPaymentMethodBeforeContinuing" xml:space="preserve">
+    <value>Kiểm tra lại thông tin đặt bàn, thực đơn và chọn phương thức thanh toán phù hợp. Mọi chi tiết đều được bảo mật tuyệt đối.</value>
+  </data>
+  <data name="Ui.ReviewsAreModeratedToMaintainOurCommunityStandards" xml:space="preserve">
+    <value>Đánh giá sẽ được duyệt để đảm bảo tiêu chuẩn cộng đồng.</value>
+  </data>
+  <data name="Ui.SEEYOUATKD" xml:space="preserve">
+    <value>HẸN BẠN TẠI KD</value>
+  </data>
+  <data name="Ui.SEPARATEORDER" xml:space="preserve">
+    <value>ORDER RIÊNG BIỆT</value>
+  </data>
+  <data name="Ui.SUGGESTIONSFORYOURTASTE" xml:space="preserve">
+    <value>GỢI Ý THEO KHẨU VỊ CỦA BẠN</value>
+  </data>
+  <data name="Ui.SandboxDemoIsEnabledTheServerMayAlsoVerifyA" xml:space="preserve">
+    <value>SandboxDemo đang bật: máy chủ cũng có thể xác minh Return có chữ ký VNPAY hợp lệ. Đây là bằng chứng Sandbox Return riêng, không phải IPN.</value>
+  </data>
+  <data name="Ui.SaveChanges" xml:space="preserve">
+    <value>Lưu thay đổi</value>
+  </data>
+  <data name="Ui.ScheduledDelivery" xml:space="preserve">
+    <value>Giao theo lịch</value>
+  </data>
+  <data name="Ui.Search" xml:space="preserve">
+    <value>Tìm kiếm</value>
+  </data>
+  <data name="Ui.SeasonalIngredientsCheckedDailyToPreserveTheirFlavour" xml:space="preserve">
+    <value>Sử dụng nguồn thực phẩm theo mùa, được kiểm định mỗi ngày để giữ trọn hương vị.</value>
+  </data>
+  <data name="Ui.SelectABranch" xml:space="preserve">
+    <value>Chọn chi nhánh</value>
+  </data>
+  <data name="Ui.SelectAPromotion" xml:space="preserve">
+    <value>Chọn khuyến mãi</value>
+  </data>
+  <data name="Ui.SelectBranch" xml:space="preserve">
+    <value>-- Chọn cơ sở --</value>
+  </data>
+  <data name="Ui.SelectRestaurant" xml:space="preserve">
+    <value>Chọn nhà hàng *</value>
+  </data>
+  <data name="Ui.SelectedCode" xml:space="preserve">
+    <value>Mã đã chọn:</value>
+  </data>
+  <data name="Ui.SelectedDishes" xml:space="preserve">
+    <value>Thực đơn đã chọn</value>
+  </data>
+  <data name="Ui.SelectedIngredients" xml:space="preserve">
+    <value>Nguyên liệu tuyển chọn</value>
+  </data>
+  <data name="Ui.SelectedItems" xml:space="preserve">
+    <value>Danh sách món đã chọn</value>
+  </data>
+  <data name="Ui.SellingPrice" xml:space="preserve">
+    <value>Giá bán</value>
+  </data>
+  <data name="Ui.SellingPriceSnapshot" xml:space="preserve">
+    <value>Giá bán snapshot</value>
+  </data>
+  <data name="Ui.Send" xml:space="preserve">
+    <value>Gửi</value>
+  </data>
+  <data name="Ui.SendARequest" xml:space="preserve">
+    <value>Gửi yêu cầu</value>
+  </data>
+  <data name="Ui.SendMessage" xml:space="preserve">
+    <value>Gửi liên hệ</value>
+  </data>
+  <data name="Ui.SendUsAMessageForReservationSupportFeedbackOr" xml:space="preserve">
+    <value>Hãy gửi tin nhắn nếu bạn cần hỗ trợ đặt bàn, đóng góp ý kiến hay muốn hợp tác cùng KD Restaurant.</value>
+  </data>
+  <data name="Ui.ServiceType" xml:space="preserve">
+    <value>Hình thức phục vụ</value>
+  </data>
+  <data name="Ui.ServiceType2" xml:space="preserve">
+    <value>Hình thức</value>
+  </data>
+  <data name="Ui.ShareYourExperience" xml:space="preserve">
+    <value>Chia sẻ trải nghiệm</value>
+  </data>
+  <data name="Ui.ShowingUpTo100RecentOrders" xml:space="preserve">
+    <value>Hiển thị tối đa 100 đơn gần nhất.</value>
+  </data>
+  <data name="Ui.SignIn" xml:space="preserve">
+    <value>Đăng nhập</value>
+  </data>
+  <data name="Ui.SignIn2" xml:space="preserve">
+    <value>đăng nhập</value>
+  </data>
+  <data name="Ui.SignInAndVisit" xml:space="preserve">
+    <value>Đăng nhập và truy cập</value>
+  </data>
+  <data name="Ui.SignInNow" xml:space="preserve">
+    <value>Đăng nhập ngay</value>
+  </data>
+  <data name="Ui.SignInWithTheAccountThatOwnsThisOrder" xml:space="preserve">
+    <value>Đăng nhập tài khoản sở hữu đơn hàng để xem kết quả. Khách quét QR tại quầy vui lòng nhờ nhân viên kiểm tra.</value>
+  </data>
+  <data name="Ui.SignOut" xml:space="preserve">
+    <value>Đăng xuất</value>
+  </data>
+  <data name="Ui.SkipNavigation" xml:space="preserve">
+    <value>Bỏ qua điều hướng</value>
+  </data>
+  <data name="Ui.StaffMemberTime" xml:space="preserve">
+    <value>Nhân viên / thời điểm</value>
+  </data>
+  <data name="Ui.StaffWillContactYouWithin15MinutesAfterYour" xml:space="preserve">
+    <value>Nhân viên sẽ liên hệ xác nhận trong vòng 15 phút sau khi gửi yêu cầu.</value>
+  </data>
+  <data name="Ui.StartANewConversation" xml:space="preserve">
+    <value>Tạo hội thoại mới</value>
+  </data>
+  <data name="Ui.Status" xml:space="preserve">
+    <value>Trạng thái</value>
+  </data>
+  <data name="Ui.SubmitReview" xml:space="preserve">
+    <value>Gửi đánh giá</value>
+  </data>
+  <data name="Ui.Subtotal" xml:space="preserve">
+    <value>Tạm tính</value>
+  </data>
+  <data name="Ui.Suggested" xml:space="preserve">
+    <value>Đề xuất</value>
+  </data>
+  <data name="Ui.SuggestionsJustForYou" xml:space="preserve">
+    <value>Gợi ý riêng cho bạn</value>
+  </data>
+  <data name="Ui.SwitchLightOrDarkTheme" xml:space="preserve">
+    <value>Chuyển giao diện sáng hoặc tối</value>
+  </data>
+  <data name="Ui.THEKDRESTAURANTSTORY" xml:space="preserve">
+    <value>CÂU CHUYỆN KD RESTAURANT</value>
+  </data>
+  <data name="Ui.TableReservationOnlyNoDishesOrderedNoPaymentRequest" xml:space="preserve">
+    <value>Chỉ đặt bàn, chưa đặt món. Chưa phát sinh yêu cầu thanh toán.</value>
+  </data>
+  <data name="Ui.TellOurGeminiAIAssistantYourBudgetGroupSize" xml:space="preserve">
+    <value>Trò chuyện với trợ lý Gemini AI về ngân sách, số người hay khẩu vị. Khám phá món ăn, Combo và chuẩn bị đặt bàn hoặc giao hàng qua checkout.</value>
+  </data>
+  <data name="Ui.TheArtOfDiningWeather" xml:space="preserve">
+    <value>The Art of Dining · Thời tiết:</value>
+  </data>
+  <data name="Ui.TheBannerImageCouldNotBeLoaded" xml:space="preserve">
+    <value>Ảnh banner tạm thời không tải được.</value>
+  </data>
+  <data name="Ui.TheComboPriceIncludesTheComponentsListedBelow" xml:space="preserve">
+    <value>Giá Combo đã bao gồm các món thành phần bên dưới.</value>
+  </data>
+  <data name="Ui.TheMenuIsBeingUpdatedPleaseCheckBackSoon" xml:space="preserve">
+    <value>Thực đơn đang được cập nhật. Bạn vui lòng quay lại sau.</value>
+  </data>
+  <data name="Ui.TheOrderHasBeenFullyPaid" xml:space="preserve">
+    <value>Đơn hàng đã thanh toán toàn bộ.</value>
+  </data>
+  <data name="Ui.TheOrderPaymentTotalRequiresASeparateReview" xml:space="preserve">
+    <value>Tổng thanh toán đơn hàng đang cần được kiểm tra riêng.</value>
+  </data>
+  <data name="Ui.ThePaymentOutcomeCouldNotBeCheckedViewYour" xml:space="preserve">
+    <value>Chưa kiểm tra được kết quả thanh toán. Vui lòng xem đặt bàn của bạn hoặc liên hệ nhà hàng, không thanh toán lại.</value>
+  </data>
+  <data name="Ui.TheResultIsUpdatedAfterTheServerVerifiesIt" xml:space="preserve">
+    <value>Kết quả được cập nhật sau khi máy chủ xác minh với cổng thanh toán. Vui lòng giữ mã đặt bàn để nhà hàng hỗ trợ khi cần.</value>
+  </data>
+  <data name="Ui.ThereAreNoActiveBannersToDisplay" xml:space="preserve">
+    <value>Hiện chưa có banner đang hiển thị.</value>
+  </data>
+  <data name="Ui.ThereAreNoAvailableBranchesToDisplay" xml:space="preserve">
+    <value>Hiện chưa có chi nhánh khả dụng để hiển thị.</value>
+  </data>
+  <data name="Ui.ThereAreNoDishesToDisplay" xml:space="preserve">
+    <value>Hiện chưa có món ăn nào trong danh sách.</value>
+  </data>
+  <data name="Ui.ThereAreNoEligibleOffersForThisOrderAnd" xml:space="preserve">
+    <value>Hiện chưa có chương trình đủ điều kiện cho đơn và chi nhánh này.</value>
+  </data>
+  <data name="Ui.ThereAreNoFeaturedDishesToDisplay" xml:space="preserve">
+    <value>Hiện chưa có món ăn nổi bật nào để hiển thị.</value>
+  </data>
+  <data name="Ui.ThereAreNoPublicOffersRunningAtTheMoment" xml:space="preserve">
+    <value>Hiện chưa có chương trình công khai đang diễn ra.</value>
+  </data>
+  <data name="Ui.ThisOrderHasBeenVoided" xml:space="preserve">
+    <value>Đơn đã huỷ (Void).</value>
+  </data>
+  <data name="Ui.ThisQuoteHasExpiredRecalculateToVerifyConditionsAnd" xml:space="preserve">
+    <value>Báo giá đã hết hạn. Bấm tính lại để kiểm tra điều kiện và số tiền mới trước khi thanh toán.</value>
+  </data>
+  <data name="Ui.ThisStepOnlySavesADraftSelectAMethod" xml:space="preserve">
+    <value>Bước này chỉ lưu bản nháp. Chọn phương thức và nhấn Đặt bàn ở bước tiếp theo để gửi yêu cầu.</value>
+  </data>
+  <data name="Ui.ThoughtfulDetailsInEveryMoment" xml:space="preserve">
+    <value>Điểm chạm tinh tế trong từng khoảnh khắc</value>
+  </data>
+  <data name="Ui.Time" xml:space="preserve">
+    <value>Thời gian</value>
+  </data>
+  <data name="Ui.Time2" xml:space="preserve">
+    <value>Giờ</value>
+  </data>
+  <data name="Ui.TimeSlot" xml:space="preserve">
+    <value>Khung giờ *</value>
+  </data>
+  <data name="Ui.TimeTogether" xml:space="preserve">
+    <value>Là thời gian bên nhau.</value>
+  </data>
+  <data name="Ui.TimeUTC7" xml:space="preserve">
+    <value>Thời điểm UTC+7</value>
+  </data>
+  <data name="Ui.ToActivateKDLoyaltyAndUsePointsOnFuture" xml:space="preserve">
+    <value>để kích hoạt KD Loyalty và dùng điểm cho các hóa đơn sau.</value>
+  </data>
+  <data name="Ui.ToApplyACodeYourCartWillBePreserved" xml:space="preserve">
+    <value>để áp dụng mã. Giỏ hàng được giữ nguyên.</value>
+  </data>
+  <data name="Ui.ToUseAPromotionCode" xml:space="preserve">
+    <value>để sử dụng mã khuyến mãi.</value>
+  </data>
+  <data name="Ui.TotalAfterDiscounts" xml:space="preserve">
+    <value>Thành tiền sau ưu đãi</value>
+  </data>
+  <data name="Ui.TotalBudgetVND" xml:space="preserve">
+    <value>Tổng ngân sách (đ)</value>
+  </data>
+  <data name="Ui.TotalCollectedPending" xml:space="preserve">
+    <value>Tổng đã thu / đang chờ</value>
+  </data>
+  <data name="Ui.TotalDue" xml:space="preserve">
+    <value>Tổng phải thu</value>
+  </data>
+  <data name="Ui.TotalObligationAtAgreedSellingPrices" xml:space="preserve">
+    <value>Tổng nghĩa vụ theo giá bán đã chốt:</value>
+  </data>
+  <data name="Ui.TotalPayable" xml:space="preserve">
+    <value>Tổng thanh toán</value>
+  </data>
+  <data name="Ui.TrackDelivery" xml:space="preserve">
+    <value>Theo dõi đơn giao</value>
+  </data>
+  <data name="Ui.TrackDeliveryOrder" xml:space="preserve">
+    <value>Theo dõi đơn giao hàng</value>
+  </data>
+  <data name="Ui.TrackReservationsInRealTime" xml:space="preserve">
+    <value>Theo dõi lịch đặt bàn theo thời gian thực</value>
+  </data>
+  <data name="Ui.TrackStatus" xml:space="preserve">
+    <value>Theo dõi trạng thái</value>
+  </data>
+  <data name="Ui.TryAgainPayAtTheRestaurant" xml:space="preserve">
+    <value>Thử lại / thanh toán tại nhà hàng</value>
+  </data>
+  <data name="Ui.TryAnotherFilterOrCreateANewReservationRequest" xml:space="preserve">
+    <value>Thử bộ lọc khác hoặc tạo yêu cầu đặt bàn mới.</value>
+  </data>
+  <data name="Ui.UnitPrice" xml:space="preserve">
+    <value>Đơn giá</value>
+  </data>
+  <data name="Ui.UpdatePhoto" xml:space="preserve">
+    <value>Cập nhật ảnh</value>
+  </data>
+  <data name="Ui.UpdateYourPasswordToKeepYourAccountSafe" xml:space="preserve">
+    <value>Đổi mật khẩu để tài khoản luôn an toàn</value>
+  </data>
+  <data name="Ui.UseInternetBankingToPayThroughMoMo" xml:space="preserve">
+    <value>Đăng nhập Internet Banking, thanh toán ngay trên cổng MoMo.</value>
+  </data>
+  <data name="Ui.UseMyLocation" xml:space="preserve">
+    <value>Sử dụng vị trí của tôi</value>
+  </data>
+  <data name="Ui.Username" xml:space="preserve">
+    <value>Tên đăng nhập</value>
+  </data>
+  <data name="Ui.VND" xml:space="preserve">
+    <value>đ</value>
+  </data>
+  <data name="Ui.VNDCombo" xml:space="preserve">
+    <value>đ / Combo</value>
+  </data>
+  <data name="Ui.VNPAYOnlinePayment" xml:space="preserve">
+    <value>VNPAY — thanh toán trực tuyến</value>
+  </data>
+  <data name="Ui.VNPAYPayment" xml:space="preserve">
+    <value>Thanh toán VNPAY</value>
+  </data>
+  <data name="Ui.VNPAYPaymentResult" xml:space="preserve">
+    <value>Kết quả thanh toán VNPAY</value>
+  </data>
+  <data name="Ui.VNPAYPaymentStatus" xml:space="preserve">
+    <value>VNPAY · thanh toán / kiểm tra trạng thái</value>
+  </data>
+  <data name="Ui.VNPAYPaymentStatus2" xml:space="preserve">
+    <value>Thanh toán / trạng thái VNPAY</value>
+  </data>
+  <data name="Ui.VNPAYRequestHistoryForThisOrder" xml:space="preserve">
+    <value>Lịch sử yêu cầu VNPAY của Order</value>
+  </data>
+  <data name="Ui.VNPAYRequestReference" xml:space="preserve">
+    <value>Mã yêu cầu VNPAY</value>
+  </data>
+  <data name="Ui.VNPAYTestingModeForThisGraduationProjectThisIs" xml:space="preserve">
+    <value>Chế độ thử nghiệm VNPAY dành cho đồ án, không phải giao dịch thanh toán thương mại.</value>
+  </data>
+  <data name="Ui.VNPAYTransactionReference" xml:space="preserve">
+    <value>Mã giao dịch VNPAY</value>
+  </data>
+  <data name="Ui.VerifiedCollectedAmount" xml:space="preserve">
+    <value>Đã thu xác minh</value>
+  </data>
+  <data name="Ui.VerifiedOrderTotal" xml:space="preserve">
+    <value>Tổng thanh toán đã kiểm tra</value>
+  </data>
+  <data name="Ui.VerifiedReceipt" xml:space="preserve">
+    <value>Khoản thu đã xác minh</value>
+  </data>
+  <data name="Ui.VerifySandboxReturnAgain" xml:space="preserve">
+    <value>Xác minh lại Return Sandbox</value>
+  </data>
+  <data name="Ui.VietnamTime" xml:space="preserve">
+    <value>Giờ Việt Nam</value>
+  </data>
+  <data name="Ui.ViewBranch" xml:space="preserve">
+    <value>Xem chi nhánh</value>
+  </data>
+  <data name="Ui.ViewCart" xml:space="preserve">
+    <value>Xem giỏ hàng</value>
+  </data>
+  <data name="Ui.ViewDetails" xml:space="preserve">
+    <value>Xem chi tiết</value>
+  </data>
+  <data name="Ui.ViewFullMenu" xml:space="preserve">
+    <value>Xem toàn bộ thực đơn →</value>
+  </data>
+  <data name="Ui.ViewMap" xml:space="preserve">
+    <value>Xem bản đồ</value>
+  </data>
+  <data name="Ui.ViewMenu" xml:space="preserve">
+    <value>Xem thực đơn</value>
+  </data>
+  <data name="Ui.ViewOrderStatus" xml:space="preserve">
+    <value>Xem trạng thái đơn hàng</value>
+  </data>
+  <data name="Ui.ViewReservationAndDishes" xml:space="preserve">
+    <value>Xem đặt bàn và món ăn</value>
+  </data>
+  <data name="Ui.ViewReservationDetails" xml:space="preserve">
+    <value>Xem chi tiết đặt bàn</value>
+  </data>
+  <data name="Ui.VisitKD" xml:space="preserve">
+    <value>Ghé thăm KD</value>
+  </data>
+  <data name="Ui.WeAreHereToHelp" xml:space="preserve">
+    <value>Chúng tôi luôn sẵn sàng lắng nghe</value>
+  </data>
+  <data name="Ui.WeatherByOpenMeteo" xml:space="preserve">
+    <value>Thời tiết từ Open-Meteo</value>
+  </data>
+  <data name="Ui.WelcomeBackToKDRestaurant" xml:space="preserve">
+    <value>Chào mừng trở lại với KD Restaurant</value>
+  </data>
+  <data name="Ui.WhenAppliedAtCheckout" xml:space="preserve">
+    <value>khi áp dụng tại checkout.</value>
+  </data>
+  <data name="Ui.WithoutTheOriginalURLKeepPendingAndAskThe" xml:space="preserve">
+    <value>Không còn URL gốc: giữ Pending, nhờ nhà hàng xác minh qua IPN/QueryDR khi được VNPAY hỗ trợ. Không tạo khoản thu mới. Không gửi URL này vào chat, log hoặc báo cáo.</value>
+  </data>
+  <data name="Ui.WriteAReview" xml:space="preserve">
+    <value>Gửi đánh giá của bạn</value>
+  </data>
+  <data name="Ui.YOURACCOUNT" xml:space="preserve">
+    <value>TÀI KHOẢN CỦA BẠN</value>
+  </data>
+  <data name="Ui.YouAlwaysConfirmTheActionAIDoesNotPlace" xml:space="preserve">
+    <value>Bạn luôn là người xác nhận. AI không tự đặt đơn hoặc thanh toán.</value>
+  </data>
+  <data name="Ui.YouHaveNoDeliveryOrdersYet" xml:space="preserve">
+    <value>Bạn chưa có đơn giao hàng.</value>
+  </data>
+  <data name="Ui.YouHaveNotJoinedOurMembershipProgrammeRegisterTo" xml:space="preserve">
+    <value>Bạn chưa tham gia chương trình thành viên. Đăng ký ngay để tích điểm và nhận ưu đãi.</value>
+  </data>
+  <data name="Ui.YouHaveNotOrderedDishesForThisReservationThere" xml:space="preserve">
+    <value>Bạn chưa đặt món trong lần đặt bàn này. Không có hóa đơn hoặc yêu cầu thanh toán.</value>
+  </data>
+  <data name="Ui.YouLove" xml:space="preserve">
+    <value>bạn yêu quý.”</value>
+  </data>
+  <data name="Ui.YouMayAlsoLike" xml:space="preserve">
+    <value>Món ăn gợi ý</value>
+  </data>
+  <data name="Ui.YourAccountDoesNotHavePermissionToViewThis" xml:space="preserve">
+    <value>Tài khoản của bạn không có quyền để truy cập trang này.</value>
+  </data>
+  <data name="Ui.YourCardIsTemporarilyLockedOrYouAreNot" xml:space="preserve">
+    <value>Thẻ đang tạm khóa hoặc bạn chưa đăng nhập.</value>
+  </data>
+  <data name="Ui.YourCart" xml:space="preserve">
+    <value>Giỏ hàng của bạn</value>
+  </data>
+  <data name="Ui.YourCartHasNoItems" xml:space="preserve">
+    <value>Giỏ hàng chưa có món</value>
+  </data>
+  <data name="Ui.YourCartIsEmpty" xml:space="preserve">
+    <value>Giỏ hàng của bạn đang trống.</value>
+  </data>
+  <data name="Ui.YourFavouritesBroughtToYourDoor" xml:space="preserve">
+    <value>Món yêu thích, giao đến nơi bạn.</value>
+  </data>
+  <data name="Ui.YourMessage" xml:space="preserve">
+    <value>Nội dung liên hệ...</value>
+  </data>
+  <data name="Ui.YourNameAndPhoneNumberHaveBeenFilledFrom" xml:space="preserve">
+    <value>Đã điền sẵn họ tên và số điện thoại từ tài khoản của bạn. Bạn có thể chỉnh sửa nếu cần.</value>
+  </data>
+  <data name="Ui.YourQuestion" xml:space="preserve">
+    <value>Câu hỏi tư vấn</value>
+  </data>
+  <data name="Client.PleaseSignInToYourCustomerAccountAgain" xml:space="preserve">
+    <value>Vui lòng đăng nhập lại tài khoản khách hàng.</value>
+  </data>
+  <data name="Client.TheAiFeatureIsUnavailableOrThisConversationDoes" xml:space="preserve">
+    <value>Máy chủ chưa có chức năng AI hoặc hội thoại không thuộc tài khoản này. Nếu vừa cập nhật source, hãy chạy bản build mới.</value>
+  </data>
+  <data name="Client.TheServerReturnedInvalidDataHttp" xml:space="preserve">
+    <value>Máy chủ trả dữ liệu không hợp lệ (HTTP </value>
+  </data>
+  <data name="Client.SendingAdvice" xml:space="preserve">
+    <value>gửi tư vấn</value>
+  </data>
+  <data name="Client.LoadingAiHistoryOptions" xml:space="preserve">
+    <value>tải lịch sử/khởi tạo AI</value>
+  </data>
+  <data name="Client.PleaseCheckTheApplicationVersion" xml:space="preserve">
+    <value>. Vui lòng kiểm tra phiên bản ứng dụng.</value>
+  </data>
+  <data name="Client.TheAssistantReturnedInvalidJsonPleaseReload" xml:space="preserve">
+    <value>Phản hồi JSON của trợ lý chưa hợp lệ. Vui lòng tải lại.</value>
+  </data>
+  <data name="Client.UnableToProcessYourRequest" xml:space="preserve">
+    <value>Không thể xử lý tư vấn.</value>
+  </data>
+  <data name="Client.UnableToConnectToTheApplicationCheckTheWebsite" xml:space="preserve">
+    <value>Không kết nối được ứng dụng. Kiểm tra website đang chạy và kết nối mạng; chưa có thao tác đặt đơn nào được thực hiện.</value>
+  </data>
+  <data name="Client.ChooseOrStartAConversationAskAboutDishesCombos" xml:space="preserve">
+    <value>Chọn hội thoại hoặc tạo mới. Bạn có thể hỏi về món, Combo, khuyến mãi, giờ mở cửa và phí giao.</value>
+  </data>
+  <data name="Client.ConversationHistoryIsInvalid" xml:space="preserve">
+    <value>Dữ liệu lịch sử hội thoại chưa hợp lệ.</value>
+  </data>
+  <data name="Client.ThisConversationHasNoSavedMessagesEnterAQuestion" xml:space="preserve">
+    <value>Hội thoại này chưa có tin nhắn đã lưu. Nhập câu hỏi để bắt đầu; lỗi Gemini trước đây không tạo ra phản hồi thành công.</value>
+  </data>
+  <data name="Client.ReservationCreatedBooking" xml:space="preserve">
+    <value>Đặt bàn thành công · Booking #</value>
+  </data>
+  <data name="Client.Confirmed" xml:space="preserve">
+    <value>Đã xác nhận</value>
+  </data>
+  <data name="Client.ProposalCancelled" xml:space="preserve">
+    <value>Đã hủy đề xuất</value>
+  </data>
+  <data name="Client.ProposalReplaced" xml:space="preserve">
+    <value>Đề xuất đã được thay thế</value>
+  </data>
+  <data name="Client.ThisProposalNoLongerMatchesYourCart" xml:space="preserve">
+    <value>Đề xuất không còn phù hợp giỏ hàng</value>
+  </data>
+  <data name="Client.ProposalExpired" xml:space="preserve">
+    <value>Đề xuất đã hết hạn</value>
+  </data>
+  <data name="Client.CartTotalAfterChanges" xml:space="preserve">
+    <value>Tổng giỏ sau thay đổi: </value>
+  </data>
+  <data name="Client.ViewReservationDetails" xml:space="preserve">
+    <value>Xem chi tiết Booking</value>
+  </data>
+  <data name="Client.ContinueToCheckout" xml:space="preserve">
+    <value>Tiếp tục đến checkout</value>
+  </data>
+  <data name="Client.ConfirmReservationPayAtTheRestaurant" xml:space="preserve">
+    <value>Xác nhận đặt bàn · thanh toán tại nhà hàng</value>
+  </data>
+  <data name="Client.CartProposal" xml:space="preserve">
+    <value>Đề xuất giỏ hàng</value>
+  </data>
+  <data name="Client.PrepareAReservation" xml:space="preserve">
+    <value>Chuẩn bị đặt bàn</value>
+  </data>
+  <data name="Client.PrepareADeliveryOrder" xml:space="preserve">
+    <value>Chuẩn bị giao hàng</value>
+  </data>
+  <data name="Client.Proposal" xml:space="preserve">
+    <value>Đề xuất</value>
+  </data>
+  <data name="Client.Branch" xml:space="preserve">
+    <value>Chi nhánh: </value>
+  </data>
+  <data name="Client.DineIn" xml:space="preserve">
+    <value>Ăn tại nhà hàng</value>
+  </data>
+  <data name="Client.Delivery" xml:space="preserve">
+    <value>Giao hàng</value>
+  </data>
+  <data name="Client.Guests" xml:space="preserve">
+    <value> người</value>
+  </data>
+  <data name="Client.Code" xml:space="preserve">
+    <value>Mã: </value>
+  </data>
+  <data name="Client.FoodSubtotal" xml:space="preserve">
+    <value>Tiền món: </value>
+  </data>
+  <data name="Client.Discount" xml:space="preserve">
+    <value> · Giảm: </value>
+  </data>
+  <data name="Client.DeliveryFee" xml:space="preserve">
+    <value> · Phí giao: </value>
+  </data>
+  <data name="Client.EstimatedTotal" xml:space="preserve">
+    <value> · Tổng dự kiến: </value>
+  </data>
+  <data name="Client.AwaitingConfirmationExpires" xml:space="preserve">
+    <value>Chờ xác nhận · hết hạn </value>
+  </data>
+  <data name="Client.Confirm" xml:space="preserve">
+    <value>Xác nhận</value>
+  </data>
+  <data name="Client.CancelProposal" xml:space="preserve">
+    <value>Hủy đề xuất</value>
+  </data>
+  <data name="Client.ConfirmReservation" xml:space="preserve">
+    <value>Xác nhận đặt bàn</value>
+  </data>
+  <data name="Client.Processing" xml:space="preserve">
+    <value>Đang xử lý…</value>
+  </data>
+  <data name="Client.NoPaymentCollectedAwaitingTheRestaurantSConfirmationTable" xml:space="preserve">
+    <value>. Chưa thu tiền; chờ nhà hàng xác nhận/xếp bàn.</value>
+  </data>
+  <data name="Client.CartDraftUpdatedNoOrderOrPaymentHasBeen" xml:space="preserve">
+    <value>Đã cập nhật giỏ/bản nháp. Chưa tạo đơn hoặc thanh toán.</value>
+  </data>
+  <data name="Client.ProposalStatusUpdated" xml:space="preserve">
+    <value>Đã cập nhật trạng thái đề xuất.</value>
+  </data>
+  <data name="Client.IndividualDish" xml:space="preserve">
+    <value>Món lẻ</value>
+  </data>
+  <data name="Client.NotAvailableForTheSelectedServiceType" xml:space="preserve">
+    <value> · Không phù hợp hình thức đã chọn</value>
+  </data>
+  <data name="Client.ViewOnTheMenu" xml:space="preserve">
+    <value>Xem trên thực đơn</value>
+  </data>
+  <data name="Client.OfferInformation" xml:space="preserve">
+    <value>Ưu đãi tham khảo: </value>
+  </data>
+  <data name="Client.EstimatedDiscount" xml:space="preserve">
+    <value> · giảm dự kiến </value>
+  </data>
+  <data name="Client.CheckoutWillRecheckEligibilityAndUsageLimits" xml:space="preserve">
+    <value> ₫. Checkout kiểm tra lại điều kiện và lượt sử dụng.</value>
+  </data>
+  <data name="Client.ChooseAConversation" xml:space="preserve">
+    <value>Chọn hội thoại</value>
+  </data>
+  <data name="Client.NewConversationQuestionsAreSavedAfterSensitiveInformationIs" xml:space="preserve">
+    <value>Hội thoại mới. Câu hỏi được lưu sau khi che thông tin nhạy cảm.</value>
+  </data>
+  <data name="Client.LoadingHistoryAndOptions" xml:space="preserve">
+    <value>Đang tải lịch sử và tùy chọn…</value>
+  </data>
+  <data name="Client.AiOptionsAreInvalidHistoryIsLoadedSeparately" xml:space="preserve">
+    <value>Dữ liệu tùy chọn AI chưa hợp lệ. Lịch sử vẫn được tải riêng.</value>
+  </data>
+  <data name="Client.NotSelected" xml:space="preserve">
+    <value>Chưa chọn</value>
+  </data>
+  <data name="Client.ChooseOrStartAConversationToBegin" xml:space="preserve">
+    <value>Chọn hội thoại hoặc tạo mới để bắt đầu.</value>
+  </data>
+  <data name="Client.GeminiIsNotConfiguredHistoryIsStillAvailable" xml:space="preserve">
+    <value>Gemini chưa cấu hình; lịch sử vẫn xem được.</value>
+  </data>
+  <data name="Client.UnableToLoadHistory" xml:space="preserve">
+    <value>Không tải được lịch sử: </value>
+  </data>
+  <data name="Client.LoadingConversation" xml:space="preserve">
+    <value>Đang tải hội thoại…</value>
+  </data>
+  <data name="Client.AdviceHistoryLoaded" xml:space="preserve">
+    <value>Đã tải lịch sử tư vấn.</value>
+  </data>
+  <data name="Client.NoAiReplyHasBeenSavedYouCanEnter" xml:space="preserve">
+    <value>Chưa có phản hồi AI đã lưu. Bạn có thể nhập hoặc gửi lại câu hỏi.</value>
+  </data>
+  <data name="Client.ArchiveThisConversation" xml:space="preserve">
+    <value>Lưu trữ hội thoại này?</value>
+  </data>
+  <data name="Client.ConversationArchived" xml:space="preserve">
+    <value>Đã lưu trữ hội thoại.</value>
+  </data>
+  <data name="Client.AiIsPreparingAdvice" xml:space="preserve">
+    <value>AI đang tư vấn…</value>
+  </data>
+  <data name="Client.TheResponseDoesNotMatchThisConversationRequestYour" xml:space="preserve">
+    <value>Phản hồi chưa khớp hội thoại/yêu cầu đang gửi. Câu hỏi vẫn được giữ để tải lại lịch sử.</value>
+  </data>
+  <data name="Client.SavedReplyLoadedTheRequestWasNotProcessedAgain" xml:space="preserve">
+    <value>Đã tải câu trả lời đã lưu; không xử lý lặp.</value>
+  </data>
+  <data name="Client.ProposalsApplyOnlyAfterYouClickConfirmNoOrder" xml:space="preserve">
+    <value>Đề xuất chỉ áp dụng sau khi bạn bấm Xác nhận; chưa tạo đơn hoặc thanh toán.</value>
+  </data>
+  <data name="Client.UnableToReloadHistoryYourQuestionIsStillIn" xml:space="preserve">
+    <value> Chưa tải lại được lịch sử; câu hỏi vẫn ở ô nhập.</value>
+  </data>
+  <data name="Client.ResumeBannerRotation" xml:space="preserve">
+    <value>Tiếp tục chuyển banner</value>
+  </data>
+  <data name="Client.PauseBannerRotation" xml:space="preserve">
+    <value>Tạm dừng chuyển banner</value>
+  </data>
+  <data name="Client.UnableToAddTheDishPleaseReloadOrSign" xml:space="preserve">
+    <value>Không thể thêm món. Vui lòng tải lại trang hoặc đăng nhập.</value>
+  </data>
+  <data name="Client.UnableToAddTheDishOrComboToYour" xml:space="preserve">
+    <value>Không thể thêm món hoặc Combo vào giỏ hàng.</value>
+  </data>
+  <data name="Client.AddedToCart" xml:space="preserve">
+    <value>Đã thêm vào giỏ hàng.</value>
+  </data>
+  <data name="Client.UnableToConnectPleaseTryAgain" xml:space="preserve">
+    <value>Không thể kết nối. Vui lòng thử lại.</value>
+  </data>
+  <data name="Client.Light" xml:space="preserve">
+    <value>sáng</value>
+  </data>
+  <data name="Client.Dark" xml:space="preserve">
+    <value>tối</value>
+  </data>
+  <data name="Client.TheServerIsVerifyingThisPaymentDoNotPay" xml:space="preserve">
+    <value>Đang xác minh tại máy chủ; không thanh toán lại.</value>
+  </data>
+  <data name="Client.BlockedHttp403AccessDeniedCheckYourAccountPermissions" xml:space="preserve">
+    <value>BLOCKED — HTTP 403: yêu cầu bị từ chối. Kiểm tra quyền tài khoản; nếu VNPAY từ chối QueryDR, cần xác minh quyền API và IP máy chủ. Không thanh toán lại.</value>
+  </data>
+  <data name="Client.TheServerHasVerifiedThisReceiptReloadTheOrder" xml:space="preserve">
+    <value>Khoản thu đã được máy chủ xác minh thành công. Tải lại trạng thái Order để kiểm tra tổng đã thu và số tiền còn lại.</value>
+  </data>
+  <data name="Client.ReloadStatus" xml:space="preserve">
+    <value>Tải lại trạng thái</value>
+  </data>
+  <data name="Client.TheResultIsUnverifiedOrYourSessionIsInvalid" xml:space="preserve">
+    <value>Chưa xác minh được kết quả hoặc phiên đăng nhập không hợp lệ. Kiểm tra lại sau, không thanh toán lại.</value>
+  </data>
+  <data name="Client.AreYouSureYouWantToClearYourCart" xml:space="preserve">
+    <value>Bạn có chắc muốn xóa hết giỏ hàng?</value>
+  </data>
+  <data name="Client.YourBrowserDoesNotSupportLocationServices" xml:space="preserve">
+    <value>Trình duyệt của bạn không hỗ trợ định vị.</value>
+  </data>
+  <data name="Client.RequestingLocationPermission" xml:space="preserve">
+    <value>Đang xin quyền truy cập vị trí...</value>
+  </data>
+  <data name="Client.YourLocationWasFound" xml:space="preserve">
+    <value>Đã định vị bạn thành công.</value>
+  </data>
+  <data name="Client.UnableToAccessYourLocation" xml:space="preserve">
+    <value>Không thể truy cập vị trí: </value>
+  </data>
+  <data name="Client.PleaseEnterAnAddressToSearch" xml:space="preserve">
+    <value>Vui lòng nhập địa chỉ muốn tìm.</value>
+  </data>
+  <data name="Client.NoMatchingBranchWasFoundOrItsCoordinatesAre" xml:space="preserve">
+    <value>Không tìm thấy chi nhánh phù hợp hoặc thiếu tọa độ.</value>
+  </data>
+  <data name="Client.UnableToAddToCart" xml:space="preserve">
+    <value>Không thể thêm vào giỏ.</value>
+  </data>
+  <data name="Client.UnableToConnectToTheSystem" xml:space="preserve">
+    <value>Không thể kết nối tới hệ thống.</value>
+  </data>
+  <data name="Client.SubmittedSuccessfullyAwaitingApproval" xml:space="preserve">
+    <value>Gửi thành công, xin chờ phê duyệt.</value>
+  </data>
+  <data name="Client.PleaseCheckYourInformation" xml:space="preserve">
+    <value>Vui lòng kiểm tra lại thông tin.</value>
+  </data>
+  <data name="Client.AnErrorOccurredPleaseTryAgain" xml:space="preserve">
+    <value>Có lỗi xảy ra, vui lòng thử lại.</value>
+  </data>
+  <data name="Client.CartUpdated" xml:space="preserve">
+    <value>Đã cập nhật giỏ món.</value>
+  </data>
+  <data name="Client.UnableToAddTheDishPleaseTryAgain" xml:space="preserve">
+    <value>Không thể thêm món, vui lòng thử lại.</value>
+  </data>
+  <data name="Reservation.RequestSaved" xml:space="preserve">
+    <value>Hệ thống đã ghi nhận yêu cầu đặt bàn. Nhà hàng sẽ tiếp nhận và xác nhận xếp bàn riêng; trang này không phải email/chứng từ xác nhận xếp bàn.</value>
+  </data>
+  <data name="Reservation.Welcome" xml:space="preserve">
+    <value>Hẹn gặp bạn tại {0}</value>
+  </data>
+  <data name="Reservation.Guests" xml:space="preserve">
+    <value>{0} khách</value>
+  </data>
+  <data name="Reservation.Id" xml:space="preserve">
+    <value>Đặt bàn #{0}</value>
+  </data>
+  <data name="Reservation.SeparateOrders" xml:space="preserve">
+    <value>{0} đơn hàng riêng biệt</value>
+  </data>
+  <data name="Reservation.NoTable" xml:space="preserve">
+    <value>Chưa phân bàn</value>
+  </data>
+  <data name="Reservation.Inconsistent" xml:space="preserve">
+    <value>Có liên kết đơn hàng cần nhà hàng đối soát</value>
+  </data>
+  <data name="Reservation.NoDishes" xml:space="preserve">
+    <value>Chưa đặt món</value>
+  </data>
+  <data name="Reservation.Unassigned" xml:space="preserve">
+    <value>Chưa nhận bàn</value>
+  </data>
+  <data name="Reservation.All" xml:space="preserve">
+    <value>Tất cả</value>
+  </data>
+  <data name="Reservation.Ongoing" xml:space="preserve">
+    <value>Đang diễn ra</value>
+  </data>
+  <data name="Reservation.Finished" xml:space="preserve">
+    <value>Đã hoàn thành</value>
+  </data>
+  <data name="Reservation.Cancelled" xml:space="preserve">
+    <value>Đã hủy</value>
+  </data>
+  <data name="Reservation.Awaiting" xml:space="preserve">
+    <value>Chờ xác nhận</value>
+  </data>
+  <data name="Reservation.Reserved" xml:space="preserve">
+    <value>Đã đặt trước</value>
+  </data>
+  <data name="Reservation.Serving" xml:space="preserve">
+    <value>Đang phục vụ</value>
+  </data>
+  <data name="Reservation.Completed" xml:space="preserve">
+    <value>Hoàn thành</value>
+  </data>
+  <data name="Reservation.Confirmed" xml:space="preserve">
+    <value>Đã xác nhận</value>
+  </data>
+  <data name="Reservation.CheckedIn" xml:space="preserve">
+    <value>Đã check-in</value>
+  </data>
+  <data name="Reservation.NoShow" xml:space="preserve">
+    <value>Khách không đến</value>
+  </data>
+  <data name="Booking.DraftLabel" xml:space="preserve">
+    <value>Bản nháp · chưa hoàn tất đặt bàn</value>
+  </data>
+  <data name="Booking.ChooseMethod" xml:space="preserve">
+    <value>Chờ chọn phương thức và đặt bàn</value>
+  </data>
+  <data name="Booking.Reference" xml:space="preserve">
+    <value>Mã đặt bàn #{0}</value>
+  </data>
+  <data name="Booking.Guest" xml:space="preserve">
+    <value>Khách lẻ</value>
+  </data>
+  <data name="Booking.Phone" xml:space="preserve">
+    <value>Điện thoại: {0}</value>
+  </data>
+  <data name="Booking.Guests" xml:space="preserve">
+    <value>Số khách: {0}</value>
+  </data>
+  <data name="Booking.Note" xml:space="preserve">
+    <value>Ghi chú: {0}</value>
+  </data>
+  <data name="Booking.NoFood" xml:space="preserve">
+    <value>Chỉ đặt bàn, chưa đặt món. Chưa tạo Order hoặc khoản thu; thanh toán online chỉ áp dụng khi có món.</value>
+  </data>
+  <data name="Booking.Method" xml:space="preserve">
+    <value>Chọn phương thức thanh toán</value>
+  </data>
+  <data name="Booking.PaymentInfo" xml:space="preserve">
+    <value>Thông tin thanh toán</value>
+  </data>
+  <data name="Booking.MomoUnavailable" xml:space="preserve">
+    <value>MoMo hiện chưa khả dụng cho đơn này. Giao dịch cũ được giữ nguyên; chưa xác minh kết quả thì không thanh toán thêm.</value>
+  </data>
+  <data name="Money.Unknown" xml:space="preserve">
+    <value>Chưa xác định</value>
+  </data>
+  <data name="Money.Unverified" xml:space="preserve">
+    <value>Chưa xác minh</value>
+  </data>
+  <data name="Money.NotRecorded" xml:space="preserve">
+    <value>Chưa ghi nhận</value>
+  </data>
+  <data name="Money.Redeemed" xml:space="preserve">
+    <value>Điểm đã ghi nhận sử dụng</value>
+  </data>
+  <data name="Money.EstimatedRedeem" xml:space="preserve">
+    <value>Giảm điểm dự kiến (chưa trừ)</value>
+  </data>
+  <data name="Money.PointsAvailable" xml:space="preserve">
+    <value>{0} điểm khả dụng</value>
+  </data>
+  <data name="Money.PointValue" xml:space="preserve">
+    <value>1 điểm = {0} đ</value>
+  </data>
+  <data name="Money.EarnRate" xml:space="preserve">
+    <value>Tích 1 điểm / {0} đ</value>
+  </data>
+  <data name="Money.MaxPoints" xml:space="preserve">
+    <value>Tối đa {0} điểm ({1} đ)</value>
+  </data>
+  <data name="Money.Promotion" xml:space="preserve">
+    <value>Khuyến mãi {0}</value>
+  </data>
+  <data name="Money.OrderPromotion" xml:space="preserve">
+    <value>Giảm khuyến mãi đơn {0}</value>
+  </data>
+  <data name="Money.RedeemPoints" xml:space="preserve">
+    <value>Đổi điểm ({0})</value>
+  </data>
+  <data name="Money.Points" xml:space="preserve">
+    <value>{0} điểm</value>
+  </data>
+  <data name="Money.Status" xml:space="preserve">
+    <value>Trạng thái: {0}</value>
+  </data>
+  <data name="Money.Earn" xml:space="preserve">
+    <value>Tích điểm</value>
+  </data>
+  <data name="Money.Redeem" xml:space="preserve">
+    <value>Dùng điểm</value>
+  </data>
+  <data name="Money.Legacy" xml:space="preserve">
+    <value>Không tự sửa dữ liệu lịch sử hoặc thu lại tiền đã có biên nhận.</value>
+  </data>
+  <data name="Money.MomoPending" xml:space="preserve">
+    <value>Giao dịch MoMo chưa xử lý xong. Hãy đối soát; không thanh toán thêm.</value>
+  </data>
+  <data name="Cart.Selected" xml:space="preserve">
+    <value>Đang chọn: {0}</value>
+  </data>
+  <data name="Cart.Count" xml:space="preserve">
+    <value>{0} món</value>
+  </data>
+  <data name="Cart.DishId" xml:space="preserve">
+    <value>Món #{0}</value>
+  </data>
+  <data name="Cart.Apply" xml:space="preserve">
+    <value>Áp dụng / xem ưu đãi</value>
+  </data>
+  <data name="Cart.BranchOffers" xml:space="preserve">
+    <value>Xem ưu đãi chi nhánh</value>
+  </data>
+  <data name="Cart.OfferUnverified" xml:space="preserve">
+    <value>. Chưa xác minh được ưu đãi; tổng trên là tiền món trước khuyến mãi. Chưa thể gửi đơn có mã này.</value>
+  </data>
+  <data name="Cart.OfferLine" xml:space="preserve">
+    <value>{0} · giảm {1} ₫</value>
+  </data>
+  <data name="Combo.Both" xml:space="preserve">
+    <value>Cả hai hình thức</value>
+  </data>
+  <data name="Combo.DineOnly" xml:space="preserve">
+    <value>Chỉ ăn tại nhà hàng</value>
+  </data>
+  <data name="Combo.DeliveryOnly" xml:space="preserve">
+    <value>Chỉ giao hàng</value>
+  </data>
+  <data name="Combo.AllBranches" xml:space="preserve">
+    <value>Toàn chuỗi</value>
+  </data>
+  <data name="Combo.Branches" xml:space="preserve">
+    <value>Áp dụng tại: </value>
+  </data>
+  <data name="Combo.Included" xml:space="preserve">
+    <value>Giá đã bao gồm các món thành phần.</value>
+  </data>
+  <data name="Combo.WholeChain" xml:space="preserve">
+    <value>Áp dụng toàn chuỗi.</value>
+  </data>
+  <data name="Combo.SpecificBranches" xml:space="preserve">
+    <value>Áp dụng tại các chi nhánh được chỉ định; hệ thống kiểm tra lại khi đặt bàn.</value>
+  </data>
+  <data name="Combo.Reduce" xml:space="preserve">
+    <value>Giảm số lượng {0}</value>
+  </data>
+  <data name="Combo.Increase" xml:space="preserve">
+    <value>Tăng số lượng {0}</value>
+  </data>
+  <data name="Delivery.Free" xml:space="preserve">
+    <value>Miễn phí giao</value>
+  </data>
+  <data name="Delivery.Points" xml:space="preserve">
+    <value>Điểm khả dụng: {0}. Phí giao không được giảm bằng mã/điểm, không được tích điểm.</value>
+  </data>
+  <data name="Delivery.Id" xml:space="preserve">
+    <value>Đơn #{0}</value>
+  </data>
+  <data name="Delivery.Paid" xml:space="preserve">
+    <value>Đã thanh toán</value>
+  </data>
+  <data name="Delivery.PaymentUnverified" xml:space="preserve">
+    <value>Chưa xác minh thu tiền</value>
+  </data>
+  <data name="Delivery.PaymentVerified" xml:space="preserve">
+    <value>Đã xác minh thanh toán</value>
+  </data>
+  <data name="Delivery.Complete" xml:space="preserve">
+    <value>Đã giao và đã thanh toán</value>
+  </data>
+  <data name="Delivery.Incomplete" xml:space="preserve">
+    <value>Chưa hoàn thành cả giao hàng và thanh toán</value>
+  </data>
+  <data name="Delivery.NoNote" xml:space="preserve">
+    <value>Không có ghi chú</value>
+  </data>
+  <data name="Delivery.ReceiptUnverified" xml:space="preserve">
+    <value>Chứng từ cần kiểm tra; không thể xác nhận số tiền đã thu.</value>
+  </data>
+  <data name="Delivery.RefundSummary" xml:space="preserve">
+    <value>Đã hoàn thành công: {0} ₫. Đang yêu cầu / cần đối soát: {1} ₫ (chưa tính là đã hoàn). Thực thu sau hoàn: {2} ₫. Giữ nguyên chứng từ gốc.</value>
+  </data>
+  <data name="Delivery.PaymentNote" xml:space="preserve">
+    <value>Phương thức: {0}. Trạng thái giao hàng độc lập với thanh toán. Điểm chỉ ghi nhận khi thanh toán được xác minh; phí giao không tích điểm.</value>
+  </data>
+  <data name="Delivery.New" xml:space="preserve">
+    <value>Chờ tiếp nhận</value>
+  </data>
+  <data name="Delivery.Accepted" xml:space="preserve">
+    <value>Xác nhận</value>
+  </data>
+  <data name="Delivery.Preparing" xml:space="preserve">
+    <value>Chuẩn bị</value>
+  </data>
+  <data name="Delivery.Shipping" xml:space="preserve">
+    <value>Đang giao</value>
+  </data>
+  <data name="Delivery.Delivered" xml:space="preserve">
+    <value>Đã giao</value>
+  </data>
+  <data name="Delivery.Failed" xml:space="preserve">
+    <value>Giao thất bại</value>
+  </data>
+  <data name="Delivery.Cancelled" xml:space="preserve">
+    <value>Đã hủy</value>
+  </data>
+  <data name="Payment.Pending" xml:space="preserve">
+    <value>Đang chờ xác nhận</value>
+  </data>
+  <data name="Payment.Success" xml:space="preserve">
+    <value>Thanh toán thành công</value>
+  </data>
+  <data name="Payment.Failed" xml:space="preserve">
+    <value>Thanh toán thất bại</value>
+  </data>
+  <data name="Payment.Expired" xml:space="preserve">
+    <value>Hết hạn</value>
+  </data>
+  <data name="Payment.NotPaid" xml:space="preserve">
+    <value>Chưa thanh toán</value>
+  </data>
+  <data name="Payment.Partial" xml:space="preserve">
+    <value>Thanh toán một phần</value>
+  </data>
+  <data name="Payment.ReturnTitle" xml:space="preserve">
+    <value>Kết quả VNPAY</value>
+  </data>
+  <data name="Payment.VerifiedReceipt" xml:space="preserve">
+    <value>Khoản thu VNPAY đã được máy chủ xác minh thành công.</value>
+  </data>
+  <data name="Payment.PartialReceipt" xml:space="preserve">
+    <value>Đơn hàng chưa thanh toán toàn bộ; còn {0} đ. Nhân viên tiếp tục thu tại trang quản lý các khoản thanh toán.</value>
+  </data>
+  <data name="Payment.Reviewing" xml:space="preserve">
+    <value>Nhà hàng đang kiểm tra giao dịch. Vui lòng chưa thanh toán thêm.</value>
+  </data>
+  <data name="Payment.RetryEligible" xml:space="preserve">
+    <value>Thanh toán chưa thành công. Bạn có thể thử lại hoặc chọn thanh toán tại nhà hàng khi đơn đủ điều kiện.</value>
+  </data>
+  <data name="Payment.Verifying" xml:space="preserve">
+    <value>Đang xác minh thanh toán. Vui lòng chưa thanh toán lại hoặc đổi phương thức.</value>
+  </data>
+  <data name="Payment.Collected" xml:space="preserve">
+    <value>Số tiền đã thu và xác minh</value>
+  </data>
+  <data name="Payment.Checking" xml:space="preserve">
+    <value>Số tiền giao dịch đang kiểm tra</value>
+  </data>
+  <data name="Payment.NoTransaction" xml:space="preserve">
+    <value>Chưa có mã giao dịch đã ghi nhận</value>
+  </data>
+  <data name="Payment.UnverifiedReceipt" xml:space="preserve">
+    <value>Chưa xác minh thu thành công</value>
+  </data>
+  <data name="Payment.FullyPaid" xml:space="preserve">
+    <value>Đã thanh toán toàn bộ</value>
+  </data>
+  <data name="Payment.NotFullyPaid" xml:space="preserve">
+    <value>Chưa thanh toán toàn bộ</value>
+  </data>
+  <data name="Payment.UnverifiedTotal" xml:space="preserve">
+    <value>Chưa xác minh tổng thanh toán</value>
+  </data>
+  <data name="Payment.BackLedger" xml:space="preserve">
+    <value>Quay lại quản lý thanh toán</value>
+  </data>
+  <data name="Payment.ManageBalance" xml:space="preserve">
+    <value>Quản lý thanh toán · kiểm tra / thu phần còn lại</value>
+  </data>
+  <data name="Payment.OrderTitle" xml:space="preserve">
+    <value>Thanh toán Order #{0}</value>
+  </data>
+  <data name="Ai.Disclaimer" xml:space="preserve">
+    <value>AI chỉ đề xuất; giỏ/bản nháp chỉ thay đổi sau khi bạn xác nhận. Thông tin liên hệ nhập ở checkout, không nhập trong chat. Giá và khả dụng được kiểm tra lại trước khi đặt đơn.</value>
+  </data>
+  <data name="Ai.Prompt.Dishes" xml:space="preserve">
+    <value>Tư vấn món theo ngân sách và số người</value>
+  </data>
+  <data name="Ai.Prompt.Combos" xml:space="preserve">
+    <value>Tư vấn Combo và khuyến mãi</value>
+  </data>
+  <data name="Ai.Prompt.Delivery" xml:space="preserve">
+    <value>Tra cứu phí giao hàng và giờ mở cửa</value>
+  </data>
+  <data name="Theme.Light" xml:space="preserve">
+    <value>Chuyển sang giao diện sáng</value>
+  </data>
+  <data name="Theme.Dark" xml:space="preserve">
+    <value>Chuyển sang giao diện tối</value>
+  </data>
+  <data name="Weather.HoursUpdating" xml:space="preserve">
+    <value>Giờ hoạt động đang cập nhật</value>
+  </data>
+  <data name="Weather.ScheduleUpdating" xml:space="preserve">
+    <value>Lịch mở cửa đang cập nhật</value>
+  </data>
+  <data name="Weather.Open" xml:space="preserve">
+    <value>Đang mở cửa</value>
+  </data>
+  <data name="Weather.Closed" xml:space="preserve">
+    <value>Đã đóng cửa</value>
+  </data>
+  <data name="Weather.Clear" xml:space="preserve">
+    <value>Trời quang</value>
+  </data>
+  <data name="Weather.Cloudy" xml:space="preserve">
+    <value>Có mây</value>
+  </data>
+  <data name="Weather.Fog" xml:space="preserve">
+    <value>Sương mù</value>
+  </data>
+  <data name="Weather.Drizzle" xml:space="preserve">
+    <value>Mưa phùn</value>
+  </data>
+  <data name="Weather.Rain" xml:space="preserve">
+    <value>Có mưa</value>
+  </data>
+  <data name="Weather.Snow" xml:space="preserve">
+    <value>Có tuyết</value>
+  </data>
+  <data name="Weather.Storm" xml:space="preserve">
+    <value>Mưa dông</value>
+  </data>
+  <data name="Weather.Current" xml:space="preserve">
+    <value>Thời tiết hiện tại</value>
+  </data>
+  <data name="Weather.Loading" xml:space="preserve">
+    <value>Đang tải thời tiết</value>
+  </data>
+  <data name="Weather.Source" xml:space="preserve">
+    <value>Thời tiết từ Open-Meteo</value>
+  </data>
+  <data name="Weather.None" xml:space="preserve">
+    <value>Chưa có dữ liệu thời tiết</value>
+  </data>
+  <data name="Weather.Unavailable" xml:space="preserve">
+    <value>Thời tiết tạm thời chưa có dữ liệu</value>
+  </data>
+  <data name="Weather.Cached" xml:space="preserve">
+    <value> · Đã lưu</value>
+  </data>
+  <data name="Weather.Updated" xml:space="preserve">
+    <value>Cập nhật</value>
+  </data>
+  <data name="Weather.Branch" xml:space="preserve">
+    <value>Chi nhánh #{0}</value>
+  </data>
+  <data name="Weather.NoCoordinates" xml:space="preserve">
+    <value>Chi nhánh chưa cấu hình tọa độ thời tiết</value>
+  </data>
+  <data name="Weather.NoService" xml:space="preserve">
+    <value>Thời tiết tạm thời chưa khả dụng.</value>
+  </data>
+  <data name="Weather.Zone" xml:space="preserve">
+    <value>Giờ Việt Nam</value>
+  </data>
+  <data name="Branch.ChangeUnverified" xml:space="preserve">
+    <value>Không thể xác minh đổi chi nhánh. Vui lòng tải lại trang.</value>
+  </data>
+  <data name="Branch.ChangeFailed" xml:space="preserve">
+    <value>Không thể đổi chi nhánh.</value>
+  </data>
+  <data name="Booking.Submitting" xml:space="preserve">
+    <value>Đang gửi yêu cầu. Vui lòng không gửi thêm hoặc mở thanh toán mới.</value>
+  </data>
+  <data name="Promotion.QuoteUntil" xml:space="preserve">
+    <value>Báo giá đến {0} (UTC+7).</value>
+  </data>
+  <data name="Promotion.Requote" xml:space="preserve">
+    <value>Tính lại báo giá</value>
+  </data>
+  <data name="Promotion.Apply" xml:space="preserve">
+    <value>Áp dụng</value>
+  </data>
+  <data name="Promotion.MinEligible" xml:space="preserve">
+    <value>Từ {0}đ tiền món đủ điều kiện</value>
+  </data>
+  <data name="Promotion.MaxDiscount" xml:space="preserve">
+    <value>Tối đa {0}đ</value>
+  </data>
+  <data name="Promotion.Until" xml:space="preserve">
+    <value>Đến {0}</value>
+  </data>
+  <data name="Promotion.Percentage" xml:space="preserve">
+    <value>Giảm {0}%</value>
+  </data>
+  <data name="Promotion.Fixed" xml:space="preserve">
+    <value>Giảm {0}đ</value>
+  </data>
+  <data name="Promotion.Dishes" xml:space="preserve">
+    <value>Món lẻ</value>
+  </data>
+  <data name="Promotion.Combos" xml:space="preserve">
+    <value>Combo</value>
+  </data>
+  <data name="Promotion.Both" xml:space="preserve">
+    <value>Món lẻ &amp; Combo</value>
+  </data>
+  <data name="Menu.New" xml:space="preserve">
+    <value>Món mới</value>
+  </data>
+  <data name="Menu.Reviews" xml:space="preserve">
+    <value>{0} đánh giá</value>
+  </data>
+  <data name="Menu.NoReviews" xml:space="preserve">
+    <value>Chưa có đánh giá</value>
+  </data>
+  <data name="Menu.Portions" xml:space="preserve">
+    <value>{0} suất khả dụng</value>
+  </data>
+  <data name="Menu.Rating" xml:space="preserve">
+    <value>Độ yêu thích: {0}/5 ⭐</value>
+  </data>
+  <data name="Menu.Category" xml:space="preserve">
+    <value>Ẩm thực KD</value>
+  </data>
+  <data name="Footer.BookCart" xml:space="preserve">
+    <value>Đặt bàn &amp; giỏ hàng</value>
+  </data>
+  <data name="Footer.Branches" xml:space="preserve">
+    <value>Xem thông tin từng chi nhánh</value>
+  </data>
+  <data name="About.Tagline" xml:space="preserve">
+    <value>Ẩm thực tinh tế &amp; cá nhân hóa</value>
+  </data>
+  <data name="About.Description" xml:space="preserve">
+    <value>Chúng tôi tự hào mang đến trải nghiệm ẩm thực tinh tế và chu đáo.</value>
+  </data>
+  <data name="Location.Centre" xml:space="preserve">
+    <value>Về trung tâm {0}</value>
+  </data>
+  <data name="Location.Showing" xml:space="preserve">
+    <value>Đang hiển thị trung tâm {0}. Bật định vị để xem chi nhánh gần bạn nhất.</value>
+  </data>
+  <data name="Location.Call" xml:space="preserve">
+    <value>Gọi {0}</value>
+  </data>
+  <data name="Tender.Summary" xml:space="preserve">
+    <value>Phải thu {0} ₫ · đã thu thành công {1} ₫ · còn {2} ₫. Không phải giao dịch ngân hàng thật.</value>
+  </data>
+  <data name="Validation.UserNameRequired" xml:space="preserve">
+    <value>Vui lòng nhập tên đăng nhập</value>
+  </data>
+  <data name="Validation.PasswordRequired" xml:space="preserve">
+    <value>Vui lòng nhập mật khẩu</value>
+  </data>
+  <data name="Validation.ConfirmPasswordRequired" xml:space="preserve">
+    <value>Vui lòng xác nhận mật khẩu</value>
+  </data>
+  <data name="Validation.UserNameLength" xml:space="preserve">
+    <value>Tên đăng nhập tối đa 50 ký tự</value>
+  </data>
+  <data name="Validation.PasswordLength" xml:space="preserve">
+    <value>Mật khẩu dài từ 6-50 ký tự</value>
+  </data>
+  <data name="Validation.PasswordMismatch" xml:space="preserve">
+    <value>Mật khẩu xác nhận không khớp</value>
+  </data>
+  <data name="Validation.LastName" xml:space="preserve">
+    <value>Họ</value>
+  </data>
+  <data name="Validation.FirstName" xml:space="preserve">
+    <value>Tên</value>
+  </data>
+  <data name="Validation.LastNameLength" xml:space="preserve">
+    <value>Họ tối đa 50 ký tự</value>
+  </data>
+  <data name="Validation.FirstNameLength" xml:space="preserve">
+    <value>Tên tối đa 50 ký tự</value>
+  </data>
+  <data name="Validation.PhoneLength" xml:space="preserve">
+    <value>Số điện thoại tối đa 20 ký tự</value>
+  </data>
+  <data name="Validation.RecipientRequired" xml:space="preserve">
+    <value>Nhập tên người nhận.</value>
+  </data>
+  <data name="Validation.RecipientLength" xml:space="preserve">
+    <value>Tên người nhận tối đa 200 ký tự.</value>
+  </data>
+  <data name="Validation.BranchRequired" xml:space="preserve">
+    <value>Chọn chi nhánh giao hàng.</value>
+  </data>
+  <data name="Validation.PhoneRequired" xml:space="preserve">
+    <value>Nhập số điện thoại.</value>
+  </data>
+  <data name="Validation.PhoneInvalid" xml:space="preserve">
+    <value>Số điện thoại không hợp lệ.</value>
+  </data>
+  <data name="Validation.AddressRequired" xml:space="preserve">
+    <value>Nhập địa chỉ giao hàng.</value>
+  </data>
+  <data name="Validation.AddressLength" xml:space="preserve">
+    <value>Địa chỉ tối đa 1000 ký tự.</value>
+  </data>
+  <data name="Validation.NoteLength" xml:space="preserve">
+    <value>Ghi chú tối đa 1000 ký tự.</value>
+  </data>
+  <data name="Validation.PromotionLength" xml:space="preserve">
+    <value>Mã khuyến mãi tối đa 50 ký tự.</value>
+  </data>
+  <data name="Validation.Points" xml:space="preserve">
+    <value>Điểm sử dụng phải là số nguyên không âm.</value>
+  </data>
+  <data name="Validation.NameRequired" xml:space="preserve">
+    <value>Vui lòng nhập họ tên</value>
+  </data>
+  <data name="Validation.NameLength" xml:space="preserve">
+    <value>Họ tên tối đa 150 ký tự</value>
+  </data>
+  <data name="Validation.Phone" xml:space="preserve">
+    <value>Số điện thoại không hợp lệ</value>
+  </data>
+  <data name="Validation.PhoneEnter" xml:space="preserve">
+    <value>Vui lòng nhập số điện thoại</value>
+  </data>
+  <data name="Validation.Email" xml:space="preserve">
+    <value>Email không hợp lệ</value>
+  </data>
+  <data name="Validation.EmailEnter" xml:space="preserve">
+    <value>Vui lòng nhập email</value>
+  </data>
+  <data name="Validation.ContactRequired" xml:space="preserve">
+    <value>Vui lòng nhập nội dung liên hệ</value>
+  </data>
+  <data name="Validation.ContactLength" xml:space="preserve">
+    <value>Nội dung tối đa 1000 ký tự</value>
+  </data>
+  <data name="Validation.BookingTime" xml:space="preserve">
+    <value>Chọn giờ từ 09:00 đến 23:00, phút 00 hoặc 30.</value>
+  </data>
+  <data name="Validation.BookingPast" xml:space="preserve">
+    <value>Không thể đặt bàn trong quá khứ (giờ Việt Nam).</value>
+  </data>
+  <data name="Payment.ContinueSandbox" xml:space="preserve">
+    <value>Tiếp tục thanh toán toàn bộ Order bằng VNPAY Sandbox?</value>
+  </data>
+  <data name="Delivery.PreparingStatus" xml:space="preserve">
+    <value>Đang chuẩn bị</value>
+  </data>
+  <data name="Payment.Review" xml:space="preserve">
+    <value>Cần đối soát</value>
+  </data>
+  <data name="Payment.Verified" xml:space="preserve">
+    <value>Đã xác minh</value>
+  </data>
+  <data name="Payment.VerifiedFailure" xml:space="preserve">
+    <value>Thất bại đã xác minh</value>
+  </data>
+  <data name="Payment.InVerification" xml:space="preserve">
+    <value>Đang xác minh</value>
+  </data>
+  <data name="Refund.Succeeded" xml:space="preserve">
+    <value>Đã hoàn thành công</value>
+  </data>
+  <data name="Refund.Failed" xml:space="preserve">
+    <value>Hoàn thất bại</value>
+  </data>
+  <data name="Refund.Pending" xml:space="preserve">
+    <value>Đang chờ / cần đối soát; chưa tính là đã hoàn</value>
+  </data>
+  <data name="Ai.Unavailable" xml:space="preserve">
+    <value>Trợ lý AI chưa được cấu hình. Bạn vẫn có thể đặt món và giao hàng bình thường.</value>
+  </data>
+  <data name="Ai.Configuration" xml:space="preserve">
+    <value>Cấu hình AI chưa hợp lệ; vui lòng liên hệ quản trị.</value>
+  </data>
+  <data name="Ai.ContextLength" xml:space="preserve">
+    <value>Ngữ cảnh tư vấn đã dài. Hãy tạo hội thoại mới hoặc thu hẹp bộ lọc.</value>
+  </data>
+  <data name="Ai.Quota" xml:space="preserve">
+    <value>Gemini đã hết quota hoặc vượt giới hạn của Google. Vui lòng thử lại sau; lịch sử vẫn xem được.</value>
+  </data>
+  <data name="Ai.Auth" xml:space="preserve">
+    <value>Gemini từ chối quyền truy cập key/project. Liên hệ quản trị; lịch sử vẫn xem được.</value>
+  </data>
+  <data name="Ai.Model" xml:space="preserve">
+    <value>Model Gemini chưa khả dụng cho project/API đang dùng. Liên hệ quản trị.</value>
+  </data>
+  <data name="Ai.Request" xml:space="preserve">
+    <value>Yêu cầu gửi Gemini chưa hợp lệ. Quản trị cần kiểm tra cấu trúc Function Calling; không phải giới hạn gửi chat.</value>
+  </data>
+  <data name="Ai.ProviderUnavailable" xml:space="preserve">
+    <value>Dịch vụ Gemini đang gặp lỗi. Vui lòng thử lại sau; câu hỏi được giữ lại.</value>
+  </data>
+  <data name="Ai.ResponseTooLarge" xml:space="preserve">
+    <value>Phản hồi AI vượt giới hạn an toàn.</value>
+  </data>
+  <data name="Ai.Rephrase" xml:space="preserve">
+    <value>AI chưa có câu trả lời phù hợp. Vui lòng diễn đạt lại câu hỏi.</value>
+  </data>
+  <data name="Ai.NoAnswer" xml:space="preserve">
+    <value>AI chưa có câu trả lời. Vui lòng thử lại.</value>
+  </data>
+  <data name="Ai.TooManySteps" xml:space="preserve">
+    <value>Yêu cầu tư vấn cần quá nhiều bước. Hãy thu hẹp câu hỏi.</value>
+  </data>
+  <data name="Ai.ToolDenied" xml:space="preserve">
+    <value>AI đề nghị công cụ ngoài phạm vi cho phép; không có thao tác nào được thực hiện.</value>
+  </data>
+  <data name="Ai.Timeout" xml:space="preserve">
+    <value>AI phản hồi quá chậm (20 giây). Vui lòng thử lại sau.</value>
+  </data>
+  <data name="Ai.Connection" xml:space="preserve">
+    <value>Không kết nối được Gemini. Kiểm tra kết nối mạng; câu hỏi được giữ lại.</value>
+  </data>
+  <data name="Ai.InvalidResponse" xml:space="preserve">
+    <value>Phản hồi AI chưa hợp lệ. Không có thao tác nghiệp vụ nào được thực hiện.</value>
+  </data>
+  <data name="Ai.ResponseStructure" xml:space="preserve">
+    <value>Cấu trúc phản hồi AI chưa hợp lệ. Vui lòng thử lại sau.</value>
+  </data>
+  <data name="Ai.Incomplete" xml:space="preserve">
+    <value>AI chưa hoàn tất tư vấn.</value>
+  </data>
+  <data name="Ai.Owner" xml:space="preserve">
+    <value>Không tìm thấy hội thoại của bạn hoặc tài khoản không còn quyền truy cập.</value>
+  </data>
+  <data name="Ai.HistoryStorage" xml:space="preserve">
+    <value>Chưa thể lưu/đọc lịch sử AI. Vui lòng tải lại; không có đơn hàng nào được tạo.</value>
+  </data>
+  <data name="Ai.CancelledRequest" xml:space="preserve">
+    <value>Yêu cầu tư vấn đã dừng. Vui lòng thử lại.</value>
+  </data>
+  <data name="Ai.InvalidProposal" xml:space="preserve">
+    <value>Đề xuất không hợp lệ.</value>
+  </data>
+  <data name="Ai.ConfirmRequired" xml:space="preserve">
+    <value>Thiếu thông tin xác nhận.</value>
+  </data>
+  <data name="Ai.InvalidInput" xml:space="preserve">
+    <value>Nội dung tối đa 2.000 ký tự; kiểm tra ngân sách, số người và ngày giờ.</value>
+  </data>
+  <data name="Ai.NotReady" xml:space="preserve">
+    <value>Đề xuất AI chưa sẵn sàng.</value>
+  </data>
+  <data name="Ai.RateLimit" xml:space="preserve">
+    <value>Tối đa {0} lượt gửi chat mỗi phút/tài khoản. Vui lòng chờ.</value>
+  </data>
+  <data name="Ai.SupportCode" xml:space="preserve">
+    <value>Trợ lý gặp lỗi xử lý. Vui lòng thử lại và cung cấp mã hỗ trợ {0} cho quản trị.</value>
+  </data>
+  <data name="Combo.DineWarning" xml:space="preserve">
+    <value>Combo {0} chỉ áp dụng khi ăn tại nhà hàng, không hỗ trợ giao hàng.</value>
+  </data>
+  <data name="Combo.DeliveryWarning" xml:space="preserve">
+    <value>Combo {0} chỉ áp dụng cho đơn giao hàng.</value>
+  </data>
+  <data name="Meta.Description" xml:space="preserve">
+    <value>Khám phá thực đơn, Combo, đặt bàn và giao hàng tại KD Restaurant.</value>
+  </data>
+  <data name="Slider.Go" xml:space="preserve">
+    <value>Đến banner {0}</value>
+  </data>
+  <data name="Slider.Role" xml:space="preserve">
+    <value>băng chuyền</value>
+  </data>
+  <data name="Location.Default" xml:space="preserve">
+    <value>Sử dụng vị trí mặc định: {0}.</value>
+  </data>
+  <data name="Location.ReturnCentre" xml:space="preserve">
+    <value>Quay lại trung tâm thành phố {0}.</value>
+  </data>
+  <data name="Booking.SuccessTitle" xml:space="preserve">
+    <value>Đặt bàn thành công</value>
+  </data>
+  <data name="Delivery.Title" xml:space="preserve">
+    <value>Đơn giao hàng #{0}</value>
+  </data>
+  <data name="Booking.ItemsInProgress" xml:space="preserve">
+    <value>Order chưa có món; không coi là đã thanh toán.</value>
+  </data>
+  <data name="Booking.MomoHistory" xml:space="preserve">
+    <value>Lịch sử giao dịch MoMo ({0})</value>
+  </data>
+  <data name="Booking.CancelHistory" xml:space="preserve">
+    <value>Lịch sử hủy Order #{0}</value>
+  </data>
+  <data name="Booking.Manage" xml:space="preserve">
+    <value>Quản lý Order #{0}</value>
+  </data>
+  <data name="Booking.Invoice" xml:space="preserve">
+    <value>Hóa đơn #{0}</value>
+  </data>
+  <data name="Booking.RedeemStatus" xml:space="preserve">
+    <value>Đổi điểm {0}</value>
+  </data>
+  <data name="Booking.Recorded" xml:space="preserve">
+    <value>đã ghi nhận</value>
+  </data>
+  <data name="Booking.Estimated" xml:space="preserve">
+    <value>dự kiến</value>
+  </data>
+  <data name="Booking.NotChosen" xml:space="preserve">
+    <value>Chưa chọn</value>
+  </data>
+  <data name="Menu.ComboDetail" xml:space="preserve">
+    <value>Xem các món thành phần trong chi tiết Combo.</value>
+  </data>
+  <data name="Menu.ChefDish" xml:space="preserve">
+    <value>Món ăn đặc biệt do bếp trưởng đề xuất cho thực khách sành vị.</value>
+  </data>
+  <data name="Menu.Adding" xml:space="preserve">
+    <value>Đang thêm...</value>
+  </data>
+  <data name="Payment.OriginalReturn" xml:space="preserve">
+    <value>gốc từ lịch sử trình duyệt sau giao dịch, hoặc dán URL đó bên dưới. Chỉ URL có chữ ký VNPAY hợp lệ mới được xét; không tự ghi Paid/Failed và không gọi lại cổng thanh toán.</value>
+  </data>
+  <data name="Payment.DeliveryLabel" xml:space="preserve">
+    <value>· Giao hàng</value>
+  </data>
+  <data name="Payment.BookingReference" xml:space="preserve">
+    <value>/ Đặt bàn #{0}</value>
+  </data>
+  <data name="Refund.Amount" xml:space="preserve">
+    <value>Hoàn {0} ₫</value>
+  </data>
+  <data name="Contact.ChatNow" xml:space="preserve">
+    <value>Chat ngay</value>
+  </data>
+  <data name="Booking.VnpayCancelled" xml:space="preserve">
+    <value>Thanh toán VNPAY chưa thành công. Vui lòng chọn lại phương thức thanh toán và xác nhận.</value>
+  </data>
+  <data name="Booking.VnpayUnverified" xml:space="preserve">
+    <value>Giao dịch VNPAY chưa được xác minh kết quả. Chưa thể thanh toán lại hoặc đổi phương thức.</value>
+  </data>
+  <data name="Category.Main" xml:space="preserve">
+    <value>Món chính</value>
+  </data>
+  <data name="Category.Side" xml:space="preserve">
+    <value>Món phụ</value>
+  </data>
+  <data name="Category.Drinks" xml:space="preserve">
+    <value>Đồ uống</value>
+  </data>
+  <data name="Category.Dessert" xml:space="preserve">
+    <value>Tráng miệng</value>
+  </data>
+  <data name="Field.Branch" xml:space="preserve">
+    <value>chi nhánh</value>
+  </data>
+  <data name="Field.Name" xml:space="preserve">
+    <value>họ tên</value>
+  </data>
+  <data name="Field.Phone" xml:space="preserve">
+    <value>số điện thoại</value>
+  </data>
+  <data name="Field.Email" xml:space="preserve">
+    <value>email</value>
+  </data>
+  <data name="Field.Address" xml:space="preserve">
+    <value>địa chỉ</value>
+  </data>
+  <data name="Field.Date" xml:space="preserve">
+    <value>ngày đặt bàn</value>
+  </data>
+  <data name="Field.Time" xml:space="preserve">
+    <value>giờ đặt bàn</value>
+  </data>
+  <data name="Field.Schedule" xml:space="preserve">
+    <value>lịch giao hàng</value>
+  </data>
+  <data name="Field.Guests" xml:space="preserve">
+    <value>số khách</value>
+  </data>
+  <data name="Field.Payment" xml:space="preserve">
+    <value>phương thức thanh toán</value>
+  </data>
+  <data name="Field.Value" xml:space="preserve">
+    <value>thông tin bắt buộc</value>
+  </data>
+  <data name="Field.UserName" xml:space="preserve">
+    <value>tên đăng nhập</value>
+  </data>
+  <data name="Field.Password" xml:space="preserve">
+    <value>mật khẩu</value>
+  </data>
+  <data name="Field.ConfirmPassword" xml:space="preserve">
+    <value>xác nhận mật khẩu</value>
+  </data>
+  <data name="Field.FirstName" xml:space="preserve">
+    <value>tên</value>
+  </data>
+  <data name="Field.LastName" xml:space="preserve">
+    <value>họ</value>
+  </data>
+  <data name="Validation.RequiredField" xml:space="preserve">
+    <value>Vui lòng nhập {0}.</value>
+  </data>
+  <data name="Validation.SelectField" xml:space="preserve">
+    <value>Vui lòng chọn {0}.</value>
+  </data>
+  <data name="Validation.InvalidField" xml:space="preserve">
+    <value>Vui lòng kiểm tra {0}.</value>
+  </data>
+  <data name="Validation.MinimumField" xml:space="preserve">
+    <value>{0}: giá trị tối thiểu là {1}.</value>
+  </data>
+  <data name="Validation.MaximumField" xml:space="preserve">
+    <value>{0}: giá trị tối đa là {1}.</value>
+  </data>
+  <data name="Validation.LengthField" xml:space="preserve">
+    <value>{0}: tối đa {1} ký tự.</value>
+  </data>
+  <data name="Cart.AddItemLabel" xml:space="preserve">
+    <value>Thêm {0} vào giỏ hàng</value>
+  </data>
+  <data name="Cart.AddComboLabel" xml:space="preserve">
+    <value>Thêm Combo {0} vào giỏ hàng</value>
+  </data>
+  <data name="Delivery.Immediate" xml:space="preserve">
+    <value>Giao ngay</value>
+  </data>
+  <data name="Nav.Contact" xml:space="preserve">
+    <value>Liên hệ</value>
+  </data>
+  <data name="Message.8043f0951778" xml:space="preserve">
+    <value>Vui lòng áp dụng lại mã cho tài khoản đang đăng nhập.</value>
+  </data>
+  <data name="Message.412528b4b238" xml:space="preserve">
+    <value>Vui lòng đăng nhập để sử dụng mã khuyến mãi. Giỏ hàng được giữ nguyên.</value>
+  </data>
+  <data name="Message.59fc1861f534" xml:space="preserve">
+    <value>Đã tính khuyến mãi theo giỏ hàng và chi nhánh đã chọn.</value>
+  </data>
+  <data name="Message.29ed2507e7bf" xml:space="preserve">
+    <value>Combo không còn khả dụng tại chi nhánh đã chọn.</value>
+  </data>
+  <data name="Message.71bfa6161e59" xml:space="preserve">
+    <value>Số lượng phải lớn hơn 0.</value>
+  </data>
+  <data name="Message.4505eda26f70" xml:space="preserve">
+    <value>Món/Combo không khả dụng cho hình thức phục vụ đã chọn.</value>
+  </data>
+  <data name="Message.fd4e28a51066" xml:space="preserve">
+    <value>Số lượng vượt giới hạn lưu trữ.</value>
+  </data>
+  <data name="Message.ce101dc1683d" xml:space="preserve">
+    <value>Đã thêm vào giỏ hàng</value>
+  </data>
+  <data name="Message.629d5fae6ff9" xml:space="preserve">
+    <value>Chi nhánh hiện không nhận đặt bàn.</value>
+  </data>
+  <data name="Message.08d852645583" xml:space="preserve">
+    <value>Có món không còn tồn tại. Vui lòng cập nhật giỏ hàng.</value>
+  </data>
+  <data name="Message.a69b0e3d4e01" xml:space="preserve">
+    <value>Yêu cầu đang xử lý; không thể sửa mã.</value>
+  </data>
+  <data name="Message.ce4e6a3f6eb3" xml:space="preserve">
+    <value>Phiên đặt bàn đã hết hạn. Vui lòng nhập lại thông tin.</value>
+  </data>
+  <data name="Message.5f54514d7624" xml:space="preserve">
+    <value>Nhập tên, số điện thoại và email hợp lệ để hoàn tất đặt bàn.</value>
+  </data>
+  <data name="Message.3954b0cf186c" xml:space="preserve">
+    <value>Vui lòng chọn phương thức thanh toán đang được hỗ trợ.</value>
+  </data>
+  <data name="Message.249a61137c51" xml:space="preserve">
+    <value>Điểm quy đổi chỉ áp dụng cho thanh toán online. Vui lòng nhập lại số điểm.</value>
+  </data>
+  <data name="Message.9e274aaacb75" xml:space="preserve">
+    <value>Yêu cầu trước cần được kiểm tra. Vui lòng liên hệ nhà hàng, không gửi thêm đặt bàn.</value>
+  </data>
+  <data name="Message.12b10b0e341a" xml:space="preserve">
+    <value>Nhập tên, số điện thoại và số khách từ 1 đến 100.</value>
+  </data>
+  <data name="Message.6a63a297779a" xml:space="preserve">
+    <value>Giỏ hàng có món không còn tồn tại. Vui lòng cập nhật giỏ hàng.</value>
+  </data>
+  <data name="Message.74d4888e6fdd" xml:space="preserve">
+    <value>Chi nhánh không hợp lệ.</value>
+  </data>
+  <data name="Message.c0aeca8910f2" xml:space="preserve">
+    <value>Vui lòng nhập email hợp lệ để nhận thông báo đặt bàn.</value>
+  </data>
+  <data name="Message.9e3f0366222e" xml:space="preserve">
+    <value>Vui lòng đăng nhập để sử dụng mã khuyến mãi.</value>
+  </data>
+  <data name="Message.eb3761541331" xml:space="preserve">
+    <value>Số điểm khả dụng đã thay đổi. Vui lòng kiểm tra lại Checkout.</value>
+  </data>
+  <data name="Message.bb432cded9a6" xml:space="preserve">
+    <value>Đặt bàn đã hết khung giờ. Vui lòng liên hệ nhà hàng để xử lý lại lịch hẹn trước khi xác nhận.</value>
+  </data>
+  <data name="Message.d475fbdd64ea" xml:space="preserve">
+    <value>Chưa còn bàn phù hợp trong khoảng sử dụng. Vui lòng chọn giờ khác.</value>
+  </data>
+  <data name="Message.4c74660e2a43" xml:space="preserve">
+    <value>Đã gỡ mã khuyến mãi.</value>
+  </data>
+  <data name="Message.b4e6bfe7ef8c" xml:space="preserve">
+    <value>Đã tính lại và áp dụng khuyến mãi. Vui lòng kiểm tra số tiền trước khi thanh toán.</value>
+  </data>
+  <data name="Message.65dcd51a9e8e" xml:space="preserve">
+    <value>Chưa thể cập nhật khuyến mãi. Vui lòng tải lại để kiểm tra.</value>
+  </data>
+  <data name="Message.c778746dd93c" xml:space="preserve">
+    <value>Không tìm thấy đơn đặt bàn để thanh toán.</value>
+  </data>
+  <data name="Message.578ab7c2ee20" xml:space="preserve">
+    <value>Thông tin thanh toán không hợp lệ.</value>
+  </data>
+  <data name="Message.1ce1f7010529" xml:space="preserve">
+    <value>Vui lòng chọn phương thức thanh toán hợp lệ.</value>
+  </data>
+  <data name="Message.fee09e286602" xml:space="preserve">
+    <value>Chưa thể xác minh yêu cầu thanh toán. Vui lòng kiểm tra lại trạng thái, không gửi thêm giao dịch.</value>
+  </data>
+  <data name="Message.68df19887e3a" xml:space="preserve">
+    <value>MoMo đã ngừng nhận giao dịch mới. Giao dịch cũ vẫn được giữ để đối soát; vui lòng chọn thanh toán tại nhà hàng cho đơn chưa có giao dịch.</value>
+  </data>
+  <data name="Message.9ab64c920e97" xml:space="preserve">
+    <value>Phương thức thanh toán không hợp lệ.</value>
+  </data>
+  <data name="Message.5528d427388c" xml:space="preserve">
+    <value>Chưa xác minh được đặt bàn của đơn.</value>
+  </data>
+  <data name="Message.bdc8fd7a53cb" xml:space="preserve">
+    <value>Giao dịch chưa cho phép đổi phương thức. Vui lòng kiểm tra trạng thái thanh toán hiện có.</value>
+  </data>
+  <data name="Message.75e6efa584da" xml:space="preserve">
+    <value>Có giao dịch chưa rõ kết quả. Không thể chuyển phương thức.</value>
+  </data>
+  <data name="Message.b2cb97ea5a21" xml:space="preserve">
+    <value>Chưa xác minh được thanh toán của đơn. Vui lòng đối soát.</value>
+  </data>
+  <data name="Message.1df0bee567cd" xml:space="preserve">
+    <value>Đơn đã được ghi nhận thanh toán.</value>
+  </data>
+  <data name="Message.242b09804bd2" xml:space="preserve">
+    <value>Đơn đã hoàn tất hoặc đã huỷ, không thể thanh toán.</value>
+  </data>
+  <data name="Message.d037494ee49c" xml:space="preserve">
+    <value>Đơn đang có khoản thu tại quầy; cần xử lý tại lịch sử từng khoản thu, không tạo MoMo thêm.</value>
+  </data>
+  <data name="Message.fbc007c679a4" xml:space="preserve">
+    <value>Sử dụng điểm chỉ áp dụng cho thanh toán online qua MoMo.</value>
+  </data>
+  <data name="Message.23fd7e586311" xml:space="preserve">
+    <value>Chưa đủ bằng chứng để thanh toán. Vui lòng kiểm tra đơn và giao dịch hiện có.</value>
+  </data>
+  <data name="Message.2d1a6c9b3beb" xml:space="preserve">
+    <value>Đang có giao dịch MoMo chờ xác nhận; cần đối soát trước khi đổi phương thức hoặc số tiền.</value>
+  </data>
+  <data name="Message.6f871fdee4e3" xml:space="preserve">
+    <value>Báo giá khuyến mãi đã hết hạn. Vui lòng áp dụng lại.</value>
+  </data>
+  <data name="Message.1adf306c56c0" xml:space="preserve">
+    <value>Đơn chưa có tổng tiền hợp lệ.</value>
+  </data>
+  <data name="Message.db8c1dfcc35c" xml:space="preserve">
+    <value>Điểm thành viên</value>
+  </data>
+  <data name="Message.e6836c236a10" xml:space="preserve">
+    <value>Bạn đã dùng điểm để thanh toán toàn bộ đơn.</value>
+  </data>
+  <data name="Message.3a1b07bf4d25" xml:space="preserve">
+    <value>Số tiền MoMo phải từ 1.000 đến 50.000.000 đồng.</value>
+  </data>
+  <data name="Message.26b22f455844" xml:space="preserve">
+    <value>Đặt bàn thành công! Bạn sẽ thanh toán tại nhà hàng.</value>
+  </data>
+  <data name="Message.f257a865c1dc" xml:space="preserve">
+    <value>Không thể chuẩn bị giao dịch. Vui lòng thử lại hoặc liên hệ nhà hàng để đối soát.</value>
+  </data>
+  <data name="Message.e7b2ae606012" xml:space="preserve">
+    <value>Không tạo được liên kết MoMo. Yêu cầu vẫn được giữ để đối soát.</value>
+  </data>
+  <data name="Message.591709962200" xml:space="preserve">
+    <value>Chưa có kho giao dịch MoMo.</value>
+  </data>
+  <data name="Message.b886ff172412" xml:space="preserve">
+    <value>Có nhiều giao dịch cần đối soát. Không thanh toán thêm.</value>
+  </data>
+  <data name="Message.8615bf9fcfe2" xml:space="preserve">
+    <value>Không tìm thấy yêu cầu thanh toán MoMo.</value>
+  </data>
+  <data name="Message.6ff1e24c14aa" xml:space="preserve">
+    <value>Chưa xác định được kết quả MoMo. Không thanh toán thêm; vui lòng thử kiểm tra lại hoặc liên hệ nhà hàng.</value>
+  </data>
+  <data name="Message.89f32b27b8e8" xml:space="preserve">
+    <value>Thanh toán MoMo đã được đối soát và xác nhận.</value>
+  </data>
+  <data name="Message.cc100d84f3b8" xml:space="preserve">
+    <value>MoMo xác nhận giao dịch thất bại. Bạn có thể chọn phương thức khác.</value>
+  </data>
+  <data name="Message.4c514fc8af5b" xml:space="preserve">
+    <value>MoMo đã xác nhận thu tiền; nhà hàng cần đối soát điểm hoặc nội dung đơn. Không thanh toán thêm.</value>
+  </data>
+  <data name="Message.52e6faf5ca41" xml:space="preserve">
+    <value>Giao dịch vẫn đang chờ MoMo xử lý. Không thanh toán thêm.</value>
+  </data>
+  <data name="Message.953f2a751ac6" xml:space="preserve">
+    <value>Chưa thể hoàn tất đối soát. Vui lòng thử kiểm tra lại; không thanh toán thêm.</value>
+  </data>
+  <data name="Message.eed1ab3d1e5f" xml:space="preserve">
+    <value>Phản hồi thanh toán không hợp lệ.</value>
+  </data>
+  <data name="Message.3bb9d54a8e9d" xml:space="preserve">
+    <value>Thanh toán MoMo đã được xác nhận.</value>
+  </data>
+  <data name="Message.e106f36aae18" xml:space="preserve">
+    <value>Giao dịch MoMo không thành công. Bạn có thể chọn thanh toán lại.</value>
+  </data>
+  <data name="Message.470d3999a5e9" xml:space="preserve">
+    <value>MoMo đã xác nhận thu tiền; nhà hàng cần đối soát giao dịch. Không thanh toán thêm.</value>
+  </data>
+  <data name="Message.2993654f3d27" xml:space="preserve">
+    <value>Đang chờ xác nhận thanh toán từ MoMo. Vui lòng kiểm tra lại sau.</value>
+  </data>
+  <data name="Message.b00488f3cce9" xml:space="preserve">
+    <value>Khoản thanh toán đã được xác minh. Nhà hàng tiếp nhận yêu cầu và sẽ xác nhận xếp bàn riêng.</value>
+  </data>
+  <data name="Message.f1a98ce246d8" xml:space="preserve">
+    <value>Số điểm không hợp lệ.</value>
+  </data>
+  <data name="Message.d6483724ec5f" xml:space="preserve">
+    <value>Không tìm thấy đặt bàn của đơn.</value>
+  </data>
+  <data name="Message.016f343ad546" xml:space="preserve">
+    <value>Điểm đã được chốt theo lịch sử thanh toán; không thể thay đổi snapshot. Vui lòng dùng số điểm đã chốt.</value>
+  </data>
+  <data name="Message.743f00348e58" xml:space="preserve">
+    <value>Chưa xác minh khách hàng để quy đổi điểm.</value>
+  </data>
+  <data name="Message.93c7e200d6c0" xml:space="preserve">
+    <value>Số điểm khả dụng đã thay đổi.</value>
+  </data>
+  <data name="Message.2b36a7ea996b" xml:space="preserve">
+    <value>Dữ liệu giỏ hàng không hợp lệ.</value>
+  </data>
+  <data name="Message.1dc669b35c05" xml:space="preserve">
+    <value>Dữ liệu tiền cần kiểm tra.</value>
+  </data>
+  <data name="Message.12c29e73b26d" xml:space="preserve">
+    <value>Không tìm thấy thông tin khách hàng để hiển thị ưu đãi thành viên.</value>
+  </data>
+  <data name="Message.55568d4b1abf" xml:space="preserve">
+    <value>Đăng nhập và kích hoạt thẻ thành viên để tích lũy &amp; dùng điểm.</value>
+  </data>
+  <data name="Message.6c4c9ad05542" xml:space="preserve">
+    <value>Thẻ thành viên đang tạm khóa, vui lòng liên hệ lễ tân để kích hoạt lại.</value>
+  </data>
+  <data name="Message.334c89ff5f8d" xml:space="preserve">
+    <value>Bạn chưa có điểm thưởng để sử dụng.</value>
+  </data>
+  <data name="Message.567a587f9bbc" xml:space="preserve">
+    <value>Số điểm yêu cầu không hợp lệ.</value>
+  </data>
+  <data name="Message.da1ccde5e845" xml:space="preserve">
+    <value>Không tìm thấy khách hàng để tính điểm.</value>
+  </data>
+  <data name="Message.6649ea7901e3" xml:space="preserve">
+    <value>Bạn chưa có thẻ thành viên để sử dụng điểm.</value>
+  </data>
+  <data name="Message.ead7904bb60d" xml:space="preserve">
+    <value>Thẻ thành viên đang tạm khóa, không thể sử dụng điểm.</value>
+  </data>
+  <data name="Message.aa7168329945" xml:space="preserve">
+    <value>Số điểm yêu cầu vượt quá giới hạn cho phép.</value>
+  </data>
+  <data name="Message.95a069a44f4d" xml:space="preserve">
+    <value>Số điểm chưa đủ để quy đổi thành tiền.</value>
+  </data>
+  <data name="Message.8210ed417808" xml:space="preserve">
+    <value>Thẻ ATM nội địa (qua MoMo)</value>
+  </data>
+  <data name="Message.f60f011f7e11" xml:space="preserve">
+    <value>Một món/Combo không còn khả dụng. Vui lòng cập nhật giỏ hàng.</value>
+  </data>
+  <data name="Message.92b1b77cbdb9" xml:space="preserve">
+    <value>Yêu cầu đã hết hạn. Mở lại giỏ hàng.</value>
+  </data>
+  <data name="Message.13295c46ec13" xml:space="preserve">
+    <value>Kiểm tra phí giao và tổng tiền trước khi đặt.</value>
+  </data>
+  <data name="Message.4ef2208dde1a" xml:space="preserve">
+    <value>Đã nhận yêu cầu giao hàng. COD chưa được thu tiền.</value>
+  </data>
+  <data name="Message.4f1e27433628" xml:space="preserve">
+    <value>Dữ liệu đã thay đổi. Vui lòng kiểm tra lại.</value>
+  </data>
+  <data name="Message.9572893015b9" xml:space="preserve">
+    <value>Đã hủy yêu cầu giao hàng.</value>
+  </data>
+  <data name="Message.8e6a3a173a4b" xml:space="preserve">
+    <value>Đơn đã thay đổi; vui lòng tải lại.</value>
+  </data>
+  <data name="Message.5a385e555d05" xml:space="preserve">
+    <value>Phạm vi chưa hợp lệ</value>
+  </data>
+  <data name="Message.9fe7a8af462f" xml:space="preserve">
+    <value>Hình thức phục vụ không hợp lệ.</value>
+  </data>
+  <data name="Message.5517ba7e2943" xml:space="preserve">
+    <value>Có Combo không còn tồn tại; vui lòng cập nhật giỏ hàng.</value>
+  </data>
+  <data name="Message.c719fcc6becc" xml:space="preserve">
+    <value>Vui lòng chủ động sửa giỏ hàng hoặc đổi hình thức phục vụ; hệ thống không tự xóa món.</value>
+  </data>
+  <data name="Message.d53da85af0a1" xml:space="preserve">
+    <value>Món/Combo hoặc thành phần đã ngừng bán tại chi nhánh.</value>
+  </data>
+  <data name="Message.a5333308badc" xml:space="preserve">
+    <value>Giá Combo đã thay đổi. Vui lòng thêm lại Combo trước khi đặt.</value>
+  </data>
+  <data name="Message.03c2740b0482" xml:space="preserve">
+    <value>Đặt bàn đã được nhà hàng xác nhận và xếp bàn. Bạn không thể tự hủy trực tiếp trên hệ thống. Vui lòng liên hệ nhà hàng.</value>
+  </data>
+  <data name="Message.f2c56926fd25" xml:space="preserve">
+    <value>Vui lòng tiếp tục tại Checkout; chưa có đặt bàn chính thức.</value>
+  </data>
+  <data name="Message.51298a6eb67d" xml:space="preserve">
+    <value>Chức năng tự hủy hiện chưa được bật. Vui lòng liên hệ nhà hàng.</value>
+  </data>
+  <data name="Message.ba8765eb709f" xml:space="preserve">
+    <value>Chưa xác minh được cấu hình tự hủy. Vui lòng liên hệ nhà hàng.</value>
+  </data>
+  <data name="Message.88b02b64ec61" xml:space="preserve">
+    <value>Đặt bàn lịch sử chưa đủ căn cứ để tự hủy. Vui lòng liên hệ nhà hàng.</value>
+  </data>
+  <data name="Message.4277f423e91f" xml:space="preserve">
+    <value>Chứng từ xác nhận cần nhà hàng kiểm tra. Bạn chưa thể tự hủy.</value>
+  </data>
+  <data name="Message.8a323fa652b0" xml:space="preserve">
+    <value>Đặt bàn đã có thông tin bàn nhưng chưa đủ chứng từ xác nhận. Vui lòng liên hệ nhà hàng để kiểm tra.</value>
+  </data>
+  <data name="Message.f589de958e8c" xml:space="preserve">
+    <value>Đặt bàn không còn đủ điều kiện tự hủy. Vui lòng liên hệ nhà hàng.</value>
+  </data>
+  <data name="Message.2bef73efdbf5" xml:space="preserve">
+    <value>Đặt bàn đã có lịch sử hủy.</value>
+  </data>
+  <data name="Message.cf9324d52e9a" xml:space="preserve">
+    <value>Đơn lịch sử được bảo vệ; vui lòng liên hệ nhà hàng.</value>
+  </data>
+  <data name="Message.d9ed57336a3f" xml:space="preserve">
+    <value>Đặt bàn có lịch sử khoản thu; nhà hàng cần xử lý theo Payment Ledger.</value>
+  </data>
+  <data name="Message.9ba36d9b494a" xml:space="preserve">
+    <value>Chưa xác minh được dữ liệu thanh toán.</value>
+  </data>
+  <data name="Message.b4b2c223f41b" xml:space="preserve">
+    <value>Khoản thu chưa thuộc quy trình tự hủy online.</value>
+  </data>
+  <data name="Message.b8f8e828dc64" xml:space="preserve">
+    <value>Liên kết hoặc trạng thái Order cần nhà hàng kiểm tra.</value>
+  </data>
+  <data name="Message.02fee66f9430" xml:space="preserve">
+    <value>Snapshot tiền chưa nhất quán.</value>
+  </data>
+  <data name="Message.985dcf36adb3" xml:space="preserve">
+    <value>Chưa xác minh được giao dịch thất bại cuối cùng.</value>
+  </data>
+  <data name="Message.e34ba007e460" xml:space="preserve">
+    <value>Có nhiều giao dịch chưa đủ bằng chứng để tự hủy.</value>
+  </data>
+  <data name="Message.9d995fd68da8" xml:space="preserve">
+    <value>Khoản thu hoặc điểm cần nhà hàng xử lý.</value>
+  </data>
+  <data name="Message.c72f06a09528" xml:space="preserve">
+    <value>Giao dịch Pending không còn thuần hoặc không khớp snapshot.</value>
+  </data>
+  <data name="Message.f682e1ea379e" xml:space="preserve">
+    <value>Chưa đủ bằng chứng tiền đã nhận thực tế.</value>
+  </data>
+  <data name="Message.8be1ffc24d74" xml:space="preserve">
+    <value>Receipt thành công chưa khớp settlement Order.</value>
+  </data>
+  <data name="Message.e029ac3dbb48" xml:space="preserve">
+    <value>Settlement/điểm của khoản thu chưa khớp chứng từ.</value>
+  </data>
+  <data name="Message.cfb6ad235513" xml:space="preserve">
+    <value>Receipt chưa áp dụng nhưng Order đã có dấu tài chính.</value>
+  </data>
+  <data name="Message.d51f81875db1" xml:space="preserve">
+    <value>Có biên nhận trùng cần nhà hàng xử lý.</value>
+  </data>
+  <data name="Message.fa90d0a205d9" xml:space="preserve">
+    <value>Checkout không còn hợp lệ; vui lòng liên hệ nhà hàng.</value>
+  </data>
+  <data name="Message.9ef585ee7130" xml:space="preserve">
+    <value>Quan hệ Checkout/khách hàng không hợp lệ.</value>
+  </data>
+  <data name="Message.b1fe0c62fa5f" xml:space="preserve">
+    <value>Món/Combo hoặc giá đã thay đổi. Vui lòng liên hệ nhà hàng; không tự sửa snapshot.</value>
+  </data>
+  <data name="Message.d26247f33d03" xml:space="preserve">
+    <value>Thành phần Combo đã thay đổi; cần xác nhận lại Checkout.</value>
+  </data>
+  <data name="Message.36268dd0c9e8" xml:space="preserve">
+    <value>Chưa đủ bằng chứng đổi phương thức; không thanh toán thêm.</value>
+  </data>
+  <data name="Message.48a3ce8951a2" xml:space="preserve">
+    <value>Vui lòng hoàn thiện hồ sơ khách hàng trước khi đặt giao hàng.</value>
+  </data>
+  <data name="Message.410f4872ef54" xml:space="preserve">
+    <value>Giao hàng COD cần Payment Ledger sẵn sàng.</value>
+  </data>
+  <data name="Message.1108410e36a8" xml:space="preserve">
+    <value>Chọn COD hoặc VNPAY.</value>
+  </data>
+  <data name="Message.b0f7320a7a6e" xml:space="preserve">
+    <value>VNPAY Sandbox chưa sẵn sàng. Chọn COD hoặc liên hệ nhà hàng.</value>
+  </data>
+  <data name="Message.e828ca917bfd" xml:space="preserve">
+    <value>Chi nhánh chưa nhận giao hàng.</value>
+  </data>
+  <data name="Message.878f4cf77f24" xml:space="preserve">
+    <value>Giỏ hàng trống hoặc có dòng trùng.</value>
+  </data>
+  <data name="Message.708b4195451c" xml:space="preserve">
+    <value>COD chưa thu</value>
+  </data>
+  <data name="Message.cdd886188358" xml:space="preserve">
+    <value>VNPAY chưa thu</value>
+  </data>
+  <data name="Message.df920dad5c7e" xml:space="preserve">
+    <value>Số lượng hoặc loại sản phẩm không hợp lệ.</value>
+  </data>
+  <data name="Message.9c2907919ac3" xml:space="preserve">
+    <value>Món/Combo không còn khả dụng tại chi nhánh.</value>
+  </data>
+  <data name="Message.b239b3097bb9" xml:space="preserve">
+    <value>Thẻ thành viên chưa hoạt động.</value>
+  </data>
+  <data name="Message.9b2181f86a70" xml:space="preserve">
+    <value>Điểm vượt số dư khả dụng hoặc tiền món sau khuyến mãi.</value>
+  </data>
+  <data name="Message.50513d102c28" xml:space="preserve">
+    <value>VNPAY cần số tiền lớn hơn 0. Vui lòng chọn COD cho đơn không còn nghĩa vụ tiền.</value>
+  </data>
+  <data name="Message.cc79bff21d4f" xml:space="preserve">
+    <value>Số lượng không hợp lệ.</value>
+  </data>
+  <data name="Message.4cfb9ac3083c" xml:space="preserve">
+    <value>Món/Combo không còn khả dụng.</value>
+  </data>
+  <data name="Message.966aa7348324" xml:space="preserve">
+    <value>Thiếu mã yêu cầu. Vui lòng mở lại giỏ hàng.</value>
+  </data>
+  <data name="Message.2dbd39e4af62" xml:space="preserve">
+    <value>Mã yêu cầu đã dùng cho nội dung khác.</value>
+  </data>
+  <data name="Message.52ff39762246" xml:space="preserve">
+    <value>Giá hoặc chính sách đã thay đổi. Vui lòng kiểm tra lại tổng tiền trước khi đặt.</value>
+  </data>
+  <data name="Message.68c6ff06722c" xml:space="preserve">
+    <value>Có giao dịch khác cần xử lý; không thể thao tác COD.</value>
+  </data>
+  <data name="Message.20ea93753b39" xml:space="preserve">
+    <value>Yêu cầu không hợp lệ hoặc ghi chú vượt 500 ký tự.</value>
+  </data>
+  <data name="Message.87c323817b7e" xml:space="preserve">
+    <value>Yêu cầu lặp không khớp.</value>
+  </data>
+  <data name="Message.bf91fd71fece" xml:space="preserve">
+    <value>Khách chỉ tự hủy trước khi nhà hàng tiếp nhận.</value>
+  </data>
+  <data name="Message.0752a51e63dd" xml:space="preserve">
+    <value>Không thể chuyển trạng thái này. Vui lòng tải lại đơn.</value>
+  </data>
+  <data name="Message.0d577df8ca89" xml:space="preserve">
+    <value>Đơn VNPAY phải được xác minh thanh toán trước khi tiếp nhận/giao.</value>
+  </data>
+  <data name="Message.0d74ac2f7796" xml:space="preserve">
+    <value>Nhập lý do hủy/giao thất bại (tối đa 500 ký tự).</value>
+  </data>
+  <data name="Message.47a75271cef2" xml:space="preserve">
+    <value>Đơn đã có chứng từ/điểm; cần xử lý tài chính trước khi hủy, không tự hoàn tiền.</value>
+  </data>
+  <data name="Message.162cf564cfb7" xml:space="preserve">
+    <value>Phải xác nhận đã thực nhận tiền COD.</value>
+  </data>
+  <data name="Message.91e2d9ad8ae2" xml:space="preserve">
+    <value>Mã khoản thu không khớp.</value>
+  </data>
+  <data name="Message.6090a48d8582" xml:space="preserve">
+    <value>Đơn đã được thu tiền.</value>
+  </data>
+  <data name="Message.e8c35cce7695" xml:space="preserve">
+    <value>Chỉ ghi nhận COD khi đang giao hoặc đã giao.</value>
+  </data>
+  <data name="Message.450459374c08" xml:space="preserve">
+    <value>Có chứng từ/điểm không khớp; dừng thu tiền để tránh trùng.</value>
+  </data>
+  <data name="Message.63beadd5207f" xml:space="preserve">
+    <value>Thiếu lượt khuyến mãi đang giữ, cần kiểm tra trước khi thu COD.</value>
+  </data>
+  <data name="Message.b34da0156d40" xml:space="preserve">
+    <value>Không thể dùng điểm đã giữ.</value>
+  </data>
+  <data name="Message.f29424151310" xml:space="preserve">
+    <value>Phiên bản không hợp lệ. Tải lại đơn.</value>
+  </data>
+  <data name="Message.b3b8d8ac3870" xml:space="preserve">
+    <value>Đơn đã thay đổi. Vui lòng tải lại trước khi thao tác.</value>
+  </data>
+  <data name="Payment.PreserveHistory" xml:space="preserve">
+    <value>Không tự sửa dữ liệu lịch sử hoặc thu lại tiền đã có biên nhận.</value>
+  </data>
+  <data name="Refund.NotCompleted" xml:space="preserve">
+    <value>Đang chờ / cần đối soát; chưa tính là đã hoàn</value>
+  </data>
+  <data name="Refund.VerifiedSuccess" xml:space="preserve">
+    <value>Đã hoàn thành công</value>
+  </data>
+  <data name="Refund.VerifiedFailure" xml:space="preserve">
+    <value>Hoàn thất bại</value>
+  </data>
+  <data name="Message.4651e8d46a3a" xml:space="preserve">
+    <value>Mã khuyến mãi không hợp lệ.</value>
+  </data>
+  <data name="Message.b07ce1115315" xml:space="preserve">
+    <value>Không thể áp dụng khuyến mãi ngoài giao dịch đơn mở.</value>
+  </data>
+  <data name="Message.20f89e0a538f" xml:space="preserve">
+    <value>Không tìm thấy chương trình khuyến mãi.</value>
+  </data>
+  <data name="Message.36c9df820dc9" xml:space="preserve">
+    <value>Không tìm thấy đơn hàng.</value>
+  </data>
+  <data name="Message.e8df7673f2a3" xml:space="preserve">
+    <value>Đơn hoặc đặt bàn không còn cho phép sửa khuyến mãi.</value>
+  </data>
+  <data name="Message.0faf9f066f1a" xml:space="preserve">
+    <value>Chi nhánh không hoạt động.</value>
+  </data>
+  <data name="Message.153a2b3e6e3b" xml:space="preserve">
+    <value>Chỉ được sửa khuyến mãi trên đơn mở, chưa thanh toán và không có giao dịch cần xử lý.</value>
+  </data>
+  <data name="Message.34ea6a08e2e7" xml:space="preserve">
+    <value>Mã không áp dụng cho hình thức nhận món đã chọn.</value>
+  </data>
+  <data name="Message.913c8e41587c" xml:space="preserve">
+    <value>Chương trình đã ngừng hoạt động.</value>
+  </data>
+  <data name="Message.f3b0949782ef" xml:space="preserve">
+    <value>Chương trình chưa bắt đầu.</value>
+  </data>
+  <data name="Message.ca909b25233c" xml:space="preserve">
+    <value>Chương trình đã hết hạn.</value>
+  </data>
+  <data name="Message.089d08ae4ed0" xml:space="preserve">
+    <value>Mã không áp dụng tại chi nhánh đã chọn.</value>
+  </data>
+  <data name="Message.923d53f659d7" xml:space="preserve">
+    <value>Khuyến mãi không còn hiệu lực hoặc không áp dụng cho chi nhánh này.</value>
+  </data>
+  <data name="Message.b847a69347f8" xml:space="preserve">
+    <value>Chương trình không còn tồn tại.</value>
+  </data>
+  <data name="Message.1dea3855655c" xml:space="preserve">
+    <value>Ngừng hoạt động</value>
+  </data>
+  <data name="Message.0e560af63841" xml:space="preserve">
+    <value>Chưa bắt đầu</value>
+  </data>
+  <data name="Message.767d67bb4d43" xml:space="preserve">
+    <value>Đang hoạt động</value>
+  </data>
+  <data name="Message.12dd8b47c5b4" xml:space="preserve">
+    <value>Loại đơn không hợp lệ.</value>
+  </data>
+  <data name="Message.8863a5cee36c" xml:space="preserve">
+    <value>Vui lòng chọn chi nhánh đang hoạt động.</value>
+  </data>
+  <data name="Message.5df7639def2d" xml:space="preserve">
+    <value>Mã khuyến mãi không tồn tại.</value>
+  </data>
+  <data name="Message.85a3aef55a26" xml:space="preserve">
+    <value>Bạn đã sử dụng hết số lần cho phép của mã khuyến mãi này.</value>
+  </data>
+  <data name="Message.4d890beda398" xml:space="preserve">
+    <value>Chương trình đã hết tổng lượt khả dụng (bao gồm lượt đang giữ).</value>
+  </data>
+  <data name="Message.95a2b1f252b1" xml:space="preserve">
+    <value>Đơn đã ghi nhận lượt sử dụng; cần đối soát trước khi thanh toán thêm.</value>
+  </data>
+  <data name="Message.09d06762b8eb" xml:space="preserve">
+    <value>Khách hàng của lượt giữ không khớp.</value>
+  </data>
+  <data name="Message.a1934e9ae55a" xml:space="preserve">
+    <value>Đơn hoặc báo giá không còn cho phép giữ lượt. Vui lòng áp dụng lại mã.</value>
+  </data>
+  <data name="Message.3818d8eef7b4" xml:space="preserve">
+    <value>Đơn đang có lượt sử dụng của mã khác; cần giải phóng đúng quy trình.</value>
+  </data>
+  <data name="Message.dda68af1017b" xml:space="preserve">
+    <value>Thanh toán khuyến mãi thiếu lượt giữ hợp lệ; cần đối soát.</value>
+  </data>
+  <data name="Message.1718dff18068" xml:space="preserve">
+    <value>Có lịch sử khuyến mãi chưa xác minh được khách hàng; cần đối soát trước khi dùng mã có giới hạn.</value>
+  </data>
+  <data name="Message.f0301414f2cc" xml:space="preserve">
+    <value>Có lịch sử thanh toán khuyến mãi chưa đủ bằng chứng; cần đối soát.</value>
+  </data>
+  <data name="Message.ca927ab50fdf" xml:space="preserve">
+    <value>Điểm chỉ được xử lý tại settlement đầy đủ của Payment Ledger.</value>
+  </data>
+  <data name="Message.da8877d2efbc" xml:space="preserve">
+    <value>Không tìm thấy khách hàng để dùng điểm</value>
+  </data>
+  <data name="Message.ae89915a4b7e" xml:space="preserve">
+    <value>Bạn chưa đăng ký thẻ thành viên.</value>
+  </data>
+  <data name="Message.45141f8b6beb" xml:space="preserve">
+    <value>Đơn này đã sử dụng điểm trước đó.</value>
+  </data>
+  <data name="Message.947ad98ca283" xml:space="preserve">
+    <value>Không thể quy đổi số điểm này.</value>
+  </data>
+  <data name="Locator.Title" xml:space="preserve">
+    <value>Tìm nhà hàng gần bạn</value>
+  </data>
+  <data name="Locator.Intro" xml:space="preserve">
+    <value>Một điểm hẹn, nhiều trải nghiệm. Khám phá các chi nhánh KD Restaurant và chọn đường đi thuận tiện cho bạn.</value>
+  </data>
+  <data name="Locator.Search" xml:space="preserve">
+    <value>Tìm theo tên hoặc địa chỉ chi nhánh</value>
+  </data>
+  <data name="Locator.Locate" xml:space="preserve">
+    <value>Sử dụng vị trí của tôi</value>
+  </data>
+  <data name="Locator.Reset" xml:space="preserve">
+    <value>Đặt lại</value>
+  </data>
+  <data name="Locator.Privacy" xml:space="preserve">
+    <value>Khi bạn chủ động định vị, tọa độ được gửi tới OSRM/FOSSGIS để tính đường đi. KD Restaurant không lưu vị trí; nhà cung cấp có thể ghi log theo chính sách riêng.</value>
+  </data>
+  <data name="Locator.Ready" xml:space="preserve">
+    <value>Chọn chi nhánh hoặc sử dụng vị trí để ước tính đường đi.</value>
+  </data>
+  <data name="Locator.Map" xml:space="preserve">
+    <value>Bản đồ chi nhánh KD Restaurant</value>
+  </data>
+  <data name="Locator.Estimates" xml:space="preserve">
+    <value>Ước tính theo đường ô tô, không phải giao thông thời gian thực.</value>
+  </data>
+  <data name="Locator.FixMap" xml:space="preserve">
+    <value>Sửa bản đồ</value>
+  </data>
+  <data name="Locator.Nearest" xml:space="preserve">
+    <value>Gần bạn nhất</value>
+  </data>
+  <data name="Locator.HoursMissing" xml:space="preserve">
+    <value>Giờ hoạt động đang cập nhật</value>
+  </data>
+  <data name="Locator.DistancePending" xml:space="preserve">
+    <value>Sử dụng vị trí để xem khoảng cách</value>
+  </data>
+  <data name="Locator.CoordinatesMissing" xml:space="preserve">
+    <value>Chưa có tọa độ xác minh; mở Google Maps theo địa chỉ</value>
+  </data>
+  <data name="Locator.ViewMap" xml:space="preserve">
+    <value>Xem đường đi</value>
+  </data>
+  <data name="Locator.Call" xml:space="preserve">
+    <value>Gọi điện</value>
+  </data>
+  <data name="Locator.Google" xml:space="preserve">
+    <value>Mở Google Maps</value>
+  </data>
+  <data name="Locator.Book" xml:space="preserve">
+    <value>Đặt bàn</value>
+  </data>
+  <data name="Locator.Empty" xml:space="preserve">
+    <value>Không tìm thấy chi nhánh phù hợp.</value>
+  </data>
+  <data name="Locator.Minutes" xml:space="preserve">
+    <value>phút</value>
+  </data>
+  <data name="Locator.Straight" xml:space="preserve">
+    <value>Khoảng cách đường chim bay</value>
+  </data>
+  <data name="Locator.Driving" xml:space="preserve">
+    <value>Quãng đường ô tô ước tính</value>
+  </data>
+  <data name="Locator.NoRoute" xml:space="preserve">
+    <value>Không có tuyến đường ô tô phù hợp</value>
+  </data>
+  <data name="Locator.TileError" xml:space="preserve">
+    <value>Không tải được nền bản đồ. Danh sách, gọi điện và liên kết chỉ đường vẫn sử dụng được.</value>
+  </data>
+  <data name="Locator.MapError" xml:space="preserve">
+    <value>Bản đồ tạm thời chưa sẵn sàng. Vui lòng dùng danh sách và Google Maps bên dưới.</value>
+  </data>
+  <data name="Locator.NeedLocation" xml:space="preserve">
+    <value>Đã chọn chi nhánh. Nhấn Sử dụng vị trí của tôi để xem tuyến đường từ bạn.</value>
+  </data>
+  <data name="Locator.Routing" xml:space="preserve">
+    <value>Đang tìm tuyến đường…</value>
+  </data>
+  <data name="Locator.RouteReady" xml:space="preserve">
+    <value>{0} · {1}</value>
+  </data>
+  <data name="Locator.RouteError" xml:space="preserve">
+    <value>Không lấy được tuyến đường. Vui lòng mở Google Maps trên thẻ chi nhánh; không vẽ đường đi giả.</value>
+  </data>
+  <data name="Locator.Unsupported" xml:space="preserve">
+    <value>Trình duyệt không hỗ trợ định vị. Bạn vẫn có thể xem các chi nhánh.</value>
+  </data>
+  <data name="Locator.Locating" xml:space="preserve">
+    <value>Đang xin quyền truy cập vị trí…</value>
+  </data>
+  <data name="Locator.YourLocation" xml:space="preserve">
+    <value>Vị trí của bạn</value>
+  </data>
+  <data name="Locator.Measuring" xml:space="preserve">
+    <value>Đang tính quãng đường đến các chi nhánh…</value>
+  </data>
+  <data name="Locator.Fallback" xml:space="preserve">
+    <value>Dịch vụ định tuyến chưa sẵn sàng. Tất cả khoảng cách bên dưới là đường chim bay, không phải quãng đường ô tô.</value>
+  </data>
+  <data name="Locator.Measured" xml:space="preserve">
+    <value>Danh sách đã sắp xếp theo quãng đường ô tô ước tính. Không bao gồm giao thông thời gian thực.</value>
+  </data>
+  <data name="Locator.Denied" xml:space="preserve">
+    <value>Bạn chưa cho phép định vị. Danh sách và bản đồ chi nhánh vẫn sử dụng được.</value>
+  </data>
+  <data name="Locator.LocationTimeout" xml:space="preserve">
+    <value>Định vị quá thời gian chờ. Vui lòng thử lại khi sẵn sàng.</value>
+  </data>
+  <data name="Locator.LocationError" xml:space="preserve">
+    <value>Chưa lấy được vị trí. Bạn vẫn có thể tìm chi nhánh bằng tên hoặc địa chỉ.</value>
+  </data>
+  <data name="Locator.BookingError" xml:space="preserve">
+    <value>Chưa thể chọn chi nhánh. Vui lòng kiểm tra giỏ hàng hoặc bản nháp tại Checkout.</value>
+  </data>
+  <data name="Locator.NoCoordinates" xml:space="preserve">
+    <value>Chưa có tọa độ hợp lệ cho các chi nhánh. Bạn vẫn có thể gọi điện, đặt bàn hoặc mở Google Maps theo địa chỉ.</value>
+  </data>
+</root>

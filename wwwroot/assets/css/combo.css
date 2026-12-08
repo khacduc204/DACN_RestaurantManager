@@ -1,0 +1,59 @@
+/* Opt-in Combo styles, matching the existing menu dish cards and palette. */
+body:has(.kd-combo-page) { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
+body:has(.kd-combo-page) > .main { flex: 1 0 auto; width: 100%; }
+body:has(.kd-combo-page) > .footer { margin-top: auto; }
+.kd-combo-page { --combo-ink: #2c1c13; --combo-muted: #5c4c43; background: #fffaf3; color: var(--combo-ink); }
+.kd-combo-page .combo-hero { padding: 174px 0 36px; background: var(--combo-ink); color: #fff; }
+.kd-combo-page .combo-hero h1 { color: #fff; font-size: clamp(1.9rem, 4vw, 2.5rem); margin-bottom: 12px; }
+.kd-combo-page .combo-hero p { color: #eee5dc; margin-bottom: 20px; }
+.kd-combo-page .breadcrumb { background: transparent; padding: 0; }
+.kd-combo-page .breadcrumb a { color: var(--accent-color, #ffb03b); }
+.kd-combo-page .breadcrumb .active, .kd-combo-page .breadcrumb-item::before { color: #eee5dc; }
+.kd-combo-page .combo-catalog { padding: 40px 0 56px; }
+.kd-combo-page .combo-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-bottom: 24px; }
+.kd-combo-page .combo-toolbar h2 { color: var(--combo-ink); font-size: clamp(1.45rem, 3vw, 1.9rem); }
+.kd-combo-page .combo-toolbar p { margin: 0; color: var(--combo-muted); }
+.kd-combo-page .combo-filter { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; padding: 18px; border: 1px solid #e8dfd5; border-radius: 16px; background: #fff; margin-bottom: 28px; }
+.kd-combo-page .combo-filter-field { flex: 1 1 240px; max-width: 440px; min-width: 0; }
+.kd-combo-page .form-label { font-size: .9rem; font-weight: 600; }
+.kd-combo-page .form-select, .kd-combo-page .form-control { min-height: 44px; border-color: #dcd1c7; color: var(--combo-ink); }
+.kd-combo-page .form-select:focus, .kd-combo-page .form-control:focus { border-color: var(--accent-color, #ffb03b); box-shadow: 0 0 0 .2rem rgba(255, 176, 59, .18); }
+.kd-combo-page .combo-card { width: 100%; min-width: 0; display: flex; flex-direction: column; border: 1px solid rgba(44, 28, 19, .1); border-radius: 18px; overflow: hidden; background: #fff; box-shadow: 0 8px 24px rgba(15, 23, 42, .08); }
+.kd-combo-page .dish-thumb { position: relative; aspect-ratio: 4 / 3; background: #f3e8d8; overflow: hidden; }
+.kd-combo-page .dish-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.kd-combo-page .dish-thumb img[hidden] { display: none; }
+.kd-combo-page .combo-image-placeholder { height: 100%; padding: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; color: #78583b; text-align: center; overflow-wrap: anywhere; }
+.kd-combo-page .combo-image-placeholder[hidden] { display: none; }
+.kd-combo-page .combo-image-placeholder i { font-size: 3rem; }
+.kd-combo-page .combo-kind { position: absolute; left: 16px; bottom: 16px; background: rgba(44, 28, 19, .9); color: #fff; border-radius: 999px; padding: 6px 16px; font-size: .85rem; font-weight: 600; }
+.kd-combo-page .dish-body { display: flex; flex-direction: column; flex: 1; min-width: 0; padding: 24px; }
+.kd-combo-page .dish-category { color: #866447; font-size: .8rem; font-weight: 600; margin-bottom: 8px; overflow-wrap: anywhere; }
+.kd-combo-page .dish-title { color: var(--combo-ink); font-size: 1.35rem; line-height: 1.4; font-weight: 700; margin-bottom: 12px; overflow-wrap: anywhere; }
+.kd-combo-page .dish-desc { color: var(--combo-muted); font-size: .95rem; line-height: 1.65; white-space: pre-line; overflow-wrap: anywhere; margin-bottom: 16px; }
+.kd-combo-page .combo-components { border-top: 1px solid #eee6dd; padding-top: 14px; margin-bottom: 20px; }
+.kd-combo-page .combo-components summary { font-size: .95rem; font-weight: 600; cursor: pointer; }
+.kd-combo-page .combo-components ul { list-style: none; padding: 0; margin: 12px 0 0; }
+.kd-combo-page .combo-components li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 6px 0; font-size: .9rem; color: var(--combo-muted); }
+.kd-combo-page .combo-components li span { min-width: 0; overflow-wrap: anywhere; }
+.kd-combo-page .combo-components li strong { white-space: nowrap; color: var(--combo-ink); }
+.kd-combo-page .dish-actions { margin-top: auto; }
+.kd-combo-page .combo-price { font-size: 1.5rem; font-weight: 700; color: var(--combo-ink); margin-bottom: 16px; overflow-wrap: anywhere; }
+.kd-combo-page .combo-price span { font-size: .85rem; font-weight: 400; color: var(--combo-muted); }
+.kd-combo-page .combo-quantity { display: flex; align-items: stretch; max-width: 180px; border: 1px solid #dcd1c7; border-radius: 999px; overflow: hidden; margin-bottom: 16px; }
+.kd-combo-page .combo-quantity .btn { flex: 0 0 44px; border: 0; border-radius: 0; color: var(--combo-ink); }
+.kd-combo-page .combo-quantity .form-control { min-width: 0; width: 100%; border: 0; border-radius: 0; text-align: center; appearance: textfield; -moz-appearance: textfield; }
+.kd-combo-page .combo-quantity input::-webkit-inner-spin-button, .kd-combo-page .combo-quantity input::-webkit-outer-spin-button { appearance: none; margin: 0; }
+.kd-combo-page .combo-add { width: 100%; min-height: 46px; padding: 12px 16px; background: var(--accent-color, #ffb03b); border-color: var(--accent-color, #ffb03b); color: var(--combo-ink); white-space: normal; }
+.kd-combo-page .combo-add:hover { background: #f6a523; border-color: #f6a523; }
+.kd-combo-page .btn:focus-visible, .kd-combo-page summary:focus-visible { outline: 3px solid #9d6220; outline-offset: 3px; }
+.kd-combo-page .combo-empty { padding: 48px 20px; border: 1px solid #e8dfd5; border-radius: 18px; background: #fff; color: var(--combo-muted); }
+.kd-combo-page .combo-empty > i { display: block; font-size: 2.5rem; margin-bottom: 16px; }
+.kd-combo-page .combo-empty h3 { color: var(--combo-ink); font-size: 1.3rem; }
+@media (max-width: 575.98px) {
+    .kd-combo-page .combo-hero { padding-top: 158px; padding-bottom: 28px; }
+    .kd-combo-page .combo-catalog { padding: 28px 0 36px; }
+    .kd-combo-page .dish-body { padding: 20px; }
+    .kd-combo-page .combo-toolbar > .btn { width: 100%; }
+    .kd-combo-page .combo-filter-field { max-width: none; flex-basis: 100%; }
+    .kd-combo-page .combo-filter > .btn { width: 100%; }
+}

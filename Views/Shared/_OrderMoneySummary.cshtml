@@ -1,0 +1,30 @@
+@model KD_Restaurant.ViewModels.OrderMoneySummaryViewModel
+@{
+    string Money(long? value) => value.HasValue ? $"{value.Value:N0} ₫" : L.Message("Chưa xác định");
+}
+<div class="order-money-summary" data-money-consistent="@(Model.ConsistencyError == null ? "true" : "false")">
+    @if (Model.ConsistencyError != null)
+    {
+        <div class="alert alert-warning">@L.Message(Model.ConsistencyError) @L["Payment.PreserveHistory"]</div>
+    }
+    <dl class="row mb-0">
+        <dt class="col-7">@L["Ui.OriginalGoodsTotalBeforePromotions"]</dt><dd class="col-5 text-end" data-original-total>@Money(Model.OriginalAmount)</dd>
+        <dt class="col-7">@L["Ui.GoodsAtAgreedSellingPrices"]</dt><dd class="col-5 text-end" data-order-total-target>@Money(Model.GoodsAmount)</dd>
+        <dt class="col-7">@L["Ui.OrderPromotionDiscount"] <span data-promotion-code>@Model.PromotionCode</span></dt><dd class="col-5 text-end" data-promotion-discount>@Money(Model.PromotionDiscountAmount)</dd>
+        <dt class="col-7">@L["Ui.PointsDiscountAlreadyRedeemed"]</dt><dd class="col-5 text-end" data-redeemed-amount>@Money(Model.RedeemedAmount)</dd>
+        @if (Model.PreviewRedeemAmount > 0)
+        {
+            <dt class="col-7">@L["Ui.EstimatedPointsDiscountNotYetRedeemed"]</dt><dd class="col-5 text-end" data-preview-redeem>@Money(Model.PreviewRedeemAmount)</dd>
+        }
+        <dt class="col-7">@L["Ui.PayableAfterPoints"]</dt><dd class="col-5 text-end" data-payable-total>@Money(Model.PayableAmount)</dd>
+        <dt class="col-7">@L["Ui.RecordedPayment"]</dt><dd class="col-5 text-end" data-recorded-payment>@Money(Model.RecordedAmount)</dd>
+        @if (Model.ReceiptAwaitingApplication > 0)
+        {
+            <dt class="col-7">@L["Ui.ReceiptCollectedAwaitingApplicationReview"]</dt><dd class="col-5 text-end" data-receipt-awaiting>@Money(Model.ReceiptAwaitingApplication)</dd>
+        }
+    </dl>
+    @if (Model.HasOutstanding)
+    {
+        <p class="small text-warning mt-2">@L[Model.Ledger != null && L.Active ? "Payment.Verifying" : "Money.MomoPending"]</p>
+    }
+</div>

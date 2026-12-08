@@ -1,0 +1,87 @@
+@using KD_Restaurant.Utilities
+                <div class="d-flex align-items-center gap-3 user-hub">
+                    @if (User.Identity?.IsAuthenticated ?? false)
+                    {
+                        string? displayName = User.Identity?.Name;
+                        string? avatarUrl = null;
+                        var userIdClaim = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+                        var currentUser = await Access.CurrentAsync(User);
+                        if (currentUser != null)
+                        {
+                                var composedName = string.Join(" ", new[] { currentUser.LastName, currentUser.FirstName }
+                                    .Where(x => !string.IsNullOrWhiteSpace(x)));
+                                displayName = string.IsNullOrWhiteSpace(composedName) ? currentUser.UserName : composedName;
+                                avatarUrl = currentUser.Avatar;
+                        }
+
+                        var safeDisplayName = !string.IsNullOrWhiteSpace(displayName) ? displayName : User.Identity?.Name ?? string.Empty;
+                        var userInitial = safeDisplayName.Length > 0
+                            ? safeDisplayName.Substring(0, 1).ToUpper()
+                            : "?";
+                        <div class="dropdown">
+                            <button class="btn btn-user shadow-sm" type="button" aria-expanded="false" data-user-dropdown-toggle>
+                                <div class="d-flex align-items-center gap-2">
+                                    @if (!string.IsNullOrWhiteSpace(avatarUrl))
+                                    {
+                                        <img src="@avatarUrl" class="user-avatar-img" alt="@safeDisplayName" />
+                                    }
+                                    else
+                                    {
+                                        <span class="user-avatar">@userInitial</span>
+                                    }
+                                    <div class="text-start">
+                                        <span class="fw-semibold">@safeDisplayName</span>
+                                    </div>
+                                    <i class="bi bi-chevron-down small"></i>
+                                </div>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0 rounded-4" data-user-dropdown-menu>
+                                <li>
+                                    <a class="dropdown-item py-2" asp-controller="Account" asp-action="Profile">
+                                        <i class="bi bi-person-lines-fill me-2"></i>@L["Ui.PersonalInformation"]
+                                    </a>
+                                </li>
+                                <li><a class="dropdown-item py-2" asp-controller="Reservations" asp-action="Index"><i class="bi bi-calendar2-check me-2"></i>@L["Ui.ReservationAndOrderHistory"]</a></li>
+                                @if (currentUser?.Role?.RoleName == RoleNames.Customer)
+                                {
+                                    <li><a class="dropdown-item py-2" asp-area="" asp-controller="Delivery" asp-action="Index"><i class="bi bi-truck me-2" aria-hidden="true"></i>@L["Ui.MyDeliveryOrders"]</a></li>
+                                }
+                                @if ((await Access.LandingAsync(User)) is string internalLanding)
+                                {
+                                    <li>
+                                        <a class="dropdown-item py-2" asp-area="Admin" asp-controller="@internalLanding" asp-action="Index">
+                                            <i class="bi bi-speedometer2 me-2"></i>@L["Ui.AdminDashboard"]
+                                        </a>
+                                    </li>
+                                }
+                                <li><hr class="dropdown-divider" /></li>
+                                <li>
+                                    <form asp-controller="Account" asp-action="Logout" method="post" class="px-3">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-link p-0 w-100 text-danger fw-semibold">
+                                            <i class="bi bi-box-arrow-right me-2"></i>@L["Ui.SignOut"]
+                                        </button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </div>
+                    }
+                    else
+                    {
+                        <a href="/Account/Login" class="btn btn-outline-light btn-sm d-flex align-items-center">
+                            <i class="bi bi-box-arrow-in-right"></i>
+                            <span class="ms-1 d-none d-md-inline">@L["Ui.SignIn"]</span>
+                        </a>
+                        <a href="/Account/Register" class="btn btn-warning btn-sm d-none d-md-flex">
+                            <i class="bi bi-person-plus"></i>
+                            <span class="ms-1">@L["Ui.Register2"]</span>
+                        </a>
+                    }
+                    <a href="/Cart" class="btn btn-outline-light btn-sm d-flex align-items-center position-relative">
+                        <i class="bi bi-cart"></i>
+                        <span class="ms-1 d-none d-md-inline">@L["Ui.Cart"]</span>
+                        <span id="cart-count" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.7rem;">
+                            @(ViewBag.CartCount ?? 0)
+                        </span>
+                    </a>
+                </div>

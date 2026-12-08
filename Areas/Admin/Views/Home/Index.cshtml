@@ -1,0 +1,89 @@
+﻿@model KD_Restaurant.ViewModels.RestaurantStatisticsViewModel
+@using KD_Restaurant.Services
+@using System.Globalization
+@{
+    ViewData["Title"] = "Báo cáo kinh doanh";
+    var f = Model.Filter;
+    var t = Model.Totals;
+    string Link(string? table = null, int page = 1, int? branch = null) => Url.Action("Index", "Home", new {
+        area = "Admin", range = f.Range, startDate = f.StartDate?.ToString("yyyy-MM-dd"), endDate = f.EndDate?.ToString("yyyy-MM-dd"),
+        branchId = branch ?? f.BranchId, compare = f.Compare, table = table ?? f.Table, sort = f.Sort, search = f.Search, pageSize = f.PageSize, page })!;
+    string Money(decimal? value) => value.HasValue ? RestaurantStatisticsViewModel.Money(value.Value) : "Chưa đủ dữ liệu";
+    string Number(decimal? value) => value?.ToString("N0", CultureInfo.GetCultureInfo("vi-VN")) ?? "—";
+    string Percent(decimal? value) => value.HasValue ? value.Value.ToString("N1", CultureInfo.GetCultureInfo("vi-VN")) + "%" : "—";
+    string Metric(decimal? value, StatisticsMetric m) => !value.HasValue ? "Chưa đủ dữ liệu" : m.Money ? Money(value) : m.Percent ? Percent(value) : Number(value);
+    var branchLabel = f.BranchId.HasValue ? Model.Branches.FirstOrDefault(b => b.Id == f.BranchId)?.Label : "Tất cả chi nhánh được phép";
+    var tabs = new[] { ("orders", "Đơn hàng"), ("daily", "Theo ngày"), ("branches", "Chi nhánh"), ("items", "Món ăn"), ("payments", "Thanh toán") };
+    var canViewOrder = await Access.RouteAsync(User, "Bookings", "Details");
+}
+<section class="restaurant-statistics" aria-labelledby="reportTitle">
+    <header class="report-header">
+        <div><span class="report-eyebrow">TỔNG QUAN HOẠT ĐỘNG</span><h1 id="reportTitle">Báo cáo kinh doanh</h1><p>Theo dõi doanh thu, giá vốn và hiệu quả kinh doanh của nhà hàng.</p>
+            <div class="report-context"><span><i class="bi bi-calendar3" aria-hidden="true"></i> @Model.Period?.Label</span><span><i class="bi bi-geo-alt" aria-hidden="true"></i> @branchLabel</span></div>
+        </div>
+        <div class="report-header-actions"><a href="@Link()" class="btn btn-outline-secondary"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Làm mới</a>
+            <small>Tổng hợp lúc @(TimeZoneInfo.ConvertTimeFromUtc(Model.GeneratedAtUtc, TimeZoneInfo.FindSystemTimeZoneById("SE Asia Standard Time")).ToString("HH:mm:ss dd/MM/yyyy")) · UTC+7</small>
+        </div>
+    </header>
+    <form method="get" asp-action="Index" class="card report-filter" id="reportFilters">
+        <input type="hidden" name="table" value="@f.Table" />
+        <div class="report-filter-grid">
+            <div><label for="range" class="form-label">Khoảng thời gian</label><select id="range" name="range" class="form-select">@foreach (var option in StatisticsDateRange.Options) { <option value="@option.Key" selected="@(f.Range == option.Key)">@option.Value</option> }</select></div>
+            <div><label for="startDate" class="form-label">Từ ngày</label><input id="startDate" name="startDate" class="form-control" type="date" min="1753-01-01" max="9997-12-31" value="@f.StartDate?.ToString("yyyy-MM-dd")" /></div>
+            <div><label for="endDate" class="form-label">Đến hết ngày</label><input id="endDate" name="endDate" class="form-control" type="date" min="1753-01-01" max="9997-12-31" value="@f.EndDate?.ToString("yyyy-MM-dd")" /></div>
+            <div><label for="branchId" class="form-label">Chi nhánh</label><select id="branchId" name="branchId" class="form-select"><option value="">Tất cả trong phạm vi được phép</option>@foreach (var b in Model.Branches) { <option value="@b.Id" selected="@(b.Id == f.BranchId)">@b.Label</option> }</select></div>
+        </div>
+        <div class="report-filter-footer"><label class="form-check"><input name="compare" type="checkbox" value="true" checked="@f.Compare" class="form-check-input" /> So sánh kỳ trước cùng số ngày</label><div class="d-flex gap-2 flex-wrap"><button class="btn btn-primary" type="submit">Xem báo cáo</button><a class="btn btn-outline-secondary" asp-action="Index">Đặt lại</a>@if(Model.CanExport) { <button class="btn btn-outline-secondary" type="submit" asp-action="Export" formmethod="get">Xuất CSV · Excel</button> }</div></div>
+        <p id="reportLoading" role="status" class="d-none report-loading">Đang tổng hợp dữ liệu…</p>
+    </form>
+    @if(Model.Previous != null) { <p class="report-note">Kỳ so sánh: @Model.Period!.Previous.Label. Phần trăm thay đổi chỉ hiển thị khi có cơ sở kỳ trước lớn hơn 0.</p> }
+    @if(Model.ExcludedOrders > 0) { <div class="alert alert-warning" role="alert">@Model.ExcludedOrders đơn có dấu thanh toán nhưng bị hủy hoặc chưa đủ bằng chứng đã được loại khỏi báo cáo.</div> }
+    @if(t.MissingSnapshots > 0) { <div class="alert alert-warning">@t.MissingSnapshots đơn thiếu snapshot giá bán/giá niêm yết. Các tổng liên quan chỉ phản ánh dữ liệu đã lưu; không định giá lại từ danh mục hiện tại.</div> }
+    @if(t.MismatchedCash > 0) { <div class="alert alert-warning">@t.MismatchedCash đơn tiền mặt có thực thu khác số phải trả theo snapshot. Báo cáo giữ đúng TotalCost đã ghi nhận, không tự sửa lịch sử.</div> }
+    @if(t.PaidOrders == 0) { <div class="report-empty"><i class="bi bi-bar-chart" aria-hidden="true"></i><h2>Chưa có giao dịch hợp lệ trong kỳ</h2><p>Thử đổi khoảng thời gian hoặc chi nhánh. Đơn đang chờ, chưa thanh toán và đã hủy không tạo doanh thu.</p></div> }
+    <div class="report-kpis">
+        <article class="card statistics-kpi"><h2>Phí giao đã thu</h2><strong class="statistics-value">@Money(t.DeliveryFee)</strong><p class="kpi-definition">Đã nằm trong thực thu. Doanh thu tiền món sau giảm: @Money(t.Revenue-t.DeliveryFee). Không cộng phí giao lần hai.</p></article>
+        @foreach(var m in Model.Metrics) {
+            <article class="card statistics-kpi"><h2 title="@m.Formula">@m.Name <span aria-label="Giải thích công thức">ⓘ</span></h2><strong class="statistics-value @(!m.Value.HasValue ? "is-unknown" : "")">@Metric(m.Value,m)</strong><p class="kpi-definition">@m.Formula</p>
+                @if(Model.Previous != null) { <small>Kỳ trước: @Metric(m.Previous,m)</small><small class="kpi-comparison">@(m.Difference.HasValue ? "Chênh lệch " + Metric(m.Difference,m) : "Chưa đủ dữ liệu so sánh") @(m.ChangePercent.HasValue ? " · " + m.ChangePercent.Value.ToString("+0.##;-0.##;0", CultureInfo.GetCultureInfo("vi-VN")) + "%" : "")</small> }
+            </article>
+        }
+    </div>
+    <article class="card report-quality" aria-labelledby="costQualityTitle">
+        <div><span class="report-eyebrow">CHẤT LƯỢNG SỐ LIỆU</span><h2 id="costQualityTitle">Độ đầy đủ dữ liệu giá vốn</h2>
+            @if(t.CompleteCostOrders < t.PaidOrders) { <p class="quality-warning">Một số đơn hàng lịch sử chưa có dữ liệu giá vốn tại thời điểm bán nên chưa thể xác định chính xác lợi nhuận.</p> }
+            else { <p>Giá vốn lấy từ snapshot tại dòng món; không dùng giá vốn danh mục hiện tại.</p> }
+        </div>
+        <dl class="report-quality-grid"><div><dt>Tổng dòng món</dt><dd>@Number(t.DetailLines)</dd></div><div><dt>Đủ snapshot</dt><dd>@Number(t.CostedLines)</dd></div><div><dt>Thiếu / không hợp lệ</dt><dd>@Number(t.MissingCostLines)</dd></div><div><dt>Tỷ lệ đầy đủ</dt><dd>@Percent(t.CostCoverage)</dd></div></dl>
+        <div class="report-quality-summary"><span><strong>@t.CompleteCostOrders / @t.PaidOrders đơn</strong> đủ dữ liệu giá vốn</span><span>Doanh thu đủ dữ liệu: <strong>@Money(t.CostCoveredRevenue)</strong></span><span>Doanh thu chưa đủ dữ liệu: <strong>@Money(t.Revenue-t.CostCoveredRevenue)</strong></span><span>Lợi nhuận gộp đã xác định trên nhóm đủ dữ liệu: <strong>@Money(t.ConfirmedGrossProfit)</strong></span></div>
+        <small>Tổng giá vốn/lợi nhuận toàn kỳ chỉ được xác định khi mọi đơn có dữ liệu đầy đủ. NULL, giá vốn âm, thiếu thời điểm snapshot hoặc số lượng không hợp lệ đều không được coi là giá vốn 0.</small>
+    </article>
+    <article class="card report-panel"><div class="report-panel-heading"><div><h2>Doanh thu · Giá vốn · Lợi nhuận gộp</h2><p>Cùng tập đơn thanh toán hợp lệ. Mốc thiếu giá vốn để trống, không vẽ giá trị 0 thay thế.</p></div><span class="report-chip">VND · giờ Việt Nam</span></div><div class="statistics-chart"><canvas id="businessRevenue" aria-label="Doanh thu, giá vốn và lợi nhuận gộp theo thời gian" role="img"></canvas></div></article>
+    <div class="report-two-columns">
+        <article class="card report-panel"><h2>Doanh thu theo chi nhánh</h2><p>Chỉ gồm chi nhánh thuộc phạm vi được cấp.</p><div class="statistics-chart report-small-chart"><canvas id="branchRevenue" role="img" aria-label="Doanh thu theo chi nhánh"></canvas></div></article>
+        <article class="card report-panel"><h2>Cơ cấu phương thức thanh toán</h2><p>Mỗi Order được ghi nhận một lần theo biên nhận hợp lệ.</p><div class="statistics-chart report-small-chart"><canvas id="paymentRevenue" role="img" aria-label="Doanh thu theo phương thức thanh toán"></canvas></div></article>
+    </div>
+    <article class="card report-panel"><h2>Hiệu quả chi nhánh</h2><div class="table-responsive"><table class="table report-table"><thead><tr><th>Chi nhánh</th><th>Doanh thu thuần</th><th>Giá vốn</th><th>Lợi nhuận gộp</th><th>Biên LN</th><th>Đơn đã trả</th><th>Trung bình / đơn</th></tr></thead><tbody>@foreach(var b in Model.BranchStats) { <tr><td><a href="@Link(branch:b.Id)">@b.Label</a></td><td>@Money(b.Amount)</td><td>@Money(b.Cogs)</td><td>@Money(b.GrossProfit)</td><td>@Percent(b.GrossMargin)</td><td>@b.Count</td><td>@Money(b.Count>0?b.Amount/b.Count:0)</td></tr> }</tbody></table></div></article>
+    <article class="card report-panel"><h2>Món ăn nổi bật theo doanh thu phân bổ</h2><p>Phân bổ doanh thu của Order theo tỷ trọng Amount / TotalAmount khi tổng tiền dòng khớp header. Đây là phân tích báo cáo, không phải snapshot phân bổ hóa đơn. Xếp hạng lợi nhuận/biên lợi nhuận tại tab Món ăn chỉ ưu tiên dòng đủ dữ liệu.</p><div class="table-responsive"><table class="table report-table"><thead><tr><th>Món</th><th>Số lượng</th><th>Doanh thu phân bổ</th><th>Giá vốn</th><th>Lợi nhuận gộp</th><th>Biên LN</th></tr></thead><tbody>@foreach(var item in Model.TopRevenue) { <tr><td>@item.Label @if(!item.CostComplete){<small class="d-block quality-warning">Chưa đủ dữ liệu lợi nhuận</small>}</td><td>@Number(item.Quantity)</td><td>@(item.RevenueAllocated?Money(item.Amount):"Chưa phân bổ được")</td><td>@Money(item.Cogs)</td><td>@Money(item.GrossProfit)</td><td>@Percent(item.GrossMargin)</td></tr> }@if(Model.TopRevenue.Count==0){<tr><td colspan="6" class="text-center text-muted">Chưa có món bán trong kỳ.</td></tr>}</tbody></table></div></article>
+    @if(Model.PromotionStats.Count>0){
+        <article class="card report-panel"><h2>Khuyến mãi trên đơn thanh toán</h2><p>Số lượt sử dụng không đủ để kết luận hiệu quả khuyến mãi.</p><div class="table-responsive"><table class="table report-table"><thead><tr><th>Mã khuyến mãi</th><th>Số đơn</th><th>Tổng giảm</th><th>Doanh thu thuần</th><th>Lợi nhuận gộp</th></tr></thead><tbody>@foreach(var promo in Model.PromotionStats){<tr><td>@promo.Label</td><td>@promo.Count</td><td>@Money(promo.Promotion)</td><td>@Money(promo.Amount)</td><td>@Money(promo.GrossProfit)</td></tr>}</tbody></table></div></article>
+    }
+    <article class="card report-panel" id="reportDetails"><div class="report-panel-heading"><div><h2>Dữ liệu chi tiết</h2><p>Tìm kiếm và sắp xếp chỉ áp dụng bảng/CSV; KPI giữ nguyên bộ lọc thời gian, chi nhánh.</p></div><span class="report-chip">@Model.RowCount dòng</span></div>
+        <nav class="report-tabs" aria-label="Loại báo cáo">@foreach(var tab in tabs){<a class="@(f.Table==tab.Item1?"active":"")" href="@Link(tab.Item1)" aria-current="@(f.Table==tab.Item1?"page":null)">@tab.Item2</a>}</nav>
+        <form method="get" class="report-detail-filter"><input type="hidden" name="range" value="@f.Range"/><input type="hidden" name="startDate" value="@f.StartDate?.ToString("yyyy-MM-dd")"/><input type="hidden" name="endDate" value="@f.EndDate?.ToString("yyyy-MM-dd")"/><input type="hidden" name="branchId" value="@f.BranchId"/><input type="hidden" name="table" value="@f.Table"/><input type="hidden" name="compare" value="@f.Compare.ToString().ToLowerInvariant()"/>
+            <label><span class="visually-hidden">Tìm trong bảng</span><input name="search" value="@f.Search" class="form-control" placeholder="Tìm mã đơn, tên món, chi nhánh…" maxlength="200"/></label>
+            <label><span class="visually-hidden">Sắp xếp</span><select name="sort" class="form-select">@foreach(var sort in new[]{("date_desc","Mới nhất"),("amount_desc","Doanh thu cao nhất"),("amount_asc","Doanh thu thấp nhất"),("profit_desc","Lợi nhuận cao nhất"),("margin_desc","Biên lợi nhuận cao nhất"),("quantity_desc","Số lượng nhiều nhất"),("name","Tên A–Z")}){<option value="@sort.Item1" selected="@(sort.Item1==f.Sort)">@sort.Item2</option>}</select></label>
+            <label><span class="visually-hidden">Số dòng</span><select name="pageSize" class="form-select">@foreach(var n in new[]{10,25,50,100}){<option selected="@(n==f.PageSize)" value="@n">@n dòng</option>}</select></label><button class="btn btn-outline-primary" type="submit">Lọc bảng</button>
+        </form>
+        <div class="table-responsive"><table class="table report-table"><thead><tr><th>Đơn / ngày / tên</th><th>Chi nhánh / phương thức</th><th>@(f.Table=="items"?"Số lượng":"Số đơn")</th><th>Doanh thu @(f.Table=="items"?"phân bổ":"thuần")</th><th>Giá vốn</th><th>Lợi nhuận gộp</th><th>Biên LN</th><th>Dữ liệu giá vốn</th></tr></thead><tbody>
+            @foreach(var row in Model.Rows){<tr><td>@if(f.Table=="orders"){<strong>#@row.Id</strong><small class="d-block">@row.Date?.ToString("dd/MM/yyyy HH:mm")</small>@if(canViewOrder && row.BookingId.HasValue){<a asp-controller="Bookings" asp-action="Details" asp-route-id="@row.BookingId" asp-route-orderId="@row.Id" target="_blank" rel="noopener">Xem chi tiết</a>}else if(!row.BookingId.HasValue && await Access.RouteAsync(User,"Delivery","Details")){<a asp-controller="Delivery" asp-action="Details" asp-route-id="@row.Id" target="_blank" rel="noopener">Giao h&#224;ng</a>}}else{<strong>@(row.Date?.ToString("dd/MM/yyyy")??row.Label)</strong>}</td><td>@if(f.Table=="orders"){<span>@Model.Branches.FirstOrDefault(b=>b.Id==row.BranchId)?.Label</span><small class="d-block">@row.Label</small>}else{<span>—</span>}</td><td>@Number(f.Table=="items"?row.Quantity:row.Count)</td><td>@(row.RevenueAllocated?Money(row.Amount):"Chưa phân bổ được")</td><td>@Money(row.Cogs)</td><td>@Money(row.GrossProfit)</td><td>@Percent(row.GrossMargin)</td><td><span class="report-status @(row.CostComplete?"complete":"incomplete")">@(row.CostComplete?"Đầy đủ":"Chưa đủ dữ liệu")</span><small class="d-block">@row.CostedLines / @row.DetailLines dòng</small></td></tr>}
+            @if(Model.Rows.Count==0){<tr><td colspan="8" class="text-center py-4 text-muted">Không có dữ liệu phù hợp với bộ lọc.</td></tr>}
+        </tbody></table></div><nav class="report-pagination" aria-label="Phân trang"><span>Trang @f.Page / @Model.TotalPages</span><div><a href="@Link(page:Math.Max(1,f.Page-1))" class="btn btn-outline-secondary @(f.Page<=1?"disabled":"")">Trước</a><a href="@Link(page:Math.Min(Model.TotalPages,f.Page+1))" class="btn btn-outline-secondary @(f.Page>=Model.TotalPages?"disabled":"")">Tiếp</a></div></nav>
+    </article>
+    <footer class="report-footnote">Doanh thu ghi nhận theo PaymentTime giờ Việt Nam. Giá bán TotalAmount: @Money(t.Goods) · Giảm khuyến mãi: @Money(t.Promotion) · Quy đổi điểm: @Money(t.Redeemed). Payable = max(TotalAmount − PromotionDiscount − RedeemAmount, 0). Lợi nhuận hiển thị là lợi nhuận gộp, không phải lợi nhuận ròng/sau thuế.</footer>
+</section>
+@section Styles { <link rel="stylesheet" href="~/admin/assets/css/restaurant-statistics.css" asp-append-version="true" /> }
+@section Scripts {
+    <script id="businessChartData" type="application/json">@Html.Raw(System.Text.Json.JsonSerializer.Serialize(new { Timeline=Model.Chart, Branches=Model.BranchStats, Methods=Model.PaymentStats }))</script>
+    <script src="~/admin/assets/js/restaurant-statistics.js" asp-append-version="true"></script>
+}

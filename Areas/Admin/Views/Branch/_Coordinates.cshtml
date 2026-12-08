@@ -1,0 +1,14 @@
+@model KD_Restaurant.ViewModels.BranchFormModel
+<div class="row g-3 mb-3" data-branch-coordinates>
+    <div class="col-md-6">
+        <label asp-for="Latitude" class="form-label"></label>
+        <input asp-for="Latitude" asp-format="{0:R}" type="text" inputmode="decimal" maxlength="40" class="form-control" data-branch-coordinate="latitude" aria-describedby="branch-coordinate-help" />
+        <span asp-validation-for="Latitude" class="text-danger"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="Longitude" class="form-label"></label>
+        <input asp-for="Longitude" asp-format="{0:R}" type="text" inputmode="decimal" maxlength="40" class="form-control" data-branch-coordinate="longitude" aria-describedby="branch-coordinate-help" />
+        <span asp-validation-for="Longitude" class="text-danger"></span>
+    </div>
+    <p id="branch-coordinate-help" class="form-text mb-0">Google Maps: nhấp chuột phải đúng vị trí cơ sở và sao chép cặp tọa độ. Số đầu là Latitude (−90 đến 90), số sau là Longitude (−180 đến 180). Nhập riêng từng số, dùng dấu chấm hoặc phẩy thập phân; không dùng dấu hàng nghìn. Có thể để trống cả hai.</p>
+</div>

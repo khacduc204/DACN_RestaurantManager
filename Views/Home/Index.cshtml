@@ -1,0 +1,74 @@
+﻿
+@model KD_Restaurant.ViewModels.HomePresentationViewModel
+@using KD_Restaurant.Services
+@using KD_Restaurant.Utilities
+@{
+    ViewData["Title"] = "The Art of Dining";
+}
+<div class="kd-home">
+    <section class="kd-services kd-shell" aria-label="@L["Ui.KDRestaurantServices"]">
+        <a href="/Cart"><span class="kd-service-index">01</span><i class="bi bi-calendar2-heart" aria-hidden="true"></i><div><h2>@L["Ui.ADeliciousOccasion"]</h2><p>@L["Ui.ReserveATableAndMakeTimeForEachOther"]</p></div><i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
+        <a href="/Cart?orderType=2"><span class="kd-service-index">02</span><i class="bi bi-bag-heart" aria-hidden="true"></i><div><h2>@L["Ui.FlavourDelivered"]</h2><p>@L["Ui.YourFavouritesBroughtToYourDoor"]</p></div><i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
+        <a href="/Account/Login?returnUrl=%2F" data-kd-open-ai><span class="kd-service-index">03</span><i class="bi bi-stars" aria-hidden="true"></i><div><h2>@L["Ui.SuggestionsJustForYou"]</h2><p>@L["Ui.ExploreTheMenuWithOurAIAssistant"]</p></div><i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
+    </section>
+
+    <section id="menu" class="kd-section kd-shell">
+        <div class="kd-section-heading"><div><p class="kd-eyebrow">@L["Ui.FROMTHEKDKITCHEN"]</p><h2>@L["Ui.FlavoursFor"]<br /><em>@L["Ui.EveryOccasion"]</em></h2></div><div><p>@L["Ui.ExploreTheDishesOnOurMenu"]<br />@L["Ui.ChooseWhatYouLoveKDWillTakeCareOf"]</p><a class="kd-text-link" href="/Menu">@L["Ui.ExploreTheFullMenu"] <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a></div></div>
+        <div class="kd-product-grid">
+        @foreach (var item in Model.Featured)
+        {
+            var url = $"/menu/{item.Alias}-{item.IdMenuItem}.html";
+            var hasSale = item.PriceSale is int sale && sale > 0 && sale < item.Price;
+            <article class="kd-product-card"><a href="@url" class="kd-product-image"><img src="@Url.Content(item.Image ?? "~/assets/img/menu/default.jpg")" alt="@item.Title" loading="lazy" data-kd-fallback="@Url.Content("~/assets/img/about.jpg")" /><span class="kd-image-tag">@L.Category(item.Category?.Title)</span>@if(hasSale){<span class="kd-discount-badge">-@(Math.Floor((item.Price - OrderMoney.CatalogPrice(item.Price,item.PriceSale)) * 100m / item.Price))%</span>}</a><div class="kd-product-content"><h3><a href="@url">@item.Title</a></h3><p class="kd-product-description">@item.Description</p><div class="kd-product-bottom"><div class="kd-price-stack"><span class="kd-price">@OrderMoney.CatalogPrice(item.Price,item.PriceSale).ToString("N0") VNĐ</span>@if(hasSale){<span class="kd-old-price">@item.Price.ToString("N0") VNĐ</span>}</div><button type="button" class="kd-add-product" data-kd-add="@item.IdMenuItem" aria-label="@L.Get("Cart.AddItemLabel",item.Title)"><i class="bi bi-plus-lg" aria-hidden="true"></i></button></div></div></article>
+        }
+        </div>
+        @if (Model.Featured.Count == 0) { <p class="kd-empty">@L["Ui.TheMenuIsBeingUpdatedPleaseCheckBackSoon"]</p> }
+    </section>
+
+    <section id="about" class="kd-experience">
+        <div class="kd-shell kd-editorial"><div class="kd-editorial-image"><img src="~/assets/img/about.jpg" alt="@L["Ui.RestaurantDiningSpace"]" loading="lazy" /><span>THE ART OF<br /><em>being together.</em></span></div><div class="kd-editorial-copy"><p class="kd-eyebrow">@L["Ui.THEKDRESTAURANTSTORY"]</p><h2>@L["Ui.MoreThanAMeal"]<br /><em>@L["Ui.TimeTogether"]</em></h2><p>@(string.IsNullOrWhiteSpace(Model.Chrome.Restaurant?.SortDescription) ? "Một món ăn hợp ý, một không gian vừa đủ ấm và những người bạn muốn ngồi cùng. KD Restaurant mong được góp một phần vào khoảnh khắc ấy." : Model.Chrome.Restaurant.SortDescription)</p><p>@L["Ui.FromDiningWithUsToEnjoyingAMealAt"]</p><a class="kd-text-link" href="/About/Index">@L["Ui.DiscoverTheKDStory"] <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a></div></div>
+    </section>
+
+    <section id="combos" class="kd-section kd-shell">
+        <div class="kd-section-heading"><div><p class="kd-eyebrow">@L["Ui.BETTERSHARED"]</p><h2>@L["Ui.OneChoice"]<br /><em>@L["Ui.ManyFlavours"]</em></h2></div><a class="kd-text-link" href="/Menu?combosOnly=true">@L["Ui.ExploreCombos"] <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a></div>
+        <div class="kd-product-grid">
+        @foreach (var combo in Model.Combos)
+        {
+            <article class="kd-product-card"><a href="/Combo#combo-title-@combo.IdCombo" class="kd-product-image"><img src="@Url.Content(combo.Image ?? "~/assets/img/about.jpg")" alt="@combo.Name" loading="lazy" data-kd-fallback="@Url.Content("~/assets/img/about.jpg")" /><span class="kd-image-tag">COMBO</span></a><div class="kd-product-content"><p class="kd-scope">@L.Message(ComboCatalog.ScopeLabel(combo.OrderTypeScope))</p><h3><a href="/Combo#combo-title-@combo.IdCombo">@combo.Name</a></h3><p class="kd-product-description">@string.Join(" · ",combo.Items.Select(i=>$"{i.Quantity} × {i.MenuItem.Title}"))</p><p class="kd-fine">@(combo.ApplyToAllBranches ? L.Message("Tất cả chi nhánh") : string.Join(", ",Model.Chrome.Branches.Where(b=>combo.Branches.Any(cb=>cb.IdBranch==b.IdBranch)).Select(b=>b.BranchName)))</p><div class="kd-product-bottom"><span class="kd-price">@combo.Price.ToString("N0")<small>@L["Ui.VND"]</small></span><button type="button" class="kd-add-product" data-kd-add="@(-combo.IdCombo)" aria-label="@L.Get("Cart.AddComboLabel",combo.Name)"><i class="bi bi-plus-lg" aria-hidden="true"></i></button></div></div></article>
+        }
+        </div>
+        @if (Model.Combos.Count == 0) { <p class="kd-empty">@L["Ui.CombosAreBeingUpdatedYouCanStillExploreOur"]</p> }
+    </section>
+
+    <section id="offers" class="kd-offers"><div class="kd-shell kd-section"><div class="kd-section-heading"><div><p class="kd-eyebrow">@L["Ui.ANOTHERREASONTOMEET"]</p><h2>@L["Ui.Offers"] <em>@L["Ui.HappeningNow"]</em></h2></div><p>@L["Ui.ConditionsAndLimitsAreCheckedAgain"]<br />@L["Ui.WhenAppliedAtCheckout"]</p></div><div class="kd-offer-grid">
+        @foreach (var offer in Model.Promotions)
+        {
+            <article class="kd-offer-card">
+                <span class="kd-offer-code">@offer.Code</span>
+                <h3>@offer.Name</h3><p>@offer.Description</p>
+                <p class="kd-offer-value">@(offer.DiscountType == PromotionDiscountType.Percentage ? L.Get("Promotion.Percentage", offer.PercentValue?.ToString("0.##")) : L.Get("Promotion.Fixed", offer.FixedAmount?.ToString("N0")))</p>
+                <p>@L.Get("Promotion.MinEligible", offer.MinOrderAmount.ToString("N0"))</p>
+                @if (offer.MaxDiscountAmount is int maxDiscount)
+                {
+                    <p>@L.Get("Promotion.MaxDiscount", maxDiscount.ToString("N0"))</p>
+                }
+                <p class="kd-fine">@(offer.ProductScope switch {1=>L.Message("Món lẻ"),2=>"Combo",_=>L.Message("Món lẻ & Combo")}) · @L.Message(ComboCatalog.ScopeLabel(offer.OrderTypeScope))<br />@(offer.ApplyToAllBranches?L.Message("Tất cả chi nhánh"):string.Join(", ",offer.Branches.Where(b=>b.Branch?.IsActive==true).Select(b=>b.Branch.BranchName)))<br />@L.Get("Promotion.Until", PromotionCatalogService.ToLocal(offer.EndAtUtc).ToString("HH:mm dd/MM/yyyy"))</p>
+                <a class="kd-text-link" href="/Menu">@L["Ui.ChooseYourFavourites"] <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
+            </article>
+        }
+        </div>@if(Model.Promotions.Count==0){<p class="kd-empty">@L["Ui.ThereAreNoPublicOffersRunningAtTheMoment"]</p>}</div></section>
+
+    <section id="ai-experience" class="kd-section kd-shell"><div class="kd-ai-feature"><div><p class="kd-eyebrow">@L["Ui.ALITTLEINSPIRATIONFORYOURMEAL"]</p><h2>@L["Ui.NotSureWhatToChoose"]<br /><em>@L["Ui.LetKDHelp"]</em></h2><p>@L["Ui.TellOurGeminiAIAssistantYourBudgetGroupSize"]</p><a class="kd-button kd-button-gold" href="/Account/Login?returnUrl=%2F" data-kd-open-ai>@L["Ui.ChatWithOurAssistant"] <i class="bi bi-stars" aria-hidden="true"></i></a><p class="kd-fine">@L["Ui.YouAlwaysConfirmTheActionAIDoesNotPlace"]</p></div><div class="kd-ai-note" aria-hidden="true"><i class="bi bi-stars"></i><p>@L["Ui.ALovelyMeal"]<br />@L["Ui.ForThePeople"]<br /><em>@L["Ui.YouLove"]</em></p><span>@L["Ui.SUGGESTIONSFORYOURTASTE"]</span></div></div></section>
+
+    <section id="branches" class="kd-branches"><div class="kd-shell kd-section"><div class="kd-section-heading"><div><p class="kd-eyebrow">@L["Ui.SEEYOUATKD"]</p><h2>@L["Ui.EveryDestination"]<br /><em>@L["Ui.ANewExperience"]</em></h2></div><a href="/Home/StoreLocator" class="kd-text-link">@L["Ui.FindARestaurant"] <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a></div><div class="kd-branch-grid">
+        @foreach(var branch in Model.Chrome.Branches)
+        {
+            <article class="kd-branch-card"><i class="bi bi-geo-alt" aria-hidden="true"></i><h3>@branch.BranchName</h3><p>@branch.Address</p><p>@Model.Chrome.Restaurant?.OpeningDay · @Model.Chrome.Hours</p>@if(!string.IsNullOrWhiteSpace(branch.PhoneNumber)){<a href="tel:@branch.PhoneNumber">@branch.PhoneNumber</a>}<div class="kd-actions"><a href="/Home/StoreLocator" class="kd-text-link">@L["Ui.ViewBranch"] <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a><a href="/Cart" class="kd-text-link">@L["Ui.BookATable"]</a></div></article>
+        }
+        </div>@if(Model.Chrome.Branches.Count==0){<p class="kd-empty">@L["Ui.BranchInformationIsBeingUpdated"]</p>}</div></section>
+    <div class="kd-home-notice" role="status" aria-live="polite" hidden></div>
+    <form class="visually-hidden" data-kd-cart-token>@Html.AntiForgeryToken()</form>
+</div>
+@section Scripts {
+    <script src="~/assets/js/home-luxury.js" asp-append-version="true" defer></script>
+}

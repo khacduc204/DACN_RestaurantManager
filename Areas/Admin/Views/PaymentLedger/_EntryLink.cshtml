@@ -1,0 +1,5 @@
+@model int
+@inject Microsoft.Extensions.Options.IOptions<KD_Restaurant.Options.PaymentLedgerOptions> LedgerOptions
+@if(LedgerOptions.Value.Enabled && await Access.RouteAsync(User,"PaymentLedger","Index")){
+    <a asp-area="Admin" asp-controller="PaymentLedger" asp-action="Index" asp-route-orderId="@Model" class="btn btn-outline-primary">Thanh toán · Cash / chuyển khoản / QR VNPAY · điều chỉnh</a>
+}

@@ -1,0 +1,20 @@
+@model KD_Restaurant.ViewModels.VnpayAdminList
+@{ ViewData["Title"]="Giao dịch VNPAY Sandbox"; }
+<div class="pagetitle"><h1>Giao dịch VNPAY <small>Sandbox</small></h1></div>
+<section class="section"><div class="card"><div class="card-body pt-3">
+<p class="alert alert-warning">Chỉ môi trường Sandbox. Pending/Unknown là tiền đang giữ chỗ, không phải hoàn thành công.</p>
+@if(!Model.RefundSchemaReady){<p class="alert alert-info">Schema refund chưa sẵn sàng; không hiển thị số tiền hoàn giả định bằng 0.</p>}
+<form method="get" class="row g-2 mb-3">
+<div class="col-12 col-md-3"><label class="form-label">Order / TxnRef / TransactionNo<input class="form-control" name="search" maxlength="100" value="@Model.Search" /></label></div>
+<div class="col-12 col-md-3"><label class="form-label">Trạng thái<select class="form-select" name="state"><option value="">Tất cả</option>@foreach(var s in Enum.GetValues<VnpayState>()){<option value="@((byte)s)" selected="@(Model.State==s)">@s</option>}</select></label></div>
+<div class="col-6 col-md-2"><label class="form-label">Từ ngày (UTC+7)<input class="form-control" type="date" name="from" value="@Model.From?.ToString("yyyy-MM-dd")" /></label></div>
+<div class="col-6 col-md-2"><label class="form-label">Đến ngày (UTC+7)<input class="form-control" type="date" name="to" value="@Model.To?.ToString("yyyy-MM-dd")" /></label></div>
+<div class="col-12 col-md-2 align-self-end"><button class="btn btn-primary mb-2">Lọc</button></div></form>
+<div class="table-responsive"><table class="table table-striped"><thead><tr><th>Order / Chi nhánh</th><th>Tham chiếu</th><th>Khách</th><th>Thu / Giữ hoàn / Đã hoàn / Còn hoàn</th><th>Trạng thái</th><th>UTC</th><th></th></tr></thead><tbody>
+@foreach(var row in Model.Rows){<tr><td>#@row.Payment.IdOrder<br />@row.Branch</td><td class="text-break">@row.Payment.TxnRef<br />@row.Payment.TransactionNo</td><td>@row.Customer</td><td>@(row.CapturedVerified?row.Payment.Amount.ToString("N0"):"Chưa xác minh thu")<br />@(row.Balance==null?"Chưa xác minh":$"{row.Balance.Held:N0} / {row.Balance.Refunded:N0} / {row.Balance.Available:N0}")</td><td>@row.Payment.State<br />@row.Payment.ReviewReason</td><td>@row.Payment.CreatedAtUtc.ToString("dd/MM/yyyy HH:mm")<br />@row.Payment.ConfirmedAtUtc?.ToString("dd/MM/yyyy HH:mm")</td><td><a asp-action="Details" asp-route-id="@row.Payment.Id">Chi tiết</a></td></tr>}
+@if(Model.Rows.Count==0){<tr><td colspan="7">Không có giao dịch trong phạm vi/bộ lọc.</td></tr>}
+</tbody></table></div>
+<nav aria-label="Phân trang"><span>Trang @Model.Page / @Model.TotalPages</span>
+@if(Model.Page>1){<a class="btn btn-outline-secondary" asp-route-page="@(Model.Page-1)" asp-route-search="@Model.Search" asp-route-state="@Model.State" asp-route-from="@Model.From?.ToString("yyyy-MM-dd")" asp-route-to="@Model.To?.ToString("yyyy-MM-dd")">Trước</a>}
+@if(Model.Page<Model.TotalPages){<a class="btn btn-outline-secondary" asp-route-page="@(Model.Page+1)" asp-route-search="@Model.Search" asp-route-state="@Model.State" asp-route-from="@Model.From?.ToString("yyyy-MM-dd")" asp-route-to="@Model.To?.ToString("yyyy-MM-dd")">Sau</a>}</nav>
+</div></div></section>

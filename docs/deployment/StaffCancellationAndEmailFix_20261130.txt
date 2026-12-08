@@ -1,0 +1,130 @@
+KD_RESTAURANT — SỬA EMAIL BOOKING4063 VÀ HỦY THEO YÊU CẦU KHÁCH SAU XẾP BÀN
+Ngày 30/11/2026, UTC+7.
+
+KẾT QUẢ: ĐÃ TRIỂN KHAI PACKAGE MỚI; EMAIL4063 SMTP-ACCEPTED; CHƯA THỬ HỦY BOOKING THẬT.
+
+1. NGUYÊN NHÂN
+
+Email4063 có confirmation/Event1 nhưng Pending attempts0 vì cổng5123 lại do Debug PID24020
+phục vụ, thay cho Production PID27672 đã kích hoạt trước đó. Debug dùng Development, thiếu
+cờ Worker và bộ SMTP trong JSON khác User environment đã gửi thành công. Không phải Outbox
+thiếu confirmation hoặc thiếu event. Không gán Pending thành Sent thủ công.
+
+Nút hủy phía nhà hàng bị ẩn vì BookingCancellationPolicy.CanRequest trước đây chỉ cho hủy
+theo yêu cầu khi chưa có IdTable; sau xếp bàn chỉ cho no-show quá giờ. Đây là policy chủ động,
+không phải lỗi mất quyền Super Admin. Yêu cầu mới cho phép nhà hàng xử lý yêu cầu khách sau
+xếp bàn đã được áp dụng riêng ở policy NHÂN VIÊN, trước check-in/phục vụ và qua guard tài chính.
+Policy khách tự hủy sau confirmation không đổi.
+
+2. SOURCE THỰC SỰ SỬA
+
+- Services/BookingCancellationPolicy.cs: bỏ điều kiện chưa gán bàn ở nhánh yêu cầu khách của
+  nhà hàng. Vẫn Reserved/active, chưa service start/end, PrePayment guard và no-show sau giờ.
+- Areas/Admin/Controllers/BookingsController.cs: cập nhật thông báo lỗi cho policy mới;
+  không bỏ cancel permission/branch scope/transaction/Order lock/payment/Card/Void guards.
+- Areas/Admin/Views/Bookings/Details.cshtml: giải thích điều kiện hủy mới và lý do bắt buộc.
+- Areas/Admin/Controllers/BookingWorkflowController.cs + ViewModels/BookingWorkflowViewModel.cs:
+  CanRequestCancellation tính từ policy và quyền Bookings.Cancel, resource đã qua branch scope.
+- Areas/Admin/Views/BookingWorkflow/Index.cshtml: liên kết đỏ 'Hủy theo yêu cầu khách · xem
+  điều kiện' đến Details để thực hiện form có AntiForgery/lý do; không hủy trực tiếp bằng GET.
+- Program.cs: Development đọc riêng Smtp keys từ User environment; process environment/CLI
+  explicit giữ độ ưu tiên cao hơn. Không log giá trị hoặc thêm sender/Worker thứ hai.
+- appsettings.Development.json: bật SelfCancel/Worker, boundary4059, attempts3/timeout30;
+  loại SMTP UserName/Password/FromEmail cũ khỏi file, dùng User environment hiện có. Không
+  thay đổi Gmail credential trong User environment. Options defaults vẫn giữ an toàn.
+- Tests/BookingWorkflowChecks/StaffAssignedCancellationChecks.cs + Program.cs: thêm test.
+- Tests/BookingRefactorChecks/RestaurantEnhancementChecks.cs: cập nhật hai kỳ vọng policy cũ.
+
+Các helper deployment: PreflightAssignTableEmail.ps1/BackupAssignTableEmail.ps1 thêm đường
+dẫn evidence tùy chọn; ReadAssignTableBusinessState.ps1 thêm prefix để không ghi đè chứng cứ
+triển khai trước. ActivateStaffCancellation.ps1/MonitorStaffCancellation.ps1 có receipt và
+đường dẫn riêng, không replay lần activation trước.
+
+3. QUY TẮC SAU SỬA
+
+Khách: sau confirmation vẫn bị CONFIRMED, kể cả email Pending/Failed/Sent hoặc bàn hiện tại
+đổi/NULL. Không tự hủy bằng thay ID hoặc giả trạng thái nút.
+Nhà hàng: người có quyền Cancel đúng chi nhánh có thể yêu cầu hủy sau xếp bàn, trước phục vụ.
+Order mở cần thêm quyền Void. Có Pending/NeedsReview/nghĩa vụ chưa đối soát vẫn bị chặn.
+Không tự hoàn tiền/đổi trạng thái Payment. Luồng paid/receipt giữ guard và chứng từ hiện có.
+No-show vẫn phải quá giờ; không cho giả no-show trước hẹn hoặc hủy Booking đang Serving.
+Hủy thật phải có lý do, audit/transaction; giữ món và lịch sử; chỉ giải phóng bàn nếu không
+bị Booking active khác giữ. Không tự cấp quyền, không mở hủy sau check-in.
+
+4. TEST/BUILD
+
+dotnet run --project Tests/BookingWorkflowChecks/BookingWorkflowChecks.csproj -c Release
+ --no-restore -p:OutputPath=bin/StaffCancellationValidation/
+PASS118 checks:105 checks trước +13 checks mới.
+LocalDB riêng: KD_BookingWorkflow_Test_a878cdc130fa467298e5d1d884c5c211.
+Capture SMTP/no-network; không dùng DB thật cho test, không gọi MoMo.
+
+Checks mới: controller AssignTable rồi staff Cancel; khách vẫn CONFIRMED; thiếu quyền bị403;
+staff hủy thành công trước phục vụ, context mới thấy Booking đóng, unpaid Order void, món
+giữ nguyên, bàn giải phóng, confirmation/Event1 giữ, đúng1 audit/Event2; hủy lặp bị chặn;
+MoMo Pending vẫn chặn và không ghi một phần; Serving vẫn không được hủy.
+
+Hai assertion trong RestaurantEnhancementChecks đã cập nhật theo nghiệp vụ mới nhưng không
+chạy lại toàn bộ suite BookingRefactorChecks. Không tuyên bố suite đó đã PASS trong lượt này.
+Publish Release thành công với output trung gian bin/StaffCancellationPublishBuild và package
+mới riêng; không build đè binary đang phục vụ. git diff --check các source thuộc phạm vi đạt.
+Chưa kiểm thử thao tác F5 sau sửa bằng phiên IDE thật; cấu hình Development và provider đã
+chuẩn bị cho lần build/chạy mới. Không dùng Dev stale credentials trong JSON để nghiệm thu.
+
+5. BACKUP/PREFLIGHT/DEPLOYMENT
+
+Backup COPY_ONLY/CHECKSUM mới, VERIFYONLY WITH CHECKSUM đạt:
+C:\Program Files\Microsoft SQL Server\MSSQL16.SQLEXPRESS\MSSQL\Backup\KD_Restaurant_Pre_AssignTableEmail_20261130_194254_170_cfbd02b983f144489c3b8d97c69820ae.bak
+Kích thước18.244.096 bytes; hoàn tất UTC12:42:54.8029457 (19:42:54VN).
+Không ghi đè backup cũ, không restore, migration hoặc DDL.
+
+Preflight SELECT đúng KHACDUC204\SQLEXPRESS / KD_Restaurant ONLINE:
+3 Sent cũ +1 Pending4063, attempts0, recipient/content/confirmation hợp lệ. Không Sending/
+NeedsReview hoặc pending cần sửa. Không tạo/sửa/retry event thủ công.
+
+Process cũ PID24020 Debug đã đối chiếu command line và hash trước khi dừng.
+Process mới PID22328, Production, cổng5123; chỉ một instance mới được khởi động.
+Package/content root:
+D:\DACN\KD_Restaurant\KD_Restaurant\bin\ProductionPublish\20261130_StaffCancellation_194258
+SHA256 DLL:
+0D5261CDDF3A9EA5ADB6762F4933C196AA06A38E014A790AD0C0807CE761B00B
+
+Startup trực tiếp xác nhận SelfCancel=True, boundary4059, Worker=True, SmtpConfigured=True,
+EventTypes1,2, Production và đúng content root. attempts3/timeout30.
+Seeder false explicit CLI; Production PaymentDemo=false, NewMoMoPayments=false giữ nguyên.
+SMTP lấy từ User environment hiện có, không ghi credential vào package/report/log/CLI.
+
+6. EMAIL4063 ĐÃ GỬI QUA OUTBOX
+
+OutboxId:118840dc-d12b-4b05-892c-9b5089b4ea56, EventType1.
+LastAttemptAtUtc2026-11-30T12:43:59.0285250.
+SentAtUtc2026-11-30T12:44:07.7138298 =19:44:07 giờ Việt Nam.
+Cuối Sent=2, AttemptCount1, LastErrorCodeNULL.
+3 Sent cũ vẫn attempts1 và thời gian gửi cũ; không gửi lại4060/4061/4062.
+Tổng sau xử lý Sent4, Pending/Sending/Failed/NeedsReview/Suppressed0.
+Gmail SMTP đã chấp nhận thư, chưa có bằng chứng Inbox/Spam thực tế của người nhận.
+Không gửi thư thử ngoài Outbox, không EventType3, không sửa nghiệp vụ chuyển bàn.
+
+7. HẬU KIỂM VÀ GIỚI HẠN
+
+GET /Account/Login200; listener5123 PID22328. Không đăng nhập bằng password thật để test.
+So sánh row count/checksum trước/sau của Booking,Order,OrderDetail,MoMoPayment,PointHistory,
+PromotionUsage,Confirmation,Cancellation,RefundRequest,Tables và EF history đều khớp.
+Đây là đối chiếu nhanh, không thay thế audit mật mã toàn DB. Không thực hiện DML nghiệp vụ;
+chỉ Worker cập nhật Outbox được phê duyệt. Booking4063 không bị hủy, bàn/Order/Payment giữ nguyên.
+
+Chưa bấm form hủy bằng tài khoản thật hoặc thử hủy Booking thật. Chủ dự án tải lại trang4063,
+chọn 'Hủy theo yêu cầu khách · xem điều kiện', vào Details và xem form/lý do. Nút/form chỉ có
+khi đúng quyền, chưa phục vụ và trạng thái tài chính cho phép; server kiểm tra lại lúc POST.
+Nếu Inbox chưa thấy thư, kiểm tra Spam/địa chỉ Booking và delivery; không tự resend Sent.
+
+Bằng chứng trong docs/deployment:
+StaffCancellationProductionPreflight_20261130.json, StaffCancellationProductionBackup_20261130.json,
+StaffCancellationOldInstance_20261130.json, StaffCancellationActivationReceipt_20261130.json,
+StaffCancellationProductionResult_20261130.json, StaffCancellationBusinessStateBefore/After_20261130.json,
+StaffCancellationBusinessComparison_20261130.json.
+Log tests: docs/StaffAssignedCancellationChecks.log.
+Log runtime: docs/runtime/StaffCancellationProduction_20261130_194345_185.stdout.log.
+
+KẾT LUẬN: ĐÃ ÁP DỤNG SOURCE/PACKAGE MỚI VÀ SMTP-ACCEPTED4063.
+Chờ xác nhận Inbox và nghiệm thu thao tác UI thực tế; không tuyên bố đã hủy Booking thật.

@@ -1,0 +1,6 @@
+{
+  "BookingWorkflow": {
+    "SelfCancelEnabled": true,
+    "LegacyBookingHighWatermark": 4059
+  }
+}
