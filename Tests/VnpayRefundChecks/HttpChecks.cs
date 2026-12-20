@@ -65,6 +65,10 @@ internal static class HttpChecks
             }
             await using(var db=new KDContext(options))
             {
+                check(!await new RestaurantStatisticsService(db).Paid(db.tblBranch).AnyAsync(o=>o.Id==1),"prepaid booking excluded before service ends");
+                var booking=await db.tblBooking.SingleAsync(x=>x.IdBooking==1);
+                booking.IdStatus=4; booking.isActive=false; booking.ServiceEndedAtUtc=now;
+                await db.SaveChangesAsync();
                 var revenue=await new RestaurantStatisticsService(db).Paid(db.tblBranch).Where(o=>o.Id==1).SumAsync(o=>o.Revenue);check(revenue==8000,"net order revenue deducts successful refund once");
                 check((await db.OrderPayments.SingleAsync()).Amount==9000&&(await db.tblOrder.SingleAsync()).PaymentTime==now,"refund leaves receipt, Paid and original money intact");
                 var audit=await db.VnpayRefundAudits.SingleAsync();audit.AmountDelta=-9000;var denied=false;try{await db.SaveChangesAsync();}catch(InvalidOperationException){denied=true;}check(denied,"refund audit mutation denied");

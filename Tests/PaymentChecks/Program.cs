@@ -115,6 +115,70 @@ void Assert(bool condition, string message = "Assertion failed")
     if (!condition) throw new Exception(message);
 }
 
+await Check("MoMo defaults off and creation is rejected before HTTP; old signatures still verify", async () =>
+{
+    Assert(!new MomoOptions().NewPaymentsEnabled);
+    var disabled = Fixture.Gateway(options: new MomoOptions
+    { PartnerCode = "test-partner", AccessKey = "test-access", SecretKey = "test-only-key" });
+    Assert(!disabled.NewPaymentsAllowed);
+    var result = await disabled.CreatePaymentAsync(new MomoPaymentRequest
+    { Amount = 100000, OrderId = "blocked", RequestId = "blocked" });
+    Assert(!result.Success && result.PayUrl == null); // NoNetwork throws if HTTP is attempted.
+    Assert(disabled.ValidateCallback(Fixture.Callback()));
+});
+await Check("shared checkout policy rejects every forged MoMo alias and keeps POS/bank/VNPAY", () =>
+{
+    // Exercise the actual policy used by both SubmitBooking and ConfirmPayment.
+    // Never open SQL: this is a guard test, not a persistence/concurrency test.
+    using var db = new KDContext(new DbContextOptionsBuilder<KDContext>()
+        .UseSqlServer("Server=never-open.invalid;Database=NeverOpen;Integrated Security=True").Options);
+    var disabled = Fixture.Gateway(options: new MomoOptions());
+    using var services = new ServiceCollection()
+        .AddSingleton(Options.Create(new VnpayOptions { Enabled = true, Environment = "Sandbox" }))
+        .AddSingleton(Options.Create(new PaymentLedgerOptions { Enabled = true })).BuildServiceProvider();
+    var member = new MembershipService(db);
+    var controller = new CartController(db, disabled, member, NullLogger<CartController>.Instance,
+        new MomoSettlementService(db, disabled, member))
+    { ControllerContext = new() { HttpContext = new DefaultHttpContext { RequestServices = services,
+        User = new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.Role, "Customer")], "fixture")) } } };
+    var policy = typeof(CartController).GetMethod("CustomerMethodAllowed",
+        System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!;
+    bool Allowed(string method, bool items = true) => (bool)policy.Invoke(controller, [method, items])!;
+    foreach (var method in new[] { "MOMO", "MOMO_WALLET", "MOMO_ATM", "MOMO_CARD", "momo_wallet" })
+        Assert(!Allowed(method) && !Allowed(method, false), method);
+    Assert(Allowed("IN_STORE") && Allowed("BANK_TRANSFER") && Allowed("VNPAY"));
+    Assert(!Allowed("VNPAY", false));
+    return Task.CompletedTask;
+});
+await Check("disabled MoMo creation does not disable authenticated legacy query", async () =>
+{
+    var disabled = Fixture.Gateway(new StubNetwork(async request =>
+    {
+        Assert(request.RequestUri!.AbsolutePath == "/v2/gateway/api/query");
+        using var body = JsonDocument.Parse(await request.Content!.ReadAsStringAsync());
+        return Fixture.QueryResponse(new { partnerCode = "test-partner",
+            requestId = body.RootElement.GetProperty("requestId").GetString(), orderId = "payment-1",
+            amount = 100000, transId = 123456789, resultCode = 0, responseTime = 1700000000000L, extraData = "" });
+    }), new MomoOptions { PartnerCode = "test-partner", AccessKey = "test-access", SecretKey = "test-only-key" });
+    Assert(!disabled.NewPaymentsAllowed);
+    var result = await disabled.QueryPaymentAsync("payment-1");
+    Assert(result?.ResultCode == 0 && result.TransId == 123456789);
+});
+await Check("Checkout removes MoMo options in both languages without removing supported methods", () =>
+{
+    var checkout = File.ReadAllText("Views/Cart/Checkout.cshtml");
+    Assert(!checkout.Contains("value=\"MOMO") && !checkout.Contains("Booking.MomoUnavailable"));
+    foreach (var method in new[] { "IN_STORE", "BANK_TRANSFER", "VNPAY" })
+        Assert(checkout.Contains("value=\"" + method + "\""));
+    Assert(File.ReadAllText("Program.cs").Contains("PostConfigure<MomoOptions>(options => options.NewPaymentsEnabled = false)"));
+    return Task.CompletedTask;
+});
+if (args.SequenceEqual(new[] { "--discontinue-momo" }))
+{
+    Console.WriteLine($"Completed {count} MoMo discontinuation checks. Guard/signature/mock HTTP only; no database connections.");
+    return;
+}
+
 await Check("official callback field order matches independent HMAC vector", () =>
 {
     var callback = Fixture.Callback();
@@ -690,7 +754,7 @@ sealed class Fixture : IAsyncDisposable
     public required SqliteConnection Connection { get; init; }
     public required MomoSettlementService Settlement { get; init; }
     public static MomoPaymentService Gateway(HttpMessageHandler? handler = null, MomoOptions? options = null) => new(new HttpClient(handler ?? new NoNetwork()),
-        Options.Create(options ?? new MomoOptions { PartnerCode = "test-partner", AccessKey = "test-access", SecretKey = "test-only-key" }),
+        Options.Create(options ?? new MomoOptions { NewPaymentsEnabled = true, PartnerCode = "test-partner", AccessKey = "test-access", SecretKey = "test-only-key" }),
         NullLogger<MomoPaymentService>.Instance);
 
     public static MomoCallbackModel Callback()

@@ -38,7 +38,7 @@ namespace KD_Restaurant.ViewModels
         public string? Image { get; set; }
         public bool IsActive { get; set; }
         public int Quantity { get; set; }
-        public int Star { get; set; }
+        public KD_Restaurant.Services.MenuRating Rating { get; set; }
     }
 
     public class MenuCategoryFormModel

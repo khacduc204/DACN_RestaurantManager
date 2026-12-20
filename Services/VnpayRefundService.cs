@@ -10,7 +10,7 @@ using Microsoft.Extensions.Options;
 
 namespace KD_Restaurant.Services;
 
-public sealed class VnpayRefundService(KDContext db,AccessControl access,IVnpayRefundClient client,IOptions<VnpayOptions> options,
+public sealed partial class VnpayRefundService(KDContext db,AccessControl access,IVnpayRefundClient client,IOptions<VnpayOptions> options,
     IOptions<PaymentLedgerOptions> ledger,TimeProvider clock)
 {
     private DateTime Now=>clock.GetUtcNow().UtcDateTime;

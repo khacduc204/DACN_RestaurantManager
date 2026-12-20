@@ -2,7 +2,7 @@ namespace KD_Restaurant.Options
 {
     public class MomoOptions
     {
-        public bool NewPaymentsEnabled { get; set; } = true;
+        public bool NewPaymentsEnabled { get; set; } = false;
         public string PartnerCode { get; set; } = string.Empty;
         public string AccessKey { get; set; } = string.Empty;
         public string SecretKey { get; set; } = string.Empty;

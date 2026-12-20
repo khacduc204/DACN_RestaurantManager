@@ -39,6 +39,78 @@ namespace KD_Restaurant.Areas.Admin.Controllers
         private IQueryable<tblBranch> ReadableBranches() => BookingBranchAccess.ReadableBranches(_context,
             HttpContext.RequestServices.GetRequiredService<IConfiguration>(), User, PermissionKeys.BookingManagement);
 
+        private Task<bool> CanEditBookingsAsync() =>
+            new AccessControl(_context, HttpContext.RequestServices.GetRequiredService<IConfiguration>())
+                .RouteAsync(User, "Bookings", "Edit");
+
+        private IQueryable<tblBooking> EditScope() =>
+            BookingBranchAccess.ReadableBookingHistory(_context, ReadableBranches());
+
+        [HttpGet]
+        public async Task<IActionResult> Edit(int id)
+        {
+            if (!await CanEditBookingsAsync()) return Forbid();
+            var scope = EditScope().Where(b => b.IdBooking == id);
+            var booking = await scope.AsNoTracking().Include(b => b.Branch).Include(b => b.Table).SingleOrDefaultAsync();
+            if (booking == null) return NotFound();
+            if (!(await StaffBookingEdit.EligibleAsync(_context, scope)).Contains(id))
+                return EditNotice(id, "StaffEdit.Locked");
+            return await EditFormAsync(booking, new CustomerBookingEditInput
+            {
+                Date = booking.BookingDate.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture),
+                Slot = BookingSchedule.Appointment(booking.BookingDate, booking.TimeSlot)?.ToString("HH:mm"),
+                Guests = booking.NumberGuests, Note = booking.Note, Version = StaffBookingEdit.Version(booking)
+            });
+        }
+
+        [HttpPost, ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit([FromRoute] int id, [FromForm] CustomerBookingEditInput input)
+        {
+            if (id <= 0) return BadRequest();
+            try
+            {
+                await using var tx = await PaymentTransaction.BeginAsync(_context);
+                if (!await CanEditBookingsAsync()) return Forbid();
+                await PaymentTransaction.LockBookingAsync(_context, id);
+                await PaymentTransaction.LockBookingOrdersAsync(_context, id);
+                var scope = EditScope().Where(b => b.IdBooking == id);
+                var booking = await scope.Include(b => b.Branch).Include(b => b.Table).SingleOrDefaultAsync();
+                if (booking == null) return NotFound();
+                if (!(await StaffBookingEdit.EligibleAsync(_context, scope)).Contains(id))
+                    return EditNotice(id, "StaffEdit.Locked");
+                if (StaffBookingEdit.Version(booking) != input.Version)
+                    return EditNotice(id, "Reservation.EditStale");
+                var error = ModelState.IsValid ? await StaffBookingEdit.ApplyAsync(_context, booking, input) : "Reservation.EditInvalid";
+                if (error != null) return await EditFormAsync(booking, input, error);
+                var notify = await HasAssignmentEmailAsync(id);
+                await _context.SaveChangesAsync();
+                await tx.CommitAsync();
+                return EditNotice(id, notify ? "StaffEdit.SavedEmail" : "Reservation.EditSaved");
+            }
+            catch (DbUpdateConcurrencyException) { return EditNotice(id, "Reservation.EditStale"); }
+            catch (Microsoft.Data.SqlClient.SqlException ex) when (ex.Number == 1205)
+            { return EditNotice(id, "Reservation.EditStale"); }
+            catch (DbUpdateException ex) when (ex.InnerException is Microsoft.Data.SqlClient.SqlException { Number: 1205 })
+            { return EditNotice(id, "Reservation.EditStale"); }
+        }
+
+        private Task<bool> HasAssignmentEmailAsync(int id) => _context.BookingEmailOutbox
+            .AnyAsync(e => e.BookingId == id && e.EventType == BookingEmailEvent.AssignedConfirmation);
+
+        private async Task<IActionResult> EditFormAsync(tblBooking booking, CustomerBookingEditInput input, string? error = null)
+        {
+            ViewData["Booking"] = booking;
+            ViewData["EditError"] = error;
+            ViewData["HasAssignmentEmail"] = await HasAssignmentEmailAsync(booking.IdBooking);
+            return View("Edit", input);
+        }
+
+        private IActionResult EditNotice(int id, string key)
+        {
+            TempData[$"StaffEdit:{id}"] = key;
+            return RedirectToAction(nameof(Details), new { id });
+        }
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> CancelInternalTestOrder3043(int orderId, int bookingId, string? confirmation)
@@ -118,6 +190,9 @@ namespace KD_Restaurant.Areas.Admin.Controllers
             var allOrderCards = await BookingReadModels.OrdersAsync(_context, _settlement, bookings);
 
             var bookingIds = bookings.Select(b => b.IdBooking).ToList();
+            if (bookingIds.Count > 0 && await CanEditBookingsAsync())
+                ViewData["EditableBookings"] = await StaffBookingEdit.EligibleAsync(_context,
+                    EditScope().Where(b => bookingIds.Contains(b.IdBooking)));
             var bookingOrders = await BuildBookingOrderIdsAsync(bookingIds);
             var orderItemsLookup = await BuildOrderLookupAsync(bookingOrders.Values.Where(ids => ids.Count == 1).Select(ids => ids[0]).ToList());
             var voidCounts = await _context.tblOrder.AsNoTracking()
@@ -131,7 +206,10 @@ namespace KD_Restaurant.Areas.Admin.Controllers
             {
                 if (booking.IdBranch is not int branch || !await HasCancelAccessAsync(booking, branch)) continue;
                 if ((BookingCancellationPolicy.CanRequest(booking, false, now) || BookingCancellationPolicy.CanRequest(booking, true, now, HttpContext.RequestServices.GetRequiredService<IConfiguration>())) &&
-                    allOrderCards.Where(o => o.BookingId == booking.IdBooking).All(o => o.Readiness is OrderReadiness.Open or OrderReadiness.Paid or OrderReadiness.Voided))
+                    allOrderCards.Where(o => o.BookingId == booking.IdBooking).All(o => o.Readiness is OrderReadiness.Open or OrderReadiness.Paid or OrderReadiness.Voided) &&
+                    !allOrderCards.Any(o=>o.BookingId==booking.IdBooking && o.Readiness==OrderReadiness.Paid &&
+                        o.Method is BookingFinancialEvidence.Cash or "Điểm thành viên") &&
+                    await BookingCancellationPolicy.FinanciallyAllowedAsync(_context, booking.IdBooking))
                     cancellableBookings.Add(booking.IdBooking);
             }
 
@@ -157,6 +235,8 @@ namespace KD_Restaurant.Areas.Admin.Controllers
                     AvailableOrderIds = ids ?? new List<int>(),
                     HasDataIssue = ids?.Count != allOrderCards.Count(o => o.BookingId == b.IdBooking) && ids?.Count > 0,
                     CanCancel = cancellableBookings.Contains(b.IdBooking),
+                    CanReviewNoShow = b.IdBranch is int branchIdForReview && cancelBranches.GetValueOrDefault(branchIdForReview) &&
+                        BookingCancellationPolicy.CanRequest(b, true, now, HttpContext.RequestServices.GetRequiredService<IConfiguration>()),
                     Id = b.IdBooking,
                     Orders = allOrderCards.Where(o => o.BookingId == b.IdBooking).ToList(),
                     IsOverdue = BookingOrderGuards.GetBookingLifecycle(b) == BookingLifecycle.Reserved && !b.ServiceStartedAtUtc.HasValue &&
@@ -1113,7 +1193,15 @@ namespace KD_Restaurant.Areas.Admin.Controllers
                 return BadRequest(new { success = false, message = "Thông tin huỷ không hợp lệ." });
 
             tblBooking booking;
-            var reason = (request.NoShow ? BookingCancellationPolicy.NoShowPrefix : BookingCancellationPolicy.CustomerPrefix) + request.Reason!.Trim();
+            if (request.ReasonKind!=null)
+            {
+                if (request.NoShow || request.RestaurantCancel || request.ReasonKind is not ("absence" or "restaurant" or "customer")) return BadRequest();
+                request.NoShow=request.ReasonKind=="absence";
+                request.RestaurantCancel=request.ReasonKind=="restaurant";
+            }
+            if (request.NoShow && request.RestaurantCancel) return BadRequest();
+            var reason = (request.NoShow ? BookingCancellationPolicy.NoShowPrefix :
+                request.RestaurantCancel ? BookingCancellationPolicy.RestaurantPrefix : BookingCancellationPolicy.CustomerPrefix) + request.Reason!.Trim();
             try
             {
                 await using var transaction = await PaymentTransaction.BeginAsync(_context);
@@ -1142,10 +1230,22 @@ namespace KD_Restaurant.Areas.Admin.Controllers
                 await PaymentTransaction.LockBookingOrdersAsync(_context, booking.IdBooking);
                 var orders = await _context.tblOrder.Where(o => o.IdBooking == booking.IdBooking)
                     .Include(o => o.tblOrder_detail).ToListAsync();
-                foreach(var ledgerOrder in orders)
-                    if(await PaymentLedgerStore.HasObligationAsync(_context,ledgerOrder.IdOrder))
-                        return Conflict(new{success=false,message="Có khoản thu Payment Ledger; cần xử lý nghĩa vụ trước khi hủy."});
+                if (await _context.BookingCancellations.AnyAsync(c=>c.BookingId==booking.IdBooking))
+                    return Conflict(new { success=false, message="Booking đã được xử lý." });
+                var withRefund = !string.IsNullOrWhiteSpace(request.RefundPreview);
+                BookingRefundObligation? obligation = null;
+                if (withRefund && !request.NoShow && !request.RestaurantCancel) return BadRequest();
+                if (!withRefund && !await BookingCancellationPolicy.FinanciallyAllowedAsync(_context, orders))
+                    return Conflict(new { success=false, message="Có khoản thu hoặc giao dịch chưa được xác minh đóng; cần xử lý nghĩa vụ Payment Ledger trước khi hủy." });
+                // Reuse the narrowly scoped audit-only writer grant after verified
+                // terminal-unpaid evidence. Receipts/provider states stay immutable.
+                var orderIds = orders.Select(o => o.IdOrder).ToArray();
+                if (!withRefund && await PaymentLedgerStore.AvailableAsync(_context))
+                    foreach (var id in await _context.OrderPayments.Where(p => orderIds.Contains(p.IdOrder)).Select(p => p.IdOrder).Distinct().ToListAsync())
+                        _context.LedgerCustomerCancellationOrderIds.Add(id);
 
+                if (withRefund && orders.Count == 0)
+                    return Conflict(new { success=false, message="Đơn đã thay đổi. Vui lòng kiểm tra lại." });
                 if (orders.Count > 0)
                 {
                     if (!await _settlement.PaymentStoreAvailableAsync())
@@ -1160,13 +1260,34 @@ namespace KD_Restaurant.Areas.Admin.Controllers
                     if (booking.IdCustomer is int customerId)
                         await PaymentTransaction.LockCardAsync(_context, customerId);
                     var evidence = await BookingFinancialEvidence.ReadAsync(_context, _settlement, booking, orders);
-                    if (evidence.Values.Any(o => BookingOrderGuards.GetOrderReadiness(o) is not (OrderReadiness.Open or OrderReadiness.Paid or OrderReadiness.Voided)))
+                    if (evidence.Values.Any(o => BookingOrderGuards.GetOrderReadiness(o) is not (OrderReadiness.Open or OrderReadiness.Paid or OrderReadiness.Voided)
+                        && !(withRefund && BookingOrderGuards.GetOrderReadiness(o)==OrderReadiness.Pending)) ||
+                        !withRefund && orders.Any(o=>o.PaymentTime.HasValue && o.PaymentMethod is BookingFinancialEvidence.Cash or "Điểm thành viên"))
                         return Conflict(new { success = false, message = "Cần đối soát bằng chứng huỷ và thanh toán của đơn trước khi huỷ đặt bàn." });
                     if (orders.Any(o => !o.HasVoidMarker && !o.PaymentTime.HasValue) &&
                         await GetBranchActorAsync(booking.Branch, BookingBranchOperation.VoidOrder) == null)
                         return StatusCode(403, new { success = false, message = "Hủy đặt bàn có đơn mở cần thêm quyền Void Order." });
+                    if (withRefund)
+                    {
+                        var preview = await RefundPreviewAsync(booking, orders);
+                        obligation = request.NoShow ? preview?.Absence : preview?.Restaurant;
+                        if (preview == null || obligation == null || preview.Token != request.RefundPreview)
+                            return Conflict(new { success=false, message="Chứng từ hoặc quyền đã thay đổi. Hãy kiểm tra lại trước khi hủy." });
+                        if (obligation.UsedPoints > 0 || obligation.ReversedEarn > 0)
+                        {
+                            if (booking.IdCustomer is not int owner) return Conflict(new { success=false, message="Không xác định được chủ thẻ." });
+                            await new MembershipService(_context).ReverseBookingPointsAsync(owner,orders.Where(o=>o.PaymentTime.HasValue),request.NoShow);
+                        }
+                        _context.Add(obligation);
+                        foreach(var open in orders.Where(o=>!o.PaymentTime.HasValue && !obligation.Sources.Any(s=>s.OrderId==o.IdOrder)))
+                        {
+                            if(!await BookingLedgerCancellation.AllowedAsync(_context,[open]))
+                                return Conflict(new { success=false, message="Đơn mở cần đối soát." });
+                            _context.LedgerCustomerCancellationOrderIds.Add(open.IdOrder);
+                        }
+                    }
                     var cancelledAt = DateTime.UtcNow;
-                    foreach (var order in orders.Where(o => !o.HasVoidMarker && !o.PaymentTime.HasValue))
+                    foreach (var order in orders.Where(o => !o.HasVoidMarker && !o.PaymentTime.HasValue && obligation?.Sources.Any(s=>s.OrderId==o.IdOrder)!=true))
                     {
                         if (order.TimeIn.HasValue || order.TimeOut.HasValue)
                             return Conflict(new { success = false, message = "Đơn có dấu vết phục vụ; không tự hủy nghĩa vụ." });
@@ -1180,7 +1301,15 @@ namespace KD_Restaurant.Areas.Admin.Controllers
                 if (booking.PrePayment.GetValueOrDefault() != 0)
                     return Conflict(new { success = false, message = "Đặt bàn có khoản trả trước cần đối soát." });
 
-                if (booking.IdTable is int tableId)
+                if (!withRefund && request.NoShow && orders.All(o=>!o.PaymentTime.HasValue) &&
+                    await VnpayRefundService.HasBookingStoreAsync(_context))
+                {
+                    var basis=orders.Where(o=>o.VoidReason==reason && o.VoidedAtUtc.HasValue).Sum(o=>(long)o.AmountAfterPromotion);
+                    _context.Add(new BookingRefundObligation { BookingId=booking.IdBooking, NoShow=true,
+                        Basis=basis, Fee=BookingRefundPreview.FeeFor(basis) });
+                }
+                var refreshTable = !TableAvailability.ReservationExpired(booking);
+                if (refreshTable && booking.IdTable is int tableId)
                 {
                     if (_context.Database.IsSqlServer())
                         await _context.Database.ExecuteSqlInterpolatedAsync(
@@ -1194,7 +1323,7 @@ namespace KD_Restaurant.Areas.Admin.Controllers
 
                 booking.isActive = false;
                 booking.IdStatus = cancelledStatusId;
-                if(booking.IdTable is int cancelledTable)await TableAvailability.RefreshAsync(_context,cancelledTable);
+                if(refreshTable && booking.IdTable is int cancelledTable)await TableAvailability.RefreshAsync(_context,cancelledTable);
                 foreach (var cancelledOrder in orders)
                     await new PromotionUsageService(_context, _settlement).ReleaseAsync(cancelledOrder.IdOrder);
                 _context.BookingCancellations.Add(new BookingCancellation
@@ -1208,13 +1337,18 @@ namespace KD_Restaurant.Areas.Admin.Controllers
                 await _context.SaveChangesAsync();
                 await transaction.CommitAsync();
             }
+            catch (OrderValueException ex) { return Conflict(new { success=false, message=ex.Message }); }
             catch (Exception ex) when (ex is DbUpdateException or System.Data.Common.DbException or InvalidOperationException)
             {
                 _logger.LogError(ex, "Không thể huỷ đặt bàn {BookingId}", request.BookingId);
                 return StatusCode(503, new { success = false, message = "Chưa thể huỷ đặt bàn. Vui lòng tải lại để kiểm tra trạng thái." });
             }
+            finally { _context.LedgerCustomerCancellationOrderIds.Clear(); }
 
             // Cancellation email is delivered exclusively through the committed Outbox.
+            if (!string.IsNullOrWhiteSpace(request.RefundPreview) || request.RestaurantCancel ||
+                request.ReasonKind!=null)
+                return RedirectToAction(nameof(Details), new { id=request.BookingId });
             return Json(new { success = true });
         }
 
@@ -1347,6 +1481,15 @@ namespace KD_Restaurant.Areas.Admin.Controllers
             return View(model);
         }
 
+        private async Task<BookingRefundPreview?> RefundPreviewAsync(tblBooking booking, IReadOnlyCollection<tblOrder> orders)
+        {
+            var services = HttpContext.RequestServices;
+            if (!_context.Database.IsSqlServer() ||
+                !await BookingBranchAccess.ReadableBookingHistory(_context,ReadableBranches()).AnyAsync(b=>b.IdBooking==booking.IdBooking)) return null;
+            return await services.GetRequiredService<VnpayRefundService>().PreviewBookingAsync(User, booking, orders,
+                services.GetService<VnpayPaymentService>()?.SandboxDemoEnabled == true);
+        }
+
         [HttpGet]
         public async Task<IActionResult> Details(int id, string? returnUrl = null, int? orderId = null)
         {
@@ -1381,10 +1524,28 @@ namespace KD_Restaurant.Areas.Admin.Controllers
             var selectedOrder = booking.tblOrder.SingleOrDefault(o => o.IdOrder == selectedOrderId);
             var bookingReadCards = await BookingReadModels.OrdersAsync(_context, _settlement, [booking]);
             ViewBag.AllBookingOrders = bookingReadCards;
+            ViewData["CanEditBooking"] = await CanEditBookingsAsync() &&
+                (await StaffBookingEdit.EligibleAsync(_context, EditScope().Where(b => b.IdBooking == id))).Contains(id);
             ViewBag.CanCancelBooking = (BookingCancellationPolicy.CanRequest(booking, false, BookingSchedule.VietnamNow) ||
                 BookingCancellationPolicy.CanRequest(booking, true, BookingSchedule.VietnamNow, HttpContext.RequestServices.GetRequiredService<IConfiguration>())) &&
                 await GetBranchActorAsync(booking.Branch, BookingBranchOperation.Cancel) != null &&
-                bookingReadCards.All(o => o.Readiness is OrderReadiness.Open or OrderReadiness.Paid or OrderReadiness.Voided);
+                bookingReadCards.All(o => o.Readiness is OrderReadiness.Open or OrderReadiness.Paid or OrderReadiness.Voided) &&
+                await BookingCancellationPolicy.FinanciallyAllowedAsync(_context, booking.IdBooking);
+            if (BookingCancellationPolicy.CanRequest(booking, false, BookingSchedule.VietnamNow) &&
+                await GetBranchActorAsync(booking.Branch, BookingBranchOperation.Cancel) != null)
+            {
+                ViewBag.CanNoShow = BookingCancellationPolicy.CanRequest(booking, true, BookingSchedule.VietnamNow,
+                    HttpContext.RequestServices.GetRequiredService<IConfiguration>());
+                if (bookingReadCards.Any(c => c.Readiness is OrderReadiness.Paid or OrderReadiness.Pending) &&
+                    bookingReadCards.All(c => c.Warning == null))
+                {
+                    ViewBag.DemoRefund = await RefundPreviewAsync(booking, booking.tblOrder.ToArray());
+                    if (booking.tblOrder.Any(o=>o.PaymentTime.HasValue && o.PaymentMethod is BookingFinancialEvidence.Cash or "Điểm thành viên"))
+                        ViewBag.CanCancelBooking = false;
+                }
+            }
+            if (booking.IdStatus == 3 && await VnpayRefundService.HasBookingStoreAsync(_context))
+                ViewBag.RefundJournal = await _context.Set<BookingRefundObligation>().AsNoTracking().SingleOrDefaultAsync(x=>x.BookingId==id);
             if (selectedOrderId.HasValue && selectedOrder == null) return NotFound();
 
             var orderItems = selectedOrder?.tblOrder_detail?

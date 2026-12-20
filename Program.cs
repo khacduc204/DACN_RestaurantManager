@@ -43,8 +43,20 @@ var approvedSuperAdminIds = builder.Configuration.GetSection("Security:SuperAdmi
 if (!approvedSuperAdminIds.SequenceEqual(new[] { 11 }))
     throw new InvalidOperationException("This deployment permits only the explicitly approved Super Admin ID 11.");
 // This installation's explicit Super Admin ID must never be activated against a different database.
+// Pin the login endpoint separately from the SQL instance behind a hosting alias.
+var targetServer = builder.Configuration["DeploymentTarget:Server"];
+var targetDatabase = builder.Configuration["DeploymentTarget:Database"];
+var targetInstance = builder.Configuration["DeploymentTarget:Instance"];
+var hostingDemo = builder.Configuration.GetValue<bool>("DeploymentTarget:Demo");
+if (hostingDemo && (string.IsNullOrWhiteSpace(targetInstance) ||
+    string.Equals(targetDatabase?.Trim(), "KD_Restaurant", StringComparison.OrdinalIgnoreCase) ||
+    !builder.Configuration.GetValue<bool>("PaymentDemo:VerifySchemaOnStartup") ||
+    builder.Configuration.GetValue<bool>("DatabaseMaintenance:RunSeederOnStartup") ||
+    builder.Configuration.GetValue<bool>("BookingWorkflow:OutboxWorkerEnabled")))
+    throw new InvalidOperationException("Unsafe demo configuration.");
 var accessTarget = new Microsoft.Data.SqlClient.SqlConnectionStringBuilder(builder.Configuration.GetConnectionString("DefaultConnection"));
-if (!string.Equals(accessTarget.DataSource, builder.Configuration["DeploymentTarget:Server"], StringComparison.OrdinalIgnoreCase) ||
+if (string.IsNullOrWhiteSpace(targetServer) || string.IsNullOrWhiteSpace(targetDatabase) || !string.IsNullOrWhiteSpace(accessTarget.AttachDBFilename) ||
+    !string.Equals(accessTarget.DataSource, targetServer, StringComparison.OrdinalIgnoreCase) ||
     !string.Equals(accessTarget.InitialCatalog, builder.Configuration["DeploymentTarget:Database"], StringComparison.Ordinal))
     throw new InvalidOperationException("Branch access deployment target differs from the configured application database.");
 builder.Services.AddDbContext<KDContext>(options =>
@@ -53,6 +65,10 @@ builder.Services.AddDbContext<KDContext>(options =>
 });
 builder.Services.AddScoped<IPasswordHasher<tblUser>, PasswordHasher<tblUser>>();
 builder.Services.Configure<MomoOptions>(builder.Configuration.GetSection("MomoPayment"));
+// MoMo is discontinued for new payments in every environment. Retain credentials,
+// callbacks and reconciliation for historical transactions; stale local overrides
+// must not re-enable creation through a forged checkout request.
+builder.Services.PostConfigure<MomoOptions>(options => options.NewPaymentsEnabled = false);
 builder.Services.Configure<SmtpOptions>(builder.Configuration.GetSection("Smtp"));
 builder.Services.Configure<BookingWorkflowOptions>(builder.Configuration.GetSection("BookingWorkflow"));
 builder.Services.AddScoped<BookingWorkflowJournal>();
@@ -150,8 +166,13 @@ if(builder.Configuration.GetValue<bool>("PaymentDemo:VerifySchemaOnStartup")||st
     {
         cmd.CommandText="SELECT DB_NAME(),CONVERT(nvarchar(128),SERVERPROPERTY('ServerName')),CONVERT(nvarchar(60),DATABASEPROPERTYEX(DB_NAME(),'Status'))";
         await using var r=await cmd.ExecuteReaderAsync();await r.ReadAsync();
-        if(r.GetString(0)!="KD_Restaurant"||!r.GetString(1).Equals(@"KHACDUC204\SQLEXPRESS",StringComparison.OrdinalIgnoreCase)||r.GetString(2)!="ONLINE")throw new InvalidOperationException("Wrong payment demo database.");
+        if(!r.GetString(0).Equals(targetDatabase,StringComparison.Ordinal) ||
+           !r.GetString(1).Equals(targetInstance ?? targetServer,StringComparison.OrdinalIgnoreCase) ||
+           r.GetString(2)!="ONLINE") throw new InvalidOperationException("Unexpected SQL target.");
     }
+    if (hostingDemo && !await db.tblUser.AsNoTracking().AnyAsync(u =>
+        u.IdUser == approvedSuperAdminIds[0] && u.IsActive && u.Role != null && u.Role.RoleName == "Admin"))
+        throw new InvalidOperationException("Demo Super Admin not provisioned.");
     await VnpayStore.RequireAsync(db);await VnpayRefundStore.RequireAsync(db);
     if(startupReadOnly)await KD_Restaurant.Services.Ai.AiHistorySchema.VerifyAsync(db);
     if(builder.Configuration.GetValue<bool>("Vnpay:Enabled"))

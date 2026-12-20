@@ -83,6 +83,97 @@ await using(var db=new Fixture(options))
       new tblArea{IdArea=1,IdBranch=1,AreaName="Fixture",isActive=true},new tblTable{IdTable=1,IdArea=1,IdStatus=1,TableName="T-test",isActive=true});
     await db.SaveChangesAsync();await db.Database.ExecuteSqlRawAsync("DBCC CHECKIDENT ('dbo.tblBooking', RESEED, 1001)");
 }
+if (args.SequenceEqual(new[] { "--customer-edit" }) || args.SequenceEqual(new[] { "--staff-edit" }))
+{
+    ReservationsController EditController(Fixture db, int user = 20)
+    {
+        var http = new DefaultHttpContext { User = Caller(user), RequestServices = provider };
+        var context = new ControllerContext { HttpContext = http, RouteData = new Microsoft.AspNetCore.Routing.RouteData() };
+        return new ReservationsController(db, Settlement(db)) {
+            ControllerContext = context, Url = new Microsoft.AspNetCore.Mvc.Routing.UrlHelper(context),
+            TempData = new Microsoft.AspNetCore.Mvc.ViewFeatures.TempDataDictionary(http, new EditTestTempData())
+        };
+    }
+    var id = await Seed();
+    var future = BookingSchedule.VietnamNow.Date.AddDays(3);
+    await using var first = new Fixture(options);
+    var model = (CustomerBookingEditInput)((ViewResult)await EditController(first).Edit(id)).Model!;
+    Check(model.Guests == 2 && model.Slot == "18:30", "prefilled");
+    model.Date = future.ToString("yyyy-MM-dd"); model.Guests = 4; model.Note = "Cần phòng riêng";
+    async Task<string?> Submit(int key, CustomerBookingEditInput input, int user = 20)
+    {
+        await using var ctx = new Fixture(options);
+        var c = EditController(ctx, user);
+        var result = await c.Edit(key, input);
+        return result is NotFoundResult ? "404" : result is ViewResult v ? v.ViewData["EditError"] as string : c.TempData[$"ReservationEdit:{key}"] as string;
+    }
+    model.Slot = "08:30";
+    Check(await Submit(id, model) == "Reservation.EditTime", "outside hours");
+    model.Slot = "11:30";
+    model.Date = BookingSchedule.VietnamNow.Date.AddDays(-1).ToString("yyyy-MM-dd");
+    Check(await Submit(id, model) == "Reservation.EditTime", "past appointment");
+    model.Date = future.ToString("yyyy-MM-dd");
+    var testTable = await first.tblTables.SingleAsync(t => t.IdTable == 1);
+    testTable.Type = new tblTable_type { TypeName = "Fixture four seats", MaxSeats = 4, isActive = true };
+    await first.SaveChangesAsync();
+    model.Guests = 5;
+    Check(await Submit(id, model) == "Reservation.EditUnavailable", "insufficient seating capacity");
+    model.Guests = 4;
+    Check(await Submit(id, model, 21) == "404", "owner");
+    var edits = await Task.WhenAll(Submit(id, model), Submit(id, model));
+    Check(edits.Count(x=>x=="Reservation.EditSaved")==1 && edits.Contains("Reservation.EditStale"), "concurrent edit");
+    var stored = await first.tblBooking.AsNoTracking().SingleAsync(b=>b.IdBooking==id);
+    Check(stored.BookingDate==future && stored.NumberGuests==4 && stored.TimeSlot=="11:30" && stored.Note==model.Note && stored.IdBranch==1 && stored.IdStatus==1, "same booking and Unicode");
+    var assignedId = await Seed();
+    var assignedInput = (CustomerBookingEditInput)((ViewResult)await EditController(first).Edit(assignedId)).Model!;
+    assignedInput.Guests = 5;
+    await using (var admin = new Fixture(options))
+    {
+        await using var tx = await PaymentTransaction.BeginAsync(admin);
+        await admin.Database.ExecuteSqlInterpolatedAsync($"UPDATE dbo.tblBooking SET IdTable=1 WHERE IdBooking={assignedId}");
+        var attempt = Submit(assignedId, assignedInput);
+        await tx.CommitAsync();
+        Check(await attempt=="Reservation.EditLocked","assignment wins");
+    }
+    model.Date = BookingSchedule.VietnamNow.Date.AddDays(1).ToString("yyyy-MM-dd"); model.Slot="18:30";
+    var busy = await Seed();
+    model.Version = ((CustomerBookingEditInput)((ViewResult)await EditController(first).Edit(busy)).Model!).Version;
+    Check(await Submit(busy,model)=="Reservation.EditUnavailable","occupied table");
+    var paidId=await Seed(true);
+    await first.Database.ExecuteSqlInterpolatedAsync($"UPDATE dbo.tblOrder SET PaymentMethod=N'Thanh toán tại nhà hàng' WHERE IdBooking={paidId}");
+    var paidInput=(CustomerBookingEditInput)((ViewResult)await EditController(first).Edit(paidId)).Model!;
+    await using (var cashier=new Fixture(options))
+    {
+        await using var tx=await PaymentTransaction.BeginAsync(cashier);
+        await cashier.Database.ExecuteSqlInterpolatedAsync($"UPDATE dbo.tblOrder SET PaymentTime=GETDATE() WHERE IdBooking={paidId}");
+        var attempt=Submit(paidId,paidInput);
+        await tx.CommitAsync();
+        Check(await attempt=="Reservation.EditLocked","payment wins");
+    }
+    var pointsId=await Seed(true);
+    await first.Database.ExecuteSqlInterpolatedAsync($"UPDATE dbo.tblOrder SET PaymentMethod=N'Thanh toán tại nhà hàng',PointsRedeemed=1 WHERE IdBooking={pointsId}");
+    Check(await Submit(pointsId,model)=="Reservation.EditLocked","points");
+    var promoId = await Seed(true);
+    await first.Database.ExecuteSqlInterpolatedAsync($"UPDATE dbo.tblOrder SET PaymentMethod=N'Thanh toán tại nhà hàng' WHERE IdBooking={promoId}");
+    var promo = new tblPromotion { Code="EDIT", Name="Edit fixture", DiscountType=PromotionDiscountType.FixedAmount,
+        FixedAmount=1000, StartAtUtc=DateTime.UtcNow.AddDays(-1), EndAtUtc=DateTime.UtcNow.AddDays(1), CreatedAtUtc=DateTime.UtcNow };
+    first.Add(promo);
+    await first.SaveChangesAsync();
+    first.Add(new tblPromotionUsage { IdPromotion=promo.IdPromotion, IdCustomer=1,
+        IdOrder=await first.tblOrder.Where(o=>o.IdBooking==promoId).Select(o=>o.IdOrder).SingleAsync(),
+        CreatedAtUtc=DateTime.UtcNow, UpdatedAtUtc=DateTime.UtcNow });
+    await first.SaveChangesAsync();
+    Check(await Submit(promoId,model)=="Reservation.EditLocked","promotion");
+    var expired = await Seed();
+    await first.Database.ExecuteSqlInterpolatedAsync($"UPDATE dbo.tblBooking SET BookingDate=DATEADD(day,-3,BookingDate) WHERE IdBooking={expired}");
+    Check(await Submit(expired,model)=="Reservation.EditLocked","expired");
+    Check(await Submit(await Seed(true,MomoPaymentState.Pending),model)=="Reservation.EditLocked","pending");
+    Check(await Cancel(id) && await Submit(id,model)=="Reservation.EditLocked","cancel still works");
+    Console.WriteLine($"Customer edit PASS {checks}");
+    if (args.SequenceEqual(new[] { "--staff-edit" }))
+        await StaffEditChecks.RunAsync(options, provider, () => Seed(), paidId, pointsId, promoId, id, assignedId);
+    return;
+}
 var noPay=await Seed();Check(await Cancel(noPay),"owner cancels unassigned booking");Check(await Cancel(noPay),"repeated cancellation is idempotent");
 var repeatRace=await Seed();var repeatOutcomes=await Task.WhenAll(Cancel(repeatRace),Cancel(repeatRace));await using(var db=new Fixture(options)){Check(repeatOutcomes.All(x=>x)&&await db.BookingCancellations.CountAsync(x=>x.BookingId==repeatRace)==1&&await db.BookingEmailOutbox.CountAsync(x=>x.BookingId==repeatRace)==1,"simultaneous customer requests share one cancellation audit/email");}
 var deniedOwner=await Seed();Check(!await Cancel(deniedOwner,Caller(21)),"different owner denied");Check(!await Cancel(deniedOwner,new ClaimsPrincipal(new ClaimsIdentity())),"anonymous denied");
@@ -155,6 +246,11 @@ checks+=await AssignTableEmailChecks.RunAsync(options,config,()=>Seed());
 checks+=await StaffAssignedCancellationChecks.RunAsync(options,config,()=>Seed());
 Console.WriteLine($"PASS: {checks} focused SQL/callback/email checks. Fixture retained: {database}. No production access, SMTP or provider network.");
 
+sealed class EditTestTempData : Microsoft.AspNetCore.Mvc.ViewFeatures.ITempDataProvider
+{
+    public IDictionary<string,object> LoadTempData(HttpContext context) => new Dictionary<string,object>();
+    public void SaveTempData(HttpContext context, IDictionary<string,object> values) { }
+}
 sealed class Fixture(DbContextOptions<KDContext> options):KDContext(options)
 {
  public bool FailAssignmentAfterSave { get; init; }

@@ -1,4 +1,13 @@
 @using KD_Restaurant.Utilities
+@using KD_Restaurant.Extensions
+@{
+    long cartCount = 0;
+    try
+    {
+        cartCount = Context.Session.GetObjectFromJson<List<CartItem>>("Cart")?.Sum(i => (long)i.Quantity) ?? 0;
+    }
+    catch (Newtonsoft.Json.JsonException) { /* Cart displays the session validation warning. */ }
+}
                 <div class="d-flex align-items-center gap-3 user-hub">
                     @if (User.Identity?.IsAuthenticated ?? false)
                     {
@@ -81,7 +90,7 @@
                         <i class="bi bi-cart"></i>
                         <span class="ms-1 d-none d-md-inline">@L["Ui.Cart"]</span>
                         <span id="cart-count" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.7rem;">
-                            @(ViewBag.CartCount ?? 0)
+                            @cartCount
                         </span>
                     </a>
                 </div>

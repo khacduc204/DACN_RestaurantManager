@@ -188,6 +188,9 @@
                 document.addEventListener('click', (evt) => {
                     const target = evt.target.closest('[data-action="cancel-booking"]');
                     if (!target) return;
+                    // Each Booking starts a separate cancellation request; an earlier
+                    // no-show checkbox/reason must not leak into a future reservation.
+                    cancelForm.reset();
                     cancelForm.querySelector('[name="BookingId"]').value = target.getAttribute('data-booking-id');
                     bootstrap.Modal.getOrCreateInstance(cancelModal).show();
                 });

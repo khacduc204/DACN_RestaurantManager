@@ -1,4 +1,5 @@
 using System.Net;
+using MenuAdmin = KD_Restaurant.Areas.Admin.Controllers.MenuItemController;
 using System.Text;
 using KD_Restaurant.Models;
 using KD_Restaurant.Options;
@@ -40,8 +41,99 @@ internal static class HomePresentationChecks
         }
         var result = await new CustomerPresentationService(db).HomeAsync();
         if (db.ChangeTracker.Entries().Any()) throw new Exception("Read-only catalog unexpectedly tracks data");
+        var ids = await db.tblMenuItem.AsNoTracking().Select(m => m.IdMenuItem).ToArrayAsync();
+        var ratings = await MenuRatingService.LoadAsync(db, ids);
+        Console.WriteLine($"Unrated={ids.Length-ratings.Count}, rated={string.Join(",",ratings.Select(x=>$"{x.Key}={x.Value.Display}/{x.Value.Count}"))}");
+        foreach (var row in ratings)
+        {
+            var model = (MenuDetailViewModel)((ViewResult)await new MenuController(db).Details(row.Key)).Model!;
+            if (model.Ratings[row.Key]!=row.Value || model.RatingBreakdown.Sum(x=>x.Count)!=row.Value.Count)
+                throw new Exception("SQL summary/detail mismatch");
+        }
+        var menu = (ViewResult)await new MenuController(db).Index();
+        if (menu.Model is not MenuPageViewModel page || !page.Items.Any()) throw new Exception("Empty menu");
+        Console.WriteLine($"Menu total={page.TotalItems}, home IDs={string.Join(",", result.Featured.Select(x => x.IdMenuItem))}");
         Console.WriteLine($"PASS: real SQL homepage SELECT materialization; featured={result.Featured.Count}, combos={result.Combos.Count}, public promotions={result.Promotions.Count}, branches={result.Chrome.Branches.Count}. No business writes, host, SMTP or provider.");
     }
+    internal sealed class Notices : Microsoft.AspNetCore.Mvc.ViewFeatures.ITempDataProvider
+    {
+        public IDictionary<string,object> LoadTempData(HttpContext context) => new Dictionary<string,object>();
+        public void SaveTempData(HttpContext context, IDictionary<string,object> values) { }
+    }
+
+    private static async Task FeaturedChecks(Action<bool,string> check)
+    {
+        var options = new DbContextOptionsBuilder<KDContext>().UseInMemoryDatabase(Guid.NewGuid().ToString())
+            .ConfigureWarnings(w => w.Ignore(Microsoft.EntityFrameworkCore.Diagnostics.InMemoryEventId.TransactionIgnoredWarning)).Options;
+        await using var db = new KDContext(options);
+        for (int i=1; i<=2; i++)
+            db.Add(new tblMenuCategory { IdCategory=i, Title=$"Category {i}", IsActive=true });
+        for (int i=1; i<=9; i++)
+            db.Add(new tblMenuItem { IdMenuItem=i, Title=$"Dish {i}", IdCategory=i<=5?1:2, IsActive=true });
+        await db.SaveChangesAsync();
+        db.ChangeTracker.Clear();
+        var data = new Microsoft.AspNetCore.Mvc.ViewFeatures.TempDataDictionary(new DefaultHttpContext(), new Notices());
+        var admin = new MenuAdmin(NullLogger<MenuAdmin>.Instance, db) { TempData=data };
+        var service = new CustomerPresentationService(db);
+        async Task<string> Read() => ((FeaturedMenuViewModel)((ViewResult)await admin.Featured()).Model!).Revision;
+        async Task Save(int?[] slots, bool success, string? revision=null)
+        {
+            data.Clear();
+            await admin.Featured(slots, revision ?? await Read());
+            db.ChangeTracker.Clear();
+            check(data.ContainsKey(success ? "Success" : "Error"), "save result "+string.Join(",",slots));
+        }
+        check(new[]{"Manager","Staff","Customer"}.All(role => !KD_Restaurant.Security.PermissionCatalog.RoleAllows(role,"MenuItem","Featured"))
+            && KD_Restaurant.Security.PermissionCatalog.RoleAllows("Admin","MenuItem","Featured"), "admin only");
+        var post = typeof(MenuAdmin).GetMethods().Single(m=>m.Name=="Featured" && m.GetParameters().Length==2);
+        check(post.IsDefined(typeof(ValidateAntiForgeryTokenAttribute),true) &&
+            post.GetCustomAttributes(typeof(Microsoft.AspNetCore.Authorization.AuthorizeAttribute),true)
+                .Cast<Microsoft.AspNetCore.Authorization.AuthorizeAttribute>().Any(a=>a.Roles=="Admin"), "POST authorization");
+        var old = await Read();
+        await Save([1,2,3,4,5,6],true);
+        await Save([1,2,3,4,5,6,7],false);
+        await Save([1,2,3,4,5,5],false);
+        await Save([1,2,3,4,5,7],false,old);
+        check(await Read()=="1,2,3,4,5,6","reload");
+        await Save([2,1,3,4,5,6],true);
+        await Save([2,1,3,4,5,7],true);
+        check((await service.HomeAsync()).Featured.Select(m=>m.IdMenuItem).SequenceEqual(new[]{2,1,3,4,5,7}),"swap/replace");
+        await Save([2,1,null,null,null,null],true);
+        var filled = (await service.HomeAsync()).Featured;
+        check(filled.Select(m=>m.IdMenuItem).Distinct().Count()==6 && filled.Count(m=>m.IdCategory==2)==3,"balanced fill");
+        admin.IsActive(1,false);
+        db.ChangeTracker.Clear();
+        await Save([1,null,null,null,null,null],false);
+        check((await service.HomeAsync()).Featured.All(m=>m.IdMenuItem!=1),"inactive item");
+        admin.IsActive(1,true);
+        db.ChangeTracker.Clear();
+        check(await Read()=="2,0,0,0,0,0","reactivation");
+        var categories = new KD_Restaurant.Areas.Admin.Controllers.MenuCategoryController(db) { TempData=data };
+        categories.Update(new(){Id=1,Title="A",IsActive=false});
+        db.ChangeTracker.Clear();
+        await Save([2,null,null,null,null,null],false);
+        var remaining = (await service.HomeAsync()).Featured;
+        check(remaining.Count==4 && remaining.All(m=>m.IdCategory==2),"inactive category");
+        categories.Update(new(){Id=1,Title="A",IsActive=true});
+        db.ChangeTracker.Clear();
+        check(await Read()==old,"category stays unpinned");
+        var request = new DefaultHttpContext();
+        request.Request.Form = new FormCollection(new Dictionary<string,Microsoft.Extensions.Primitives.StringValues>
+            { ["Star"]="5", ["IsActive"]="true" });
+        admin.ControllerContext = new ControllerContext { HttpContext=request };
+        var forged = new tblMenuItem { Title="Extra", IdCategory=1, Star=5 };
+        admin.Create(forged,null!);
+        db.ChangeTracker.Clear();
+        check(db.tblMenuItem.Single(m=>m.Title=="Extra").Star==0,"ignore injected star at creation");
+        var original = db.tblMenuItem.Find(1)!;
+        original.Star=4;
+        await db.SaveChangesAsync();
+        db.ChangeTracker.Clear();
+        admin.Edit(new tblMenuItem { IdMenuItem=1,Title="Updated",IdCategory=1,Star=5 },null,null);
+        db.ChangeTracker.Clear();
+        check(db.tblMenuItem.Any(m=>m.IdMenuItem==1 && m.Title=="Updated" && m.Star==4),"retain original star on edit");
+    }
+
     private sealed class Wire : HttpMessageHandler
     {
         public int Calls;
@@ -93,7 +185,7 @@ internal static class HomePresentationChecks
         wire.Status = HttpStatusCode.OK; wire.Payload = "{\"current\":{\"temperature_2m\":30}}";
         using var invalidCache = new MemoryCache(new MemoryCacheOptions());
         Check(!(await Weather(settings, invalidCache).ReadAsync(1, "Fixture 1", default)).Available, "incomplete provider JSON handled safely");
-        var dbOptions = new DbContextOptionsBuilder<KDContext>().UseInMemoryDatabase("home-presentation-" + Guid.NewGuid()).Options;
+        var dbOptions = new DbContextOptionsBuilder<KDContext>().UseInMemoryDatabase("home-presentation-" + Guid.NewGuid()).ReplaceService<Microsoft.EntityFrameworkCore.Storage.IDbContextTransactionManager,MemoryTransactions>().Options;
         await using var db = new KDContext(dbOptions);
         var branch = new tblBranch { IdBranch = 1, BranchName = "Synthetic", IsActive = true, Address = "Synthetic address" };
         db.Add(branch); db.Add(new tblBranch { IdBranch = 2, IsActive = false });
@@ -171,6 +263,52 @@ internal static class HomePresentationChecks
         var changed = await scoped.HomeAsync();
         Check(changed.Chrome.SelectedBranchId == 3 && changed.Combos.All(c => c.IdCombo != 10) && changed.Promotions.Count == 0, "homepage catalog/promotions follow the committed active branch");
         Check(changed.Combos.Any(c => c.OrderTypeScope == 2), "branch filtering does not hide Combo by serving type");
+        var store = new KDContext(new DbContextOptionsBuilder<KDContext>().UseInMemoryDatabase(Guid.NewGuid().ToString()).Options);
+        await using (store)
+        {
+            store.Add(new tblMenuCategory { IdCategory=1,Title="Food",IsActive=true });
+            store.Add(new tblMenuItem { IdMenuItem=1,IdCategory=1,Title="Dish",Price=100,IsActive=true,Star=2 });
+            void Vote(int? stars,bool? active) => store.Add(new tblMenuReview {IdMenuItem=1,Rating=stars,IsActive=active});
+            Vote(null,true); Vote(0,true); Vote(6,true); Vote(1,false); Vote(2,null);
+            await store.SaveChangesAsync();
+            async Task<MenuRating> Current() => (await MenuRatingService.LoadAsync(store,[1])).GetValueOrDefault(1);
+            Check(await Current()==default(MenuRating) && (await Current()).Display=="5.0","only valid votes count");
+            Vote(4,true); Vote(5,true); await store.SaveChangesAsync();
+            Check((await Current()).Display=="4.5","two votes");
+            Vote(5,true); await store.SaveChangesAsync();
+            var summary=await Current();
+            Check(summary.Display=="4.7" && summary.Count==3 && summary.Votes(5)==2,"rounded average");
+            var admin=new MenuAdmin(NullLogger<MenuAdmin>.Instance,store);
+            var list=(MenuManagementViewModel)((ViewResult)admin.Index(null,null)).Model!;
+            Check(list.Items.Single().Rating==summary,"admin uses live score");
+            Check(typeof(tblMenuItem).GetProperty(nameof(tblMenuItem.Star))!.IsDefined(typeof(Microsoft.AspNetCore.Mvc.ModelBinding.BindNeverAttribute),true),"legacy star excluded");
+            var detail=(MenuDetailViewModel)((ViewResult)await new MenuController(store).Details(1)).Model!;
+            Check(detail.RatingBreakdown.First().Count==2 && Math.Abs(detail.RatingBreakdown.First().Percentage-200d/3)<0.001,"histogram");
+            for(int i=0;i<6;i++) Vote(3,true);
+            await store.SaveChangesAsync();
+            var filtered=(MenuDetailViewModel)((ViewResult)await new MenuController(store).Details(1,3,2)).Model!;
+            Check(filtered.Reviews.Count==1 && filtered.Reviews.Single().Rating==3 && filtered.Ratings[1].Count==9,"filter, paging, stable totals");
+            for (int i=2; i<=16; i++)
+                store.Add(new tblMenuItem { IdMenuItem=i, Title=$"Bánh {i:00}", IdCategory=1,
+                    Price=i*100, PriceSale=i==16?50:null, IsActive=true });
+            await store.SaveChangesAsync();
+            var menu = new MenuController(store);
+            async Task<MenuPageViewModel> Page(int page, string sort, string? q=null) =>
+                (MenuPageViewModel)((ViewResult)await menu.Index(page,1,false,q,sort)).Model!;
+            var low = await Page(1,"low");
+            var more = await Page(2,"low");
+            Check(low.Items[0].IdMenuItem==16 && more.Items.Last().IdMenuItem==15 &&
+                low.Items.Concat(more.Items).Select(m=>m.IdMenuItem).Distinct().Count()==16,"global sale price and paging");
+            Check((await Page(1,"high","banh")).Items.First().IdMenuItem==15 &&
+                (await Page(1,"name","Bánh")).Items.First().IdMenuItem==2,"search and order across pages");
+            Check((await Page(1,"rating")).Items.First().IdMenuItem==1,"real reviews precede display defaults");
+            Check((await Page(1,"name","no such dish")).TotalItems==0,"no match");
+            var cartContext = new DefaultHttpContext { Session=new MemorySession() };
+            var cart = new CartController(store,null!,null!,NullLogger<CartController>.Instance,null!) { ControllerContext = new ControllerContext { HttpContext=cartContext } };
+            await cart.AddToCart(1,2);
+            Check(cartContext.Session.GetObjectFromJson<List<CartItem>>("Cart")!.Single().Quantity==2,"dish to cart");
+        }
+        await FeaturedChecks(Check);
         await HomeHttpChecks.RunAsync(dbOptions);
         Console.WriteLine($"PASS: {count} homepage catalog/weather assertions; InMemory and mock HTTP only, no real SQL/provider or business writes.");
     }

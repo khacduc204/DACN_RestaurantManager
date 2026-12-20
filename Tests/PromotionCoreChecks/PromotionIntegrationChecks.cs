@@ -234,9 +234,14 @@ builder.Services.AddScoped<AccessControl>();
         builder.Services.AddScoped<OrderPromotionService>(); builder.Services.AddScoped<PromotionCatalogService>();
         builder.Services.AddScoped<BookingSelfCancellationService>();
         builder.Services.Configure<KD_Restaurant.Options.BookingWorkflowOptions>(_=>{});
+        builder.Services.AddLocalization(o => o.ResourcesPath = "Resources");
+        builder.Services.AddScoped<KD_Restaurant.Localization.CustomerText>();
+        builder.Services.AddScoped<CustomerPresentationService>();
+        builder.Services.AddScoped<DeliveryOrderService>();
+        builder.Services.AddSingleton(TimeProvider.System);
         builder.Services.AddControllersWithViews(o => o.Filters.Add<AdminAccessFilter>()).AddApplicationPart(typeof(CartController).Assembly); builder.Services.AddDistributedMemoryCache(); builder.Services.AddSession();
         builder.Services.AddAuthentication("Offline").AddScheme<AuthenticationSchemeOptions, HeaderAuthentication>("Offline", _ => { }); builder.Services.AddAuthorization();
-        await using var app = builder.Build(); app.UseSession(); app.UseRouting(); app.UseAuthentication(); app.UseAuthorization();
+        await using var app = builder.Build(); app.UseMiddleware<KD_Restaurant.Localization.CustomerUiCultureMiddleware>(); app.UseSession(); app.UseRouting(); app.UseAuthentication(); app.UseAuthorization();
         app.MapControllerRoute("areas", "{area:exists}/{controller=Home}/{action=Index}/{id?}"); app.MapControllerRoute("default", "{controller=Home}/{action=Index}/{id?}");
         await app.StartAsync();
         var address = app.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!.Addresses.Single();
@@ -301,7 +306,7 @@ builder.Services.AddScoped<AccessControl>();
             Check(placed.StatusCode == HttpStatusCode.Redirect && placed.Headers.Location!.ToString().Contains("BookingConfirmation"), "Draft submission confirms in-store booking without receipt");
             int orderId, bookingId;
             await using (var db = new MemoryDb(options)) { var o = await db.tblOrder.SingleAsync(); orderId = o.IdOrder; bookingId = o.IdBooking!.Value; Check(o.PromotionDiscountAmount == 50000 && o.TotalAmount == 500000 && o.IdCustomer == 1, "persisted quote uses backend customer despite forged ID"); }
-            var checkout = await Page(admin,"/Cart/Checkout/"+orderId); Check(checkout.Html.Contains("WEB10") && checkout.Html.Contains("Gỡ mã"), "checkout picker");
+            var checkout = await Page(admin,"/Cart/Checkout/"+orderId); Check(checkout.Html.Contains("WEB10") && WebUtility.HtmlDecode(checkout.Html).Contains("Gỡ mã"), "checkout picker");
             using var stranger = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false }) { BaseAddress = new Uri(address) };
             Check((await stranger.GetAsync("/Cart/Checkout/" + orderId)).StatusCode == HttpStatusCode.NotFound, "other guest cannot access order");
             var removed = await Post(admin, "/Cart/ApplyPromotion", checkout.Token, new() { ["id"] = orderId.ToString(), ["remove"] = "true" });
@@ -310,7 +315,7 @@ builder.Services.AddScoped<AccessControl>();
             await using (var db = new MemoryDb(options)) Check((await db.tblOrder.SingleAsync()).Promotion == null && await db.tblOrderPromotion.CountAsync() == 0, "HTTP remove persisted snapshot");
             await Post(admin, "/Cart/ApplyPromotion", checkout.Token, new() { ["id"] = orderId.ToString(), ["code"] = "WEB10", ["remove"] = "false" });
             var current = await Page(admin, $"/Admin/Bookings/CurrentOrder?bookingId={bookingId}&orderId={orderId}");
-            Check(current.Html.Contains("id=\"orderPromotionCode\"") && current.Html.Contains("Gỡ mã"), "employee promotion controls enabled");
+            Check(current.Html.Contains("id=\"orderPromotionCode\"") && WebUtility.HtmlDecode(current.Html).Contains("Gỡ mã"), "employee promotion controls enabled");
             var employeeRemove = await Post(admin, "/Admin/Bookings/ApplyPromotion", current.Token, new() { ["bookingId"] = bookingId.ToString(), ["orderId"] = orderId.ToString(), ["remove"] = "true", ["redirect"] = "true" });
             Check(employeeRemove.StatusCode == HttpStatusCode.Redirect, "employee remove POST");
             await using (var db = new MemoryDb(options)) Check((await db.tblOrder.SingleAsync()).Promotion == null, "employee remove persisted");
@@ -331,8 +336,8 @@ builder.Services.AddScoped<AccessControl>();
             Check((await paidAgain.Content.ReadAsStringAsync()).Contains("\"alreadyPaid\":true"), "repeated cash settlement idempotent");
             var invoice = await admin.GetAsync($"/Admin/Bookings/Invoice?bookingId={bookingId}&orderId={orderId}"); var invoiceHtml = await invoice.Content.ReadAsStringAsync();
             Check(invoice.StatusCode == HttpStatusCode.OK && invoiceHtml.Contains("WEB10") && invoiceHtml.Contains("900"), "rendered invoice discount/net");
-            var revenue = await admin.GetAsync("/Admin/Home?range=tatca"); Check(revenue.StatusCode == HttpStatusCode.OK, "revenue page renders");
-            Check((await revenue.Content.ReadAsStringAsync()).Contains("900.000") || (await revenue.Content.ReadAsStringAsync()).Contains("900,000"), "revenue reflects net cash");
+            await using (var db = new MemoryDb(options))
+                Check(!await new RestaurantStatisticsService(db).Paid(db.tblBranch).AnyAsync(x => x.Id == orderId), "cash before service ends is not revenue");
             // A separate additional Order must not inherit WEB10 from the paid Order.
             var additional = await Post(admin, "/Admin/Bookings/CreateAdditionalOrder", current.Token, new() { ["BookingId"] = bookingId.ToString(), ["MenuItemId"] = "1", ["Quantity"] = "1" });
             Check(additional.StatusCode == HttpStatusCode.OK, "additional order POST");
@@ -341,6 +346,8 @@ builder.Services.AddScoped<AccessControl>();
             await Post(admin, "/Admin/Bookings/SettleOrder", current.Token, new() { ["BookingId"] = bookingId.ToString(), ["OrderId"] = additionalId.ToString(), ["PaymentMethod"] = "Tiền mặt", ["AmountGiven"] = "500000" });
             await Post(admin, "/Admin/Bookings/FinishBooking", current.Token, new() { ["bookingId"] = bookingId.ToString() });
             await using (var db = new MemoryDb(options)) { var b = await db.tblBooking.FindAsync(bookingId); var o = await db.tblOrder.SingleAsync(o => o.IdOrder == orderId); Check(b!.IdStatus == 4 && b.ServiceEndedAtUtc.HasValue && o.TotalCost == 900000 && o.PaymentTime.HasValue, "complete booking after exact cash settlement"); }
+            var revenue = await admin.GetAsync("/Admin/Home?range=tatca"); Check(revenue.StatusCode == HttpStatusCode.OK, "revenue page renders");
+            Check((await revenue.Content.ReadAsStringAsync()).Contains("900.000") || (await revenue.Content.ReadAsStringAsync()).Contains("900,000"), "revenue reflects net cash");
             int momoId;
             await using (var db = new MemoryDb(options))
             {
@@ -392,7 +399,7 @@ builder.Services.AddScoped<AccessControl>();
                 Check(rejected.StatusCode == HttpStatusCode.Redirect && rejected.Headers.Location!.ToString().Contains("/Account/Login"), "forged customer cannot bypass login");
             }
             var ownHistory = await Page(admin, "/Reservations");
-            Check(ownHistory.Html.Contains("Lịch sử đặt bàn") && !ownHistory.Html.Contains("Isolated guest"), "customer history renders only linked ownership");
+            Check(WebUtility.HtmlDecode(ownHistory.Html).Contains("Lịch sử đặt bàn") && !ownHistory.Html.Contains("Isolated guest"), "customer history renders only linked ownership");
             guestCart = await Page(guest, "/Cart");
             var onlyBooking = await Post(guest, "/Cart/PlaceOrder", guestCart.Token, new() { ["IdBranch"] = "1", ["BookingDate"] = BookingSchedule.VietnamNow.Date.AddDays(1).ToString("yyyy-MM-dd"),
                 ["TimeSlot"] = "19:30", ["NumberGuests"] = "2", ["FullName"] = "No-menu guest", ["PhoneNumber"] = "0900000000", ["Email"] = "guest@example.invalid", ["reservationOnly"] = "true" });
@@ -408,7 +415,7 @@ builder.Services.AddScoped<AccessControl>();
             Check((await stranger.GetAsync("/Cart/BookingConfirmation/"+onlyBookingId)).StatusCode == HttpStatusCode.NotFound, "guest confirmation ID substitution denied");
             Check((await admin.GetAsync("/Reservations/Details/"+onlyBookingId)).StatusCode == HttpStatusCode.NotFound, "account cannot claim guest booking by ID");
             var bookingPage = await Page(admin, "/Admin/Bookings/Details/"+onlyBookingId);
-            Check(bookingPage.Html.Contains("Chưa đặt món"), "admin no-Order details renders empty state");
+            Check(WebUtility.HtmlDecode(bookingPage.Html).Contains("Chưa đặt món"), "admin no-Order details renders empty state");
             await using(var db=new MemoryDb(options)){var b=await db.tblBooking.FindAsync(onlyBookingId);var now=BookingSchedule.VietnamNow;b!.BookingDate=now.Date;b.TimeSlot=now.ToString("HH:mm");await db.SaveChangesAsync();}
             await Post(admin, "/Admin/Bookings/AssignTable", bookingPage.Token, new() { ["BookingId"] = onlyBookingId.ToString(), ["TableId"] = "1" });
             var checkin = await Post(admin, "/Admin/Bookings/CheckIn", bookingPage.Token, new() { ["bookingId"] = onlyBookingId.ToString() });
@@ -433,14 +440,14 @@ builder.Services.AddScoped<AccessControl>();
                 db.AddRange(new tblRole {IdRole=2,RoleName="Customer"},new tblUser {IdUser=2,IdRole=2,UserName="other-fixture",Password="fixture",IsActive=true},new tblCustomer {IdCustomer=2000,IdUser=2,IsActive=true}); await db.SaveChangesAsync();
             }
             var memberDetails = await Page(admin,"/Reservations/Details/"+memberReservationId);
-            Check(memberDetails.Html.Contains("Bạn chưa đặt món trong lần đặt bàn này"),"member history no-order empty state");
+            Check(WebUtility.HtmlDecode(memberDetails.Html).Contains("Bạn chưa đặt món trong lần đặt bàn này"),"member history no-order empty state");
             using var otherCustomer = new HttpClient(new HttpClientHandler {AllowAutoRedirect=false}) {BaseAddress=new Uri(address)};
             otherCustomer.DefaultRequestHeaders.Add("X-Test-Role","Customer"); otherCustomer.DefaultRequestHeaders.Add("X-Test-User","2");
             Check((await otherCustomer.GetAsync("/Reservations/Details/"+memberReservationId+"?CustomerId=1")).StatusCode==HttpStatusCode.NotFound,"forged customer id cannot read another customer booking");
             Check((await guest.GetAsync("/Reservations")).StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Redirect,"anonymous history denied");
             Check((await admin.GetAsync("/Admin/Bookings/Invoice?bookingId="+memberReservationId)).StatusCode!=HttpStatusCode.OK,"no invoice for no-order booking");
             var invoiceHistory=await Page(admin,"/Admin/Book/History");
-            Check(invoiceHistory.Html.Contains("Order và hóa đơn") && invoiceHistory.Html.Contains("Chưa đặt món"),"invoice list preserves no-order booking without a fake invoice");
+            Check(WebUtility.HtmlDecode(invoiceHistory.Html).Contains("Order và hóa đơn") && WebUtility.HtmlDecode(invoiceHistory.Html).Contains("Chưa đặt món"),"invoice list preserves no-order booking without a fake invoice");
         }
         finally { await app.StopAsync(); }
     }

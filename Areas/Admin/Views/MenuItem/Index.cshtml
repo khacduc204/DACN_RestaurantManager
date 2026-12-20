@@ -8,6 +8,10 @@
 }
 
 <a asp-controller="Combo" asp-action="Index" class="btn btn-outline-primary mb-3">Quản lý Combo</a>
+@if (await Access.RouteAsync(User, "MenuItem", "Featured"))
+{
+    <a asp-action="Featured" class="btn btn-outline-primary mb-3"><i class="bi bi-star me-1"></i>Món nổi bật trang chủ</a>
+}
 @if (TempData["Success"] != null)
 {
 
@@ -175,7 +179,7 @@
                                         }
                                     </td>
                                     <td class="text-center">@item.Quantity</td>
-                                    <td class="text-center">@item.Star ★</td>
+                                    <td class="text-center">@item.Rating.Display ★ · @item.Rating.Count lượt đánh giá</td>
                                     <td class="text-center">
                                         <span class="badge @(item.IsActive ? "bg-success" : "bg-warning text-dark")">
                                             @(item.IsActive ? "Hiển thị" : "Đang ẩn")

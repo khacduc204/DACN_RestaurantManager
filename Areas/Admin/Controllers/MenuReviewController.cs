@@ -46,9 +46,9 @@ namespace KD_Restaurant.Areas.Admin.Controllers
 
             query = normalizedStatus switch
             {
-                "published" => query.Where(r => r.IsActive),
+                "published" => query.Where(r => r.IsActive == true),
                 "all" => query,
-                _ => query.Where(r => !r.IsActive)
+                _ => query.Where(r => r.IsActive != true)
             };
 
             page = Math.Max(1, page);
@@ -60,7 +60,7 @@ namespace KD_Restaurant.Areas.Admin.Controllers
             }
 
             var reviews = await query
-                .OrderBy(r => r.IsActive)
+                .OrderBy(r => r.IsActive == true)
                 .ThenByDescending(r => r.CreatedDate ?? DateTime.MinValue)
                 .Skip((page - 1) * PageSize)
                 .Take(PageSize)
@@ -75,13 +75,13 @@ namespace KD_Restaurant.Areas.Admin.Controllers
                     Phone = r.Phone,
                     Rating = r.Rating ?? 0,
                     Detail = r.Detail,
-                    IsActive = r.IsActive,
+                    IsActive = r.IsActive == true,
                     CreatedDate = r.CreatedDate
                 })
                 .ToListAsync();
 
-            var pendingCount = await _context.tblMenuReview.CountAsync(r => !r.IsActive);
-            var publishedCount = await _context.tblMenuReview.CountAsync(r => r.IsActive);
+            var pendingCount = await _context.tblMenuReview.CountAsync(r => r.IsActive != true);
+            var publishedCount = await _context.tblMenuReview.CountAsync(r => r.IsActive == true);
             var totalCount = pendingCount + publishedCount;
 
             var viewModel = new MenuReviewAdminIndexViewModel
@@ -111,16 +111,16 @@ namespace KD_Restaurant.Areas.Admin.Controllers
                 return RedirectToAction(nameof(Index), new { status, search, page });
             }
 
-            review.IsActive = !review.IsActive;
+            review.IsActive = review.IsActive != true;
             _context.tblMenuReview.Update(review);
             await _context.SaveChangesAsync();
 
-            TempData["Success"] = review.IsActive
+            TempData["Success"] = review.IsActive == true
                 ? "Đánh giá đã được xuất bản."
                 : "Đánh giá đã chuyển sang chờ duyệt.";
 
             var redirectStatus = string.IsNullOrWhiteSpace(status)
-                ? (review.IsActive ? "published" : "pending")
+                ? (review.IsActive == true ? "published" : "pending")
                 : status;
 
             return RedirectToAction(nameof(Index), new { status = redirectStatus, search, page });

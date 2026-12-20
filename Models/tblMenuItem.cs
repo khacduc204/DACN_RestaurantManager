@@ -18,8 +18,18 @@ namespace KD_Restaurant.Models
         public DateTime? ModifiedDate { get; set; }
         public string? ModifiedBy { get; set; }
         public bool IsActive { get; set; } = true;
+        [Microsoft.AspNetCore.Mvc.ModelBinding.BindNever]
+        public bool IsFeatured { get; set; }
+        [Microsoft.AspNetCore.Mvc.ModelBinding.BindNever]
+        public int? FeaturedOrder { get; set; }
+        public void ClearFeature()
+        {
+            IsFeatured = false;
+            FeaturedOrder = null;
+        }
         public int? PriceSale { get; set; }
         public int Quantity { get; set; }
+        [Microsoft.AspNetCore.Mvc.ModelBinding.BindNever]
         public int Star { get; set; }
         public string? Detail { get; set; }
 

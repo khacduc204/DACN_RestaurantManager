@@ -1,5 +1,6 @@
 <link rel="stylesheet" href="~/admin/assets/css/booking-tables.css" asp-append-version="true" />
 <link rel="stylesheet" href="~/assets/css/booking-domain.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/admin/assets/css/table-management.css" asp-append-version="true" />
 @model TableManagementViewModel
 @{
     ViewData["Title"] = "Quản lý sơ đồ bàn";
@@ -12,7 +13,7 @@
     var areaOptions = createOptions.Areas ?? new List<AreaOption>();
     var typeOptions = createOptions.Types ?? new List<TableTypeOption>();
     var statusOptions = createOptions.Statuses ?? summaryStatuses;
-    var canCreateTable = areaOptions.Count > 0;
+    var canCreateTable = areaOptions.Any(a=>a.IsActive);
     var canCreateArea = branchOptions.Count > 0;
     var unassignedBranchKey = "-1";
     var selectedBranchFilterValue = Model.SelectedBranchId?.ToString() ?? string.Empty;
@@ -24,6 +25,7 @@
         .OrderBy(status=>status.Id).ToList();
 }
 
+<div class="kd-table-management">
 <div class="pagetitle">
     <h1>@ViewData["Title"]</h1>
     <nav>
@@ -34,7 +36,15 @@
     </nav>
 </div>
 
-<section class="section booking-domain table-layout-section">
+<div class="alert d-none" data-table-notice role="status" aria-live="polite"></div>
+<nav class="nav nav-pills gap-2 mb-4" aria-label="Quản lý bàn và danh mục">
+    <button class="nav-link active" type="button" data-bs-toggle="tab" data-bs-target="#table-operation" role="tab" aria-selected="true">Sơ đồ vận hành</button>
+    <button class="nav-link" type="button" data-bs-toggle="tab" data-bs-target="#table-inventory" role="tab" aria-selected="false">Danh sách bàn</button>
+    <button class="nav-link" type="button" data-bs-toggle="tab" data-bs-target="#table-areas" role="tab" aria-selected="false">Khu vực</button>
+    <button class="nav-link" type="button" data-bs-toggle="tab" data-bs-target="#table-types" role="tab" aria-selected="false">Loại bàn</button>
+</nav>
+<div class="tab-content">
+<section id="table-operation" role="tabpanel" class="tab-pane fade show active section booking-domain table-layout-section">
     <div class="row g-3 mb-3">
         <div class="col-xxl-3 col-sm-6">
             <div class="status-widget gradient-primary">
@@ -127,7 +137,7 @@
                                             </div>
                                             <div class="col-md-6">
                                                 <label class="form-label">Khu vực <span class="text-danger">*</span></label>
-                                                <select class="form-select" id="editAreaSelect" name="AreaId" required disabled="@(!canCreateTable)">
+                                                <select class="form-select" id="editAreaSelect" name="AreaId" required disabled="@(areaOptions.Count==0)">
                                                     <option value="">-- Chọn khu vực --</option>
                                                     @foreach (var area in areaOptions)
                                                     {
@@ -137,7 +147,7 @@
                                             </div>
                                             <div class="col-md-6">
                                                 <label class="form-label">Tên bàn <span class="text-danger">*</span></label>
-                                                <input type="text" class="form-control" id="editTableName" name="TableName" maxlength="50" required disabled="@(!canCreateTable)" />
+                                                <input type="text" class="form-control" id="editTableName" name="TableName" maxlength="50" required />
                                             </div>
                                             <div class="col-md-6">
                                                 <label class="form-label">Loại bàn</label>
@@ -165,11 +175,11 @@
                                                 <textarea class="form-control" id="editDescription" name="Description" rows="2" maxlength="255"></textarea>
                                             </div>
                                             <div class="col-12">
-                                                <input type="hidden" name="IsActive" value="false" />
                                                 <div class="form-check form-switch">
                                                     <input class="form-check-input" type="checkbox" id="editIsActive" name="IsActive" value="true" />
                                                     <label class="form-check-label" for="editIsActive">Bàn đang hoạt động</label>
                                                 </div>
+                                                <input type="hidden" name="IsActive" value="false" />
                                             </div>
                                         </div>
                                     </div>
@@ -386,6 +396,8 @@
         </div>
     </div>
 </section>
+<partial name="_Catalog" model="Model" />
+</div>
 
 <div class="modal fade" id="tableStatusModal" tabindex="-1" aria-labelledby="tableStatusModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
@@ -453,11 +465,11 @@
                         <label class="form-label">Mô tả</label>
                         <textarea class="form-control" id="areaDescriptionInput" name="Description" rows="2" maxlength="255" disabled="@(!canCreateArea)"></textarea>
                     </div>
-                    <input type="hidden" name="IsActive" value="false" />
                     <div class="form-check form-switch">
                         <input class="form-check-input" type="checkbox" id="areaIsActive" name="IsActive" value="true" checked disabled="@(!canCreateArea)" />
                         <label class="form-check-label" for="areaIsActive">Kích hoạt ngay sau khi tạo</label>
                     </div>
+                    <input type="hidden" name="IsActive" value="false" />
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-light" data-bs-dismiss="modal">Huỷ</button>
@@ -497,7 +509,7 @@
                             <label class="form-label">Khu vực <span class="text-danger">*</span></label>
                             <select class="form-select" id="createAreaSelect" name="AreaId" required disabled="@(!canCreateTable)">
                                 <option value="">-- Chọn khu vực --</option>
-                                @foreach (var area in areaOptions)
+                                @foreach (var area in areaOptions.Where(a=>a.IsActive))
                                 {
                                     <option value="@area.Id" data-branch-id="@(area.BranchId?.ToString() ?? string.Empty)">@area.Name</option>
                                 }
@@ -511,7 +523,7 @@
                             <label class="form-label">Loại bàn</label>
                             <select class="form-select" id="createTypeSelect" name="TypeId" @(typeOptions.Count > 0 ? string.Empty : "disabled")>
                                 <option value="">-- Chọn loại bàn --</option>
-                                @foreach (var type in typeOptions)
+                                @foreach (var type in typeOptions.Where(t=>t.IsActive))
                                 {
                                     var seats = type.MaxSeats.HasValue ? $" ({type.MaxSeats} ghế)" : string.Empty;
                                     <option value="@type.Id">@type.Name@seats</option>
@@ -533,11 +545,11 @@
                             <textarea class="form-control" id="createDescription" name="Description" rows="2" maxlength="255"></textarea>
                         </div>
                         <div class="col-12">
-                            <input type="hidden" name="IsActive" value="false" />
                             <div class="form-check form-switch">
                                 <input class="form-check-input" type="checkbox" id="createIsActive" name="IsActive" value="true" checked />
                                 <label class="form-check-label" for="createIsActive">Bật trạng thái hoạt động ngay</label>
                             </div>
+                            <input type="hidden" name="IsActive" value="false" />
                         </div>
                     </div>
                 </div>
@@ -550,6 +562,7 @@
     </div>
 </div>
 
+</div>
 @section Scripts {
 
 <script src="~/admin/assets/js/booking-tables.js" asp-append-version="true" defer></script>

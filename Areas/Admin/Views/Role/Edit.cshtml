@@ -7,7 +7,7 @@
 <section class="section dashboard">
   <div class="d-flex justify-content-between align-items-center mb-4">
     <div>
-      <h1 class="h3 mb-1">@Model.RoleName</h1>
+      <h1 class="h3 mb-1">@(Model.RoleName == RoleNames.Admin ? "Quyền Admin thông thường" : Model.RoleName)</h1>
       <p class="text-muted mb-0">Điều chỉnh mô tả và các module mà vai trò này có thể truy cập.</p>
     </div>
     <a asp-area="Admin" asp-controller="Role" asp-action="Index" class="btn btn-outline-secondary">
@@ -17,6 +17,9 @@
 
   <div class="card shadow-sm">
     <div class="card-body">
+      @if(Model.RoleName == RoleNames.Admin) { <div class="alert alert-info mt-3">Super Admin có toàn quyền hệ thống và toàn chuỗi cố định (@Model.SuperAdminAccountCount tài khoản đang hoạt động). Các checkbox chỉ cấu hình Admin thông thường (@Model.OrdinaryAdminAccountCount tài khoản đang hoạt động), không thu hồi quyền Super Admin.</div> }
+      @if(Model.IsReadOnly) { <div class="alert alert-warning mt-3">Không được sửa quyền của chính vai trò đang đăng nhập để tránh tự khóa quyền quản trị. Thông tin dưới đây chỉ để xem.</div> }
+      <p class="text-muted mt-3">Quyền thao tác cần quyền xem module và chi nhánh đang được phân công. Quản trị tài khoản/vai trò còn cần phạm vi quản trị hệ thống; tạo chi nhánh chỉ dành cho Super Admin. Quyền xem không tự cấp quyền thêm, sửa hoặc xóa.</p>
       <form asp-area="Admin" asp-controller="Role" asp-action="Edit" method="post">
         @Html.AntiForgeryToken()
         <input type="hidden" asp-for="RoleId" />
@@ -40,10 +43,12 @@
               @foreach (var key in PermissionKeys.All)
               {
                   var granted = Model.GrantedPermissions.Contains(key);
+                  var supported = KD_Restaurant.Security.PermissionCatalog.ConfigurableForRole(Model.RoleName,key);
                   <div class="col-md-6">
                     <div class="form-check border rounded p-3 h-100">
-                      <input class="form-check-input" type="checkbox" name="GrantedPermissions" value="@key" id="perm-@key" @(granted ? "checked" : null) />
+                      <input class="form-check-input" type="checkbox" name="GrantedPermissions" value="@key" id="perm-@key" checked="@(granted && supported)" disabled="@(Model.IsReadOnly || !supported)" />
                       <label class="form-check-label fw-semibold" for="perm-@key">@PermissionKeys.Label(key)</label>
+                      @if(!supported) { <small class="d-block text-muted">Giới hạn bảo mật của vai trò hoặc chỉ dành cho Super Admin. Quyền đã lưu được giữ nguyên.</small> }
                     </div>
                   </div>
               }
@@ -53,7 +58,7 @@
 
         <div class="d-flex justify-content-end gap-3 mt-4">
           <a asp-area="Admin" asp-controller="Role" asp-action="Index" class="btn btn-light border">Huỷ</a>
-          <button type="submit" class="btn btn-primary"><i class="bi bi-save me-1"></i>Lưu thay đổi</button>
+          @if(!Model.IsReadOnly) { <button type="submit" class="btn btn-primary"><i class="bi bi-save me-1"></i>Lưu thay đổi</button> }
         </div>
       </form>
     </div>

@@ -61,6 +61,8 @@ namespace KD_Restaurant.Models
             ConfigurePaymentLedger(modelBuilder);
             ConfigureVnpay(modelBuilder);
             ConfigureVnpayRefund(modelBuilder);
+            modelBuilder.Entity<BookingRefundObligation>().HasOne<BookingCancellation>().WithOne()
+                .HasForeignKey<BookingRefundObligation>(x => x.BookingId).OnDelete(DeleteBehavior.NoAction);
             ConfigureUserBranches(modelBuilder);
             modelBuilder.Entity<tblMomoPayment>(entity =>
             {
@@ -89,6 +91,11 @@ namespace KD_Restaurant.Models
 
             modelBuilder.Entity<tblMenuItem>(entity =>
             {
+                entity.Property(m => m.IsFeatured).HasDefaultValue(false);
+                entity.HasIndex(m => m.FeaturedOrder).IsUnique().HasFilter("[FeaturedOrder] IS NOT NULL")
+                    .HasDatabaseName("UX_tblMenuItem_FeaturedOrder");
+                entity.ToTable("tblMenuItem", t => t.HasCheckConstraint("CK_tblMenuItem_Featured",
+                    "(IsFeatured=0 AND FeaturedOrder IS NULL) OR (IsFeatured=1 AND IsActive=1 AND FeaturedOrder IS NOT NULL AND FeaturedOrder BETWEEN 1 AND 6)"));
                 entity.HasKey(e => e.IdMenuItem); // 👈 Khai báo khóa chính
                 entity.Property(e => e.CreatedDate).HasDefaultValueSql("getdate()"); // Thiết lập giá trị mặc định cho CreatedDate
                 entity.Property(e => e.ModifiedDate).HasDefaultValueSql("getdate()"); // Thiết lập giá trị mặc định cho ModifiedDate
@@ -100,7 +107,7 @@ namespace KD_Restaurant.Models
                 entity.Property(e => e.PriceSale).HasDefaultValue(0); // Thiết lập giá trị mặc định cho PriceSale
                 entity.Property(e => e.PriceCost).HasDefaultValue(0).ValueGeneratedNever(); // Thiết lập giá trị mặc định cho PriceCost
                 entity.Property(e => e.Quantity).HasDefaultValue(0); // Thiết lập giá trị mặc định cho Quantity
-                entity.Property(e => e.Star).HasDefaultValue(0); // Thiết lập giá trị mặc định cho Star
+                entity.Property(e => e.Star).ValueGeneratedNever(); // Legacy column has no SQL default.
                 entity.Property(e => e.Detail).HasDefaultValue(""); // Thiết lập giá trị mặc định cho Detail
                 entity.Property(e => e.Image).HasDefaultValue(""); // Thiết lập giá trị mặc định cho Image
 
@@ -123,7 +130,7 @@ namespace KD_Restaurant.Models
                 entity.Property(e => e.CreatedDate).HasColumnType("datetime");
                 entity.Property(e => e.Detail).HasMaxLength(500);
                 entity.Property(e => e.Image).HasMaxLength(150);
-                entity.Property(e => e.IsActive).HasDefaultValue(true);
+                entity.Property(e => e.Phone).IsFixedLength().HasMaxLength(10);
                 entity.Property(e => e.Name).HasMaxLength(150);
 
                 entity.HasOne(d => d.MenuItem).WithMany(p => p.tblMenuReview)
@@ -147,6 +154,7 @@ namespace KD_Restaurant.Models
             {
                 entity.HasKey(e => e.IdBooking);
                 entity.Property(e => e.CheckoutCompleted).HasDefaultValue(true);
+                entity.Property(e => e.Note).HasMaxLength(255).IsUnicode(true);
                 entity.HasIndex(e => e.CheckoutRequestKey).HasDatabaseName("UX_tblBooking_CheckoutRequestKey").IsUnique().HasFilter("[CheckoutRequestKey] IS NOT NULL");
 
                 entity.HasOne(d => d.Branch)
@@ -175,6 +183,7 @@ namespace KD_Restaurant.Models
             {
                 entity.HasKey(e => e.IdOrder); // 👈 Khai báo khóa chính
                 entity.Property(e => e.OriginalAmount).HasDefaultValue(0);
+                entity.Property(e => e.Notes).HasMaxLength(255).IsUnicode(true);
                 entity.Property(e => e.RedeemAmount).HasDefaultValue(0);
                 entity.Property(e => e.PointsRedeemed).HasDefaultValue(0);
                 entity.Property(e => e.PointsEarned).HasDefaultValue(0);

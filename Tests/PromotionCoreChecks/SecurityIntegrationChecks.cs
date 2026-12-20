@@ -79,7 +79,7 @@ internal static class SecurityIntegrationChecks
             Check(!await access.AllowedAsync(Caller(13,"Admin"),PermissionKeys.Dashboard), "forged/stale role denied");
             Check(await access.RouteAsync(staff,"Tables","Index"), "staff assigned View");
             Check(!await access.RouteAsync(Caller(15,"Staff"),"Tables","Index"), "no assignment denied");
-            Check(!await access.RouteAsync(staff,"Customer","Index"), "branch staff cannot browse chain customers");
+            Check(await access.RouteAsync(staff,"Customer","Index"), "shared customer catalog requires explicit permission and an active assignment");
             Check(!await access.RouteAsync(staff,"Role","Edit"), "staff cannot change role grants");
             Check(!await access.RouteAsync(staff,"Tables","UnregisteredAction"), "unknown action denied");
             var edit = await db.tblRolePermission.FindAsync(103,PermissionKeys.TableManagement+".edit"); edit!.IsAllowed=false; await db.SaveChangesAsync();
@@ -151,7 +151,10 @@ internal static class SecurityIntegrationChecks
     private static async Task HttpAsync(DbContextOptions<KDContext> options, ConfigurationManager config)
     {
         var builder=WebApplication.CreateBuilder(new WebApplicationOptions { ContentRootPath=Directory.GetCurrentDirectory(),ApplicationName=typeof(AccountController).Assembly.GetName().Name,EnvironmentName="Development" });
-        builder.Configuration.AddConfiguration(config); builder.Logging.ClearProviders(); builder.WebHost.UseKestrel().UseUrls("http://127.0.0.1:0");
+        builder.Configuration.Sources.Clear(); builder.Configuration.AddConfiguration(config); builder.Logging.ClearProviders(); builder.Logging.AddConsole().SetMinimumLevel(LogLevel.Warning); builder.WebHost.UseKestrel().UseUrls("http://127.0.0.1:0");
+        builder.Services.AddLocalization(o=>o.ResourcesPath="Resources");
+        builder.Services.AddScoped<KD_Restaurant.Localization.CustomerText>();
+        builder.Services.AddScoped<CustomerPresentationService>();
         builder.Services.AddScoped<KDContext>(_=>new MemoryDb(options)); builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<AccessControl>(); builder.Services.AddScoped<AccountSessions>(); builder.Services.AddScoped<AccountCookieEvents>();
         builder.Services.AddScoped<Microsoft.AspNetCore.Authorization.IAuthorizationHandler,PermissionHandler>();
@@ -169,7 +172,7 @@ builder.Services.AddScoped<AccessControl>(); builder.Services.AddScoped<AccountS
         { var r=await client.GetAsync(path); var html=await r.Content.ReadAsStringAsync(); return(r,html,WebUtility.HtmlDecode(Regex.Match(html,"name=\"__RequestVerificationToken\"[^>]*value=\"([^\"]+)\"").Groups[1].Value)); }
         async Task<HttpResponseMessage> Post(string path,string token,Dictionary<string,string> fields) { fields["__RequestVerificationToken"]=token; return await client.PostAsync(path,new FormUrlEncodedContent(fields)); }
         async Task Login(int id)
-        { var page=await Page("/Account/Login?returnUrl=%2F"); var r=await Post("/Account/Login",page.Token,new() { ["UserName"]="security"+id,["Password"]="Test-only-Password42!" }); Check(r.StatusCode==HttpStatusCode.Redirect,"real login "+id); }
+        { var page=await Page("/Account/Login?returnUrl=%2F"); var r=await Post("/Account/Login",page.Token,new() { ["UserName"]="security"+id,["Password"]="Test-only-Password42!" }); Check(r.StatusCode==HttpStatusCode.Redirect,"real login "+id+" status="+r.StatusCode+" token="+(page.Token.Length>0)); }
         async Task Mutate(Func<MemoryDb,Task> action) { await using var db=new MemoryDb(options); await action(db); await db.SaveChangesAsync(); }
         static bool Denied(HttpResponseMessage r)=>r.StatusCode==HttpStatusCode.Forbidden || r.StatusCode==HttpStatusCode.Redirect && r.Headers.Location!.ToString().Contains("AccessDenied");
         try

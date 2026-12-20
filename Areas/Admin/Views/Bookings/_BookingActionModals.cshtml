@@ -158,8 +158,9 @@
                     <div class="mb-3">
                         <label class="form-label">Lý do</label>
                         <textarea class="form-control" name="Reason" rows="2" maxlength="200" required placeholder="Lý do yêu cầu hủy hoặc xác minh khách không đến"></textarea>
-                        <label class="form-check mt-2"><input type="checkbox" class="form-check-input" name="NoShow" value="true" /> Khách không đến / boom đơn sau giờ hẹn</label>
-                        <p class="small text-warning">Chưa xếp bàn: có thể hủy theo yêu cầu khách. Đã xếp bàn: chỉ hủy khi quá giờ hẹn và chưa check-in. Không xóa món, không tự hoàn tiền.</p>
+                        <p class="alert alert-warning" role="note">Có thể hủy trước giờ hẹn nếu chưa check-in và đủ điều kiện tài chính. Không cần chọn khách không đến để hủy theo yêu cầu.</p>
+                        <label class="form-check mt-2"><input type="checkbox" class="form-check-input" name="NoShow" value="true" /> Khách không đến / boom đơn sau giờ hẹn 15 phút</label>
+                        <p class="small text-muted">Giữ nguyên món và lịch sử giao dịch. Hủy đặt bàn không tự hoàn tiền.</p>
                     </div>
                 </div>
                 <div class="modal-footer">

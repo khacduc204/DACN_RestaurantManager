@@ -3,6 +3,7 @@
     ViewData["Title"] = "Sửa món ăn";
     Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
     var categorySelect = ViewBag.Categories;
+    var rating = (KD_Restaurant.Services.MenuRating)ViewBag.Rating;
     var currentItem = Model ?? new KD_Restaurant.Models.tblMenuItem();
     string displayImage = string.IsNullOrWhiteSpace(currentItem.Image) ? "/admin/assets/img/menu-placeholder.png" : currentItem.Image;
 }
@@ -85,11 +86,6 @@
                         <input asp-for="Quantity" class="form-control" type="number" min="0" />
                         <span asp-validation-for="Quantity" class="text-danger"></span>
                     </div>
-                    <div class="col-md-6">
-                        <label class="form-label">Đánh giá sao</label>
-                        <input asp-for="Star" class="form-control" type="number" min="0" max="5" />
-                        <span asp-validation-for="Star" class="text-danger"></span>
-                    </div>
                     <div class="col-md-12">
                         <label class="form-label">Chi tiết món</label>
                         <textarea asp-for="Detail" class="form-control" rows="4"></textarea>
@@ -131,7 +127,7 @@
                 <ul class="list-unstyled small mb-0">
                     <li class="mb-2"><i class="bi bi-tag text-primary me-2"></i>@(currentItem.Title ?? "Chưa đặt tên")</li>
                     <li class="mb-2"><i class="bi bi-cash-coin text-primary me-2"></i>Giá: @string.Format("{0:N0}", currentItem.Price) đ</li>
-                    <li><i class="bi bi-stars text-primary me-2"></i>Đánh giá: @currentItem.Star ★</li>
+                    <li><i class="bi bi-stars text-primary me-2"></i>Đánh giá: @rating.Display ★ · @rating.Count lượt đánh giá</li>
                 </ul>
             </div>
         </div>

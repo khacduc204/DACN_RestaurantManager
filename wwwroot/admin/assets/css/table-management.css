@@ -1,0 +1,15 @@
+/* Scoped to table management; Bootstrap/Admin components remain authoritative. */
+.kd-table-management{--tm-surface:var(--bs-body-bg,#fff);--tm-text:var(--bs-body-color,#26344b);--tm-border:var(--bs-border-color,#dce3ed);color:var(--tm-text)}
+.kd-table-management .nav-pills{padding:.5rem;background:var(--tm-surface);border:1px solid var(--tm-border);border-radius:14px;overflow-x:auto;flex-wrap:nowrap}
+.kd-table-management .nav-pills .nav-link{white-space:nowrap;border-radius:9px;color:var(--tm-text)}
+.kd-table-management .nav-pills .nav-link.active{background:#4154f1;color:#fff}
+.kd-table-management .card{border:1px solid var(--tm-border);border-radius:16px;box-shadow:0 4px 20px #14213808;background:var(--tm-surface)}
+.kd-table-management .table{--bs-table-bg:transparent;--bs-table-color:var(--tm-text);margin-bottom:0}
+.kd-table-management .table thead th{font-size:.78rem;text-transform:uppercase;letter-spacing:.035em;padding-block:1rem;white-space:nowrap;color:var(--bs-secondary-color,#526078)}
+.kd-table-management .table td{padding-block:1rem;min-width:100px}.kd-table-management form{margin-bottom:0}
+.kd-table-management .status-widget{background:var(--tm-surface);border:1px solid var(--tm-border);color:var(--tm-text);border-radius:14px}
+.kd-table-management .status-widget :is(.status-value,.status-label){color:var(--tm-text)}
+.kd-table-management .modal-body .form-control,.kd-table-management .modal-body .form-select{min-height:42px}
+.kd-table-management .btn:focus-visible{outline:3px solid #6c7af2;outline-offset:2px}
+.kd-table-management [aria-busy=true]{cursor:progress}
+@media(max-width:767px){.kd-table-management .nav-pills{gap:.25rem!important}.kd-table-management .nav-link{font-size:.85rem;padding:.65rem .75rem}.kd-table-management .card-body{padding-inline:1rem}.kd-table-management .modal-dialog{margin:.75rem}.kd-table-management .table td{font-size:.85rem}.kd-table-management .toolbar-buttons{width:100%}}

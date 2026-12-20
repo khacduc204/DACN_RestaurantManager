@@ -16,7 +16,6 @@ else
                 <div class="kd-banner-media">
                     @if (!string.IsNullOrWhiteSpace(slide.ImagePath))
                     {
-                        <img class="kd-hero-backdrop" src="@Url.Content(slide.ImagePath)" alt="" aria-hidden="true" loading="@(i == 0 ? "eager" : "lazy")" />
                         <img class="kd-hero-image" src="@Url.Content(slide.ImagePath)" alt="@(slide.Title ?? "Banner nhà hàng")" loading="@(i == 0 ? "eager" : "lazy")" fetchpriority="@(i == 0 ? "high" : "auto")" data-kd-banner-image />
                     }
                     <p class="kd-banner-image-error" hidden="@(!string.IsNullOrWhiteSpace(slide.ImagePath))">@L["Ui.TheBannerImageCouldNotBeLoaded"]</p>

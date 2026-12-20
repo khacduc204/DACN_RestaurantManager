@@ -97,9 +97,13 @@ internal static class BookingCancellationSourceFixChecks
         }
         // Actual Razor/HTTP in a separate ephemeral host. Only the fixture DbContext is registered.
         var builder=WebApplication.CreateBuilder(new WebApplicationOptions{ContentRootPath=Directory.GetCurrentDirectory(),EnvironmentName="AuditFixFixture",ApplicationName=typeof(BookingsController).Assembly.GetName().Name});
-        builder.Logging.ClearProviders();builder.Configuration.Sources.Clear();builder.Configuration.AddInMemoryCollection(new Dictionary<string,string?>{{"Security:SuperAdminUserIds:0","11"}});
+        builder.Logging.ClearProviders();builder.Logging.AddConsole().SetMinimumLevel(LogLevel.Warning);
+        builder.Configuration.Sources.Clear();builder.Configuration.AddInMemoryCollection(new Dictionary<string,string?>{{"Security:SuperAdminUserIds:0","11"}});
         builder.WebHost.UseUrls("http://127.0.0.1:0");
         builder.Services.AddScoped<KDContext>(_=>new MemoryDb(options));builder.Services.AddHttpContextAccessor();builder.Services.AddScoped<AccessControl>();
+        // Shared Razor partials now inject CustomerText even when the caller is Admin.
+        builder.Services.AddLocalization(o=>o.ResourcesPath="Resources");
+        builder.Services.AddScoped<KD_Restaurant.Localization.CustomerText>();
         builder.Services.AddScoped<IAuthorizationHandler,PermissionHandler>();builder.Services.AddAuthorization();
         builder.Services.AddAuthentication("AuditFixture").AddScheme<AuthenticationSchemeOptions,AuditAuthentication>("AuditFixture",_=>{});
         builder.Services.AddScoped<IMembershipService,MembershipService>();builder.Services.AddSingleton<IMomoPaymentService,LocalGateway>();builder.Services.AddSingleton<IBookingNotificationService,SilentNotifications>();builder.Services.AddScoped<MomoSettlementService>();

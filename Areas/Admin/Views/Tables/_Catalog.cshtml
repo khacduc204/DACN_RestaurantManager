@@ -1,0 +1,55 @@
+@model TableManagementViewModel
+<section class="tab-pane fade" id="table-inventory" role="tabpanel">
+ <div class="card"><div class="card-body pt-4">
+  <div class="d-flex flex-wrap justify-content-between gap-3 mb-3"><div><h2 class="h5">Danh sách bàn</h2><p class="text-muted small mb-0">Bao gồm bàn đang và đã ngừng hoạt động trong phạm vi được cấp.</p></div><button type="button" class="btn btn-primary js-open-create" security-action="Create">Thêm bàn</button></div>
+  <div class="table-responsive"><table class="table align-middle"><thead><tr><th>Bàn / Cơ sở</th><th>Khu vực</th><th>Loại / Số ghế</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>
+  @foreach(var t in Model.Inventory){
+   <tr data-branch-block data-branch-id="@t.BranchId"><td><strong>@t.TableName</strong><small class="d-block text-muted">@t.BranchLabel</small></td><td>@t.AreaLabel</td><td>@(t.TypeName??"Chưa chọn loại") · @(t.MaxSeats?.ToString()??"—")</td><td><span class="badge @t.StatusBadgeClass">@t.StatusName</span><small class="d-block text-muted">@(t.IsActive?"Đang hoạt động":"Đã ngừng hoạt động")</small></td>
+   <td><div class="d-flex gap-2 flex-wrap"><button type="button" class="btn btn-sm btn-outline-primary js-edit-table" security-action="Edit" data-table-id="@t.Id" data-table-name="@t.TableName" data-branch-id="@t.BranchId" data-area-id="@t.AreaId" data-type-id="@t.TypeId" data-status-id="@t.StatusId" data-description="@t.Description" data-active="@t.IsActive.ToString().ToLowerInvariant()">Sửa</button>
+   <form asp-action="Delete" method="post" data-catalog-form data-confirm="Chỉ xóa bàn chưa có lịch sử sử dụng. Tiếp tục?"><input type="hidden" name="id" value="@t.Id"/><button class="btn btn-sm btn-outline-danger">Xóa</button></form></div></td></tr>
+  }
+  @if(Model.Inventory.Count==0){<tr><td colspan="5" class="text-muted text-center py-5">Chưa có bàn trong phạm vi được cấp.</td></tr>}
+  </tbody></table></div>
+ </div></div>
+</section>
+<section class="tab-pane fade" id="table-areas" role="tabpanel">
+ <div class="card"><div class="card-body pt-4">
+  <div class="d-flex flex-wrap justify-content-between gap-3 mb-3"><div><h2 class="h5">Khu vực phục vụ</h2><p class="text-muted small mb-0">Quản lý khu vực theo cơ sở. Không xóa khu vực còn bàn.</p></div><button type="button" class="btn btn-primary js-open-area-modal" security-action="CreateArea">Thêm khu vực</button></div>
+  <div class="table-responsive"><table class="table align-middle"><thead><tr><th>Khu vực</th><th>Cơ sở</th><th>Số bàn</th><th>Hoạt động</th><th>Thao tác</th></tr></thead><tbody>
+  @foreach(var a in Model.Areas){<tr data-branch-block data-branch-id="@a.BranchId"><td><strong>@a.AreaName</strong><small class="d-block text-muted">@a.Description</small></td><td>@a.BranchName</td><td>@a.TableCount</td><td>@(a.IsActive?"Hoạt động":"Ngừng hoạt động")</td><td><div class="d-flex gap-2 flex-wrap">
+   <button type="button" class="btn btn-sm btn-outline-primary" security-action="EditArea" data-edit-catalog="area" data-id="@a.Id" data-name="@a.AreaName" data-branch="@a.BranchId" data-description="@a.Description" data-active="@a.IsActive.ToString().ToLowerInvariant()">Sửa</button>
+   <form asp-action="DeleteArea" method="post" data-catalog-form data-confirm="Xóa khu vực chưa được sử dụng?"><input type="hidden" name="id" value="@a.Id"/><button class="btn btn-sm btn-outline-danger">Xóa</button></form></div></td></tr>}
+  @if(Model.Areas.Count==0){<tr><td colspan="5" class="text-muted text-center py-5">Chưa có khu vực. Chọn Thêm khu vực để bắt đầu.</td></tr>}
+  </tbody></table></div>
+ </div></div>
+</section>
+<section class="tab-pane fade" id="table-types" role="tabpanel">
+ <div class="card"><div class="card-body pt-4">
+  <div class="d-flex flex-wrap justify-content-between gap-3 mb-3"><div><h2 class="h5">Loại bàn và sức chứa</h2><p class="text-muted small mb-0">Danh mục dùng chung toàn chuỗi. Chỉ sửa khi các bàn tham chiếu đều thuộc phạm vi của bạn.</p></div><button class="btn btn-primary" type="button" security-action="CreateType" data-bs-toggle="modal" data-bs-target="#typeCreateModal">Thêm loại bàn</button></div>
+  <div class="table-responsive"><table class="table align-middle"><thead><tr><th>Loại bàn</th><th>Số ghế</th><th>Hoạt động</th><th>Thao tác</th></tr></thead><tbody>
+  @foreach(var t in Model.Types){<tr><td><strong>@t.TypeName</strong><small class="d-block text-muted">@t.Description</small></td><td>@t.MaxSeats</td><td>@(t.IsActive?"Hoạt động":"Ngừng hoạt động")</td><td>
+   @if(t.CanManage){<div class="d-flex flex-wrap gap-2"><button type="button" class="btn btn-sm btn-outline-primary" security-action="EditType" data-edit-catalog="type" data-id="@t.Id" data-name="@t.TypeName" data-seats="@t.MaxSeats" data-description="@t.Description" data-active="@t.IsActive.ToString().ToLowerInvariant()">Sửa</button>
+   <form asp-action="DeleteType" method="post" data-catalog-form data-confirm="Xóa loại bàn chưa được sử dụng?"><input type="hidden" name="id" value="@t.Id"/><button class="btn btn-sm btn-outline-danger">Xóa</button></form></div>}
+   else{<span class="text-muted small">Có bàn ngoài phạm vi; chỉ xem</span>}
+  </td></tr>}
+  @if(Model.Types.Count==0){<tr><td colspan="4" class="text-muted text-center py-5">Chưa có loại bàn.</td></tr>}
+  </tbody></table></div>
+ </div></div>
+</section>
+<div class="modal fade" id="areaEditModal" tabindex="-1" aria-labelledby="areaEditTitle" aria-hidden="true"><div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+ <form asp-action="EditArea" method="post" data-catalog-form><div class="modal-header"><h2 id="areaEditTitle" class="modal-title fs-5">Chỉnh sửa khu vực</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button></div><div class="modal-body">
+ <input type="hidden" name="Id"/><label class="form-label" for="area-edit-name">Tên khu vực</label><input id="area-edit-name" class="form-control mb-3" name="AreaName" required maxlength="100"/>
+ <label class="form-label" for="area-edit-branch">Cơ sở</label><select id="area-edit-branch" name="BranchId" class="form-select mb-3" required><option value="">Chọn cơ sở</option>@foreach(var b in Model.CreateOptions.Branches){<option value="@b.Id">@b.Name</option>}</select>
+ <label class="form-label" for="area-edit-note">Mô tả</label><textarea id="area-edit-note" name="Description" maxlength="255" class="form-control mb-3"></textarea><label class="form-check"><input class="form-check-input" type="checkbox" name="IsActive" value="true"/> Hoạt động</label>
+ <input type="hidden" name="IsActive" value="false"/><div class="alert alert-danger d-none mt-3" data-form-error role="alert"></div></div><div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Hủy</button><button type="submit" class="btn btn-primary">Lưu khu vực</button></div></form>
+</div></div></div>
+@foreach(var action in new[]{"CreateType","EditType"}){
+ var prefix=action=="CreateType"?"typeCreate":"typeEdit";
+ <div class="modal fade" id="@(prefix)Modal" tabindex="-1" aria-labelledby="@(prefix)Title" aria-hidden="true"><div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+ <form asp-action="@action" method="post" data-catalog-form><div class="modal-header"><h2 id="@(prefix)Title" class="modal-title fs-5">@(action=="CreateType"?"Thêm loại bàn":"Chỉnh sửa loại bàn")</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button></div><div class="modal-body">
+ <input type="hidden" name="Id" value="0"/><label for="@(prefix)Name" class="form-label">Tên loại bàn</label><input id="@(prefix)Name" class="form-control mb-3" name="TypeName" maxlength="50" required/>
+ <label for="@(prefix)Seats" class="form-label">Số ghế</label><input id="@(prefix)Seats" class="form-control mb-3" name="MaxSeats" type="number" min="1" max="1000" required/>
+ <label for="@(prefix)Description" class="form-label">Mô tả</label><textarea id="@(prefix)Description" class="form-control mb-3" name="Description" maxlength="255"></textarea><label class="form-check"><input class="form-check-input" type="checkbox" name="IsActive" value="true" checked/> Hoạt động</label>
+ <input type="hidden" name="IsActive" value="false"/><div class="alert alert-danger d-none mt-3" data-form-error role="alert"></div></div><div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Hủy</button><button type="submit" class="btn btn-primary">Lưu loại bàn</button></div></form>
+ </div></div></div>
+}

@@ -37,10 +37,15 @@ public static class PermissionCatalog
     public static IEnumerable<string> Keys => Operations.SelectMany(m => new[] { m.Key }.Concat(m.Value.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(a => m.Key + "." + a)));
     public static bool Known(string key) => Keys.Contains(key, StringComparer.Ordinal);
     public static bool GlobalOnly(string controller) => controller is "Combo" or "Role" or "Employee" or "UserBranch" or "Customer" or "Contact" or "Menu" or "MenuItem" or "MenuCategory" or "MenuReview" or "Slider" or "RestaurantInfo" or "Promotion";
+    // Shared catalog/content is global data, not an implicit Admin-only permission.
+    public static bool RestrictedAdministration(string controller) => controller is "Role" or "Employee";
+    public static bool ConfigurableForRole(string role, string key) =>
+        key != PermissionKeys.BranchManagement + ".create" && RoleAllowsPermission(role, key);
     // A grant is necessary, but cannot exceed the business role's capability ceiling.
     // These rules grant nothing by themselves and are shared by endpoint and UI checks.
     public static bool RoleAllows(string role, string controller, string action)
     {
+        if (controller == "MenuItem" && action == "Featured" && role != RoleNames.Admin) return false;
         var key = Required(controller, action);
         return key != null && RoleAllowsPermission(role, key);
     }
@@ -50,7 +55,8 @@ public static class PermissionCatalog
         if(key==PermissionKeys.BookingManagement+".reconcile")return role is RoleNames.Admin or RoleNames.Manager;
         if (!RoleNames.IsEmployee(role)) return false;
         if (key == PermissionKeys.RoleManagement || key.StartsWith(PermissionKeys.RoleManagement + ".", StringComparison.Ordinal) ||
-            key == PermissionKeys.EmployeeManagement || key.StartsWith(PermissionKeys.EmployeeManagement + ".", StringComparison.Ordinal)) return role == RoleNames.Admin;
+            key == PermissionKeys.EmployeeManagement+".create" || key == PermissionKeys.EmployeeManagement+".edit") return role == RoleNames.Admin;
+        if (key == PermissionKeys.EmployeeManagement+".assign") return role is RoleNames.Admin or RoleNames.Manager;
         if (key.StartsWith(PermissionKeys.BranchManagement + ".", StringComparison.Ordinal) ||
             key.StartsWith(PermissionKeys.PromotionManagement + ".", StringComparison.Ordinal) || key == PermissionKeys.OrderManagement + ".reconcile")
             return role is RoleNames.Admin or RoleNames.Manager;
@@ -59,16 +65,19 @@ public static class PermissionCatalog
     public static string? Required(string controller, string action)
     {
         if (!Modules.TryGetValue(controller, out var module)) return null;
+        if (controller=="MenuItem" && action=="Featured") return module+".edit";
         if(controller=="Combo"&&action=="Save")return module; // Save authorizes Create/Edit using the server-validated target.
         if(controller=="Delivery")return action switch{"Index" or "Details"=>module,"Settings"=>PermissionKeys.BranchManagement+".edit","Transition"=>module,"Collect"=>module+".settle","Invoice"=>module+".invoice",_=>null};
         if(controller=="VnpayTransactions")return action switch{"Index" or "Details"=>module,"Query"=>module+".reconcile","Refund"=>module+".refund",_=>null};
         if(controller=="BookingWorkflow")return action switch{"Index"=>module,"RetryEmail"=>module+".confirm","ProcessRefund"=>module+".adjust",_=>null};
         if (controller == "Bookings" && action == "CancelInternalTestOrder3043") return module + ".cancel";
         if (controller == "PaymentDesk") return action switch { "Index" or "Collect" or "Resolve" => module + ".settle", "Adjust" => module + ".adjust", _ => null };
-        if(controller=="PaymentLedger")return action switch{"Index" or "Confirm" or "Vnpay" or "VnpayQr"=>module+".settle","Adjust"=>module+".adjust",_=>null};
+        if(controller=="PaymentLedger")return action switch{"Index" or "Confirm" or "Vnpay" or "VnpayQr"=>module+".settle","VnpayQuery"=>module+".reconcile","Adjust"=>module+".adjust",_=>null};
         if (controller == "Bookings" && action is "Counter" or "CounterQuote") return module + ".create";
         if (controller == "Home" && action == "Export") return module + ".export";
         if (controller == "UserBranch" && action == "Edit") return module + ".assign";
+        if (controller == "Tables" && action is "CreateType") return module + ".create";
+        if (controller == "Tables" && action is "EditArea" or "DeleteArea" or "EditType" or "DeleteType" or "Delete") return module + ".edit";
         var operation = action switch
         {
             "Index" or "History" or "Details" or "AvailableTables" or "CurrentOrder" => null,

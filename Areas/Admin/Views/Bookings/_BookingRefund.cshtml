@@ -1,0 +1,62 @@
+@using KD_Restaurant.Services
+@using KD_Restaurant.Models
+@model BookingRefundObligation
+@{
+    var preview = ViewBag.DemoRefund as BookingRefundPreview;
+    var history = Model.History;
+    var canProcess = preview == null && await Access.RouteAsync(User,"BookingWorkflow","ProcessRefund");
+    var title = Model.NoShow ? "Xử lý No-show" : "Nhà hàng hủy";
+    var sources = Model.Sources;
+    string Money(long amount) => $"{amount:N0} ₫";
+}
+<details class="border rounded p-3 mb-3" open="@(preview == null)">
+    <summary class="fw-semibold">@title · @(preview == null ? "Theo dõi hoàn tiền" : "Xem trước")</summary>
+    <p class="mt-2">Giá trị sau ưu đãi @Money(Model.Basis) · Đã thu @Money(Model.Captured) · Phí No-show @Money(Model.Fee) · Khấu trừ tiền @Money(Model.Deducted)</p>
+    <p>@(Model.NoShow ? "Giữ" : "Hoàn") @Model.UsedPoints điểm (@Money(Model.PointValue)) · Thu hồi @Model.ReversedEarn điểm thưởng · Cần hoàn thêm @Money(Model.Due)</p>
+    @if(sources.Any(s=>s.Method==LedgerMethod.Vnpay)){
+        <p class="alert alert-warning">Hoàn VNPAY chỉ là mô phỏng. Không chuyển tiền và không xác nhận hoàn thật tại ngân hàng.</p>
+    }
+    @for(var i=0;i<sources.Length;i++){
+        var source=sources[i];
+        var last=history.LastOrDefault(h=>h.Source==i);
+        var simulated=source.Method==LedgerMethod.Vnpay;
+        <div class="border-top py-2">
+            <strong>Đơn #@source.OrderId · @source.Label</strong>
+            <div>Đã thu @Money(source.Captured) · Đã hoàn trước đó @Money(source.AlreadyRefunded) · Dự kiến hoàn thêm @Money(source.Due)</div>
+            @if(preview==null && source.Due>0){
+                <div>@(last==null ? "Chờ xử lý" : last.Success ? (simulated ? "Đã xác nhận mô phỏng" : "Đã xác nhận hoàn") + " " + Money(source.Due) : "Thất bại, có thể thử lại")</div>
+                @foreach(var entry in history.Where(h=>h.Source==i)){
+                    <small class="d-block">@entry.AtUtc.ToString("dd/MM/yyyy HH:mm") UTC · NV #@entry.Actor · @(entry.Success?"Đã xác nhận":"Thất bại") · @entry.Note</small>
+                }
+                @if(canProcess && last?.Success!=true && (!simulated || await Access.RouteAsync(User,"VnpayTransactions","Refund"))){
+                    <form asp-controller="BookingWorkflow" asp-action="ProcessRefund" asp-route-id="@Guid.Empty" method="post">
+                        <input type="hidden" name="bookingId" value="@Model.BookingId" />
+                        <input type="hidden" name="version" value="@Convert.ToBase64String(Model.Version)" />
+                        <input type="hidden" name="source" value="@i" />
+                        <label class="form-label w-100">Ghi chú xử lý<input name="note" class="form-control" required maxlength="500" /></label>
+                        <button name="status" value="1" class="btn btn-outline-success btn-sm">@(simulated?"Xác nhận hoàn mô phỏng":"Xác nhận đã hoàn thực tế")</button>
+                        <button name="status" value="2" class="btn btn-outline-danger btn-sm">Ghi nhận thất bại</button>
+                    </form>
+                }
+            }
+        </div>
+    }
+    @if(preview!=null){
+        var modalId=Model.NoShow?"confirmAbsence":"confirmRestaurantCancel";
+        <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#@modalId">@title</button>
+        <div class="modal fade" tabindex="-1" id="@modalId" aria-label="@title">
+            <div class="modal-dialog"><form class="modal-content" asp-action="Cancel" method="post">
+                <div class="modal-body">
+                    <strong>@title · Booking #@Model.BookingId</strong>
+                    <p>Kết thúc đặt bàn và ghi nhận nghĩa vụ hoàn @Money(Model.Due). Không tự chuyển tiền.</p>
+                    <input type="hidden" name="BookingId" value="@Model.BookingId" />
+                    <input type="hidden" name="RefundPreview" value="@preview.Token" />
+                    <input type="hidden" name="@(Model.NoShow?"NoShow":"RestaurantCancel")" value="true" />
+                    <label class="form-label w-100">Lý do<textarea name="Reason" class="form-control" required maxlength="200"></textarea></label>
+                </div>
+                <div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Để sau</button>
+                    <button class="btn btn-danger">Xác nhận</button></div>
+            </form></div>
+        </div>
+    }
+</details>

@@ -22,7 +22,10 @@ public static class OrderMoneyDisplay
             summary=summary with{Readiness=ready,Verified=proof.FinancialDataVerified};
             return new(){Ledger=summary,GoodsAmount=graph.TotalAmount,OriginalAmount=graph.OriginalAmount,PromotionDiscountAmount=graph.PromotionDiscountAmount,
                 PromotionCode=graph.Promotion?.PromotionCodeSnapshot,RedeemedAmount=graph.RedeemAmount,PayableAmount=graph.PayableAmount,
-                RecordedAmount=proof.FinancialDataVerified?summary.Confirmed:null,HasOutstanding=ready!=OrderReadiness.Paid,IsPaid=ready==OrderReadiness.Paid,
+                RecordedAmount=proof.FinancialDataVerified?summary.Confirmed:null,
+                HasOutstanding=ready is OrderReadiness.Unknown or OrderReadiness.Pending or OrderReadiness.PaymentReceived or OrderReadiness.NeedsReview,
+                HasUnresolvedMomo=proof.Payments?.Any(p=>p is MomoPaymentState.Pending or MomoPaymentState.PaymentReceived or MomoPaymentState.NeedsReview)==true,
+                IsPaid=ready==OrderReadiness.Paid,
                 ConsistencyError=proof.FinancialDataVerified?null:"Payment Ledger chưa đủ bằng chứng; không dùng header thay thế."};
         }
         var payments = await settlement.PaymentStoreAvailableAsync()
@@ -31,6 +34,7 @@ public static class OrderMoneyDisplay
             PromotionDiscountAmount = order.PromotionDiscountAmount, PromotionCode = order.Promotion?.PromotionCodeSnapshot,
             PromotionQuoteExpiresAtUtc = order.Promotion?.QuoteExpiresAtUtc,
             HasOutstanding = payments.Any(p => p.State != MomoPaymentState.Failed && (p.State != MomoPaymentState.Succeeded || !order.PaymentTime.HasValue)) };
+        result.HasUnresolvedMomo = result.HasOutstanding;
         try
         {
             if (lines.All(d => d.OriginalPrice.HasValue))

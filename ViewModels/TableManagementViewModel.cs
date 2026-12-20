@@ -11,7 +11,31 @@ namespace KD_Restaurant.ViewModels
         public List<BranchGroupViewModel> Branches { get; set; } = new();
         public TableCreateFormOptions CreateOptions { get; set; } = new();
         public int? SelectedBranchId { get; set; }
+        public List<AreaCatalogRow> Areas { get; set; } = new();
+        public List<TypeCatalogRow> Types { get; set; } = new();
+        public List<TableCardViewModel> Inventory { get; set; } = new();
         public int TotalTables => Tables.Count(t=>!SelectedBranchId.HasValue||t.BranchId==SelectedBranchId);
+    }
+
+    public class AreaCatalogRow : AreaCreateRequest
+    {
+        public int Id { get; set; }
+        public string BranchName { get; set; } = "";
+        public int TableCount { get; set; }
+    }
+    public class TypeCatalogRow : TableTypeRequest
+    {
+        public int TableCount { get; set; }
+        public bool CanManage { get; set; }
+    }
+    public class AreaEditRequest : AreaCreateRequest { [Range(1,int.MaxValue)] public int Id { get; set; } }
+    public class TableTypeRequest
+    {
+        public int Id { get; set; }
+        [Required(ErrorMessage="Vui lòng nhập tên loại bàn"),MaxLength(50)] public string TypeName { get; set; } = "";
+        [Range(1,1000,ErrorMessage="Số ghế phải từ 1 đến 1000")] public int MaxSeats { get; set; }
+        [MaxLength(255)] public string? Description { get; set; }
+        public bool IsActive { get; set; } = true;
     }
 
     public class TableCardViewModel
@@ -77,10 +101,12 @@ namespace KD_Restaurant.ViewModels
     public class AreaOption : SelectOption
     {
         public int? BranchId { get; set; }
+        public bool IsActive { get; set; } = true;
     }
 
     public class TableTypeOption : SelectOption
     {
+        public bool IsActive { get; set; } = true;
         public int? MaxSeats { get; set; }
         public string? Description { get; set; }
     }

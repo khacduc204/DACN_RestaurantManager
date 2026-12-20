@@ -89,4 +89,22 @@ secrets.json
 /docs/deployment/*OldInstance*.json
 /docs/sql/*Deployment.json
 /docs/sql/*Verification.json
+
+# Personal uploads and local deployment settings. Keep public catalog images.
+/wwwroot/uploads/avatars/
+!wwwroot/uploads/combos/
+!wwwroot/uploads/combos/*.jpg
+**/Properties/PublishProfiles/*.pubxml
+*.pubxml.user
+*.slnLaunch.user
+*.publishsettings
+*.pem
+*.bkp
+*.dif
+*.cache
+/docs/Evidence/
+/docs/GeminiAiPhase4Freeze.json
 /docs/sql/*Postflight.json
+
+# Private hosting credentials, generated scripts and staging
+/.hosting/

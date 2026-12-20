@@ -23,7 +23,7 @@ public partial class tblMenuReview
 
     public string? Image { get; set; }
 
-    public bool IsActive { get; set; }
+    public bool? IsActive { get; set; }
 
     public virtual tblMenuItem MenuItem { get; set; } = null!;
 }

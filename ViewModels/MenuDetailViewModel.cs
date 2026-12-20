@@ -7,14 +7,15 @@ namespace KD_Restaurant.ViewModels
 {
     public class MenuDetailViewModel
     {
+        public Dictionary<int, KD_Restaurant.Services.MenuRating> Ratings { get; init; } = [];
         public tblMenuItem Item { get; set; } = null!;
         public IReadOnlyList<tblMenuItem> RelatedItems { get; set; } = Array.Empty<tblMenuItem>();
         public IReadOnlyList<tblMenuCategory> Categories { get; set; } = Array.Empty<tblMenuCategory>();
         public IReadOnlyList<MenuReviewViewModel> Reviews { get; set; } = Array.Empty<MenuReviewViewModel>();
         public IReadOnlyList<RatingBucketViewModel> RatingBreakdown { get; set; } = Array.Empty<RatingBucketViewModel>();
-        public double AverageRating { get; set; }
-        public int ReviewCount { get; set; }
-        public MenuReviewViewModel? SpotlightReview { get; set; }
+        public int? FilterStars { get; init; }
+        public int Page { get; init; }
+        public int Pages { get; init; }
     }
 
     public class MenuReviewViewModel

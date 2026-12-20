@@ -3,6 +3,15 @@
 @using KD_Restaurant.ViewModels
 @using System.Net
 @model BookingDetailViewModel
+@using KD_Restaurant.Services
+@if (TempData[$"StaffEdit:{Model.Booking.Id}"] is string editKey)
+{
+    <div class="alert @(editKey == "Reservation.EditSaved" ? "alert-success" : "alert-warning")" role="status">@StaffEditText.Get(Context, editKey)</div>
+}
+@if (ViewData["CanEditBooking"] is true)
+{
+    <a asp-action="Edit" asp-route-id="@Model.Booking.Id" security-action="Edit" class="btn btn-outline-primary mb-3">@StaffEditText.Get(Context, "Reservation.Edit")</a>
+}
 @if(await Access.RouteAsync(User,"BookingWorkflow","Index"))
 {
     <a asp-controller="BookingWorkflow" asp-action="Index" asp-route-bookingId="@Model.Booking.Id" class="btn btn-outline-secondary mb-3">Xác nhận · Email · Hoàn tiền demo</a>
@@ -36,15 +45,41 @@
 </div>
 
 <section class="section booking-domain booking-detail-section">
-    @if (ViewBag.CanCancelBooking is true) {
-    <details class="border rounded p-3 mb-3"><summary>Hủy Booking theo yêu cầu / khách không đến</summary>
-    <p class="text-warning">Nhà hàng có thể hủy theo yêu cầu khách trước khi check-in/phục vụ, kể cả đã xếp bàn, nếu đủ quyền và điều kiện tài chính. Giữ nguyên món và lịch sử thanh toán; hủy Booking không phải hoàn tiền. Chỉ chọn khách không đến sau giờ hẹn.</p>
+    <div id="booking-cancellation">
+    @if (ViewBag.RefundJournal is KD_Restaurant.Models.BookingRefundObligation journal) {
+        <partial name="_BookingRefund" model="journal" />
+    }
+    else if (ViewBag.DemoRefund is KD_Restaurant.Services.BookingRefundPreview preview) {
+        @if (ViewBag.CanNoShow is true && preview.Absence is {} absence) {
+            <partial name="_BookingRefund" model="absence" />
+        }
+        else if (ViewBag.CanNoShow is true) {
+            <p class="alert alert-warning">Số tiền đã hoàn vượt hạn mức No-show. Cần đối soát.</p>
+        }
+        <partial name="_BookingRefund" model="preview.Restaurant" />
+    }
+    else if (ViewBag.CanCancelBooking is true) {
+    <details class="border rounded p-3 mb-3"><summary>Hủy Booking / xử lý No-show</summary>
+    <p class="alert alert-warning" role="note">Nhà hàng có thể hủy theo yêu cầu khách bất kỳ lúc nào trước khi check-in/phục vụ, kể cả đã xếp bàn và chưa đến giờ hẹn, nếu đủ quyền và điều kiện tài chính. Giữ nguyên món và lịch sử thanh toán; hủy Booking không phải hoàn tiền. Chỉ chọn khách không đến khi đã quá giờ hẹn 15 phút.</p>
     <p>Order liên quan: @string.Join(", ", orderCards.Select(o => $"#{o.Id}: {o.StateLabel}"))</p>
     <form asp-action="Cancel" method="post"><input type="hidden" name="BookingId" value="@booking.Id" />
-    <label class="form-check"><input type="checkbox" name="NoShow" value="true" class="form-check-input" /> Khách không đến / boom đơn sau giờ hẹn</label>
+    @if (ViewBag.CanNoShow is true && orderCards.All(c=>c.Readiness is KD_Restaurant.Services.OrderReadiness.Open or KD_Restaurant.Services.OrderReadiness.Voided))
+    {
+        var basis=orderCards.Where(c=>c.Readiness==KD_Restaurant.Services.OrderReadiness.Open).Sum(c=>(long)(c.Goods??0)-c.Promotion);
+        <p>Giá trị sau ưu đãi @basis.ToString("N0") ₫ · Phí No-show @(KD_Restaurant.Services.BookingRefundPreview.FeeFor(basis).ToString("N0")) ₫ · Chưa thu tiền, không khấu trừ hoặc hoàn tiền.</p>
+    }
+    <label class="form-check"><input class="form-check-input" type="radio" name="ReasonKind" value="customer" required /> Khách yêu cầu hủy</label>
+    <label class="form-check"><input class="form-check-input" type="radio" name="ReasonKind" value="restaurant" /> Nhà hàng hủy</label>
+    @if (ViewBag.CanNoShow is true) {
+        <label class="form-check"><input class="form-check-input" type="radio" name="ReasonKind" value="absence" /> Xử lý No-show · khách không đến</label>
+    }
     <label class="form-label w-100">Lý do bắt buộc<textarea class="form-control" name="Reason" maxlength="200" required></textarea></label>
     <button class="btn btn-outline-danger">Xác nhận hủy Booking</button></form></details>
     }
+    else if (ViewBag.CanNoShow is true) {
+        <p class="alert alert-warning">Chưa thể xử lý No-show. Kiểm tra chứng từ, khoản hoàn đang chờ, quyền xử lý và bảng nghĩa vụ hoàn tiền.</p>
+    }
+    </div>
     <div class="d-flex flex-wrap gap-2 mb-4">
         <a class="btn btn-light" href="@safeReturnUrl">
             <i class="bi bi-arrow-left"></i>

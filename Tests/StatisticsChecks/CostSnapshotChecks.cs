@@ -12,7 +12,7 @@ internal static class CostSnapshotChecks
         await using var db = new KDContext(new DbContextOptionsBuilder<KDContext>().UseInMemoryDatabase(Guid.NewGuid().ToString()).Options);
         var date = new DateTime(2026, 11, 29);
         db.AddRange(new tblBranch { IdBranch = 1, BranchName = "Memory branch" },
-            new tblBooking { IdBooking = 1, IdBranch = 1, BookingDate = date, isActive = true, IdStatus = 2 },
+            new tblBooking { IdBooking = 1, IdBranch = 1, BookingDate = date, isActive = false, IdStatus = 4, ServiceEndedAtUtc = date.AddHours(5) },
             new tblMenuItem { IdMenuItem = 1, Title = "Known cost", PriceCost = 40000 },
             new tblMenuItem { IdMenuItem = 2, Title = "Unknown legacy cost", PriceCost = -1 });
         await db.SaveChangesAsync();

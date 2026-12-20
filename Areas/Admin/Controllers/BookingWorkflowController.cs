@@ -32,10 +32,57 @@ public sealed class BookingWorkflowController(KDContext db,AccessControl access,
         try{await dispatcher.RetryAsync(id,acknowledgeUnknown);return RedirectToAction(nameof(Index),new{bookingId=mail.BookingId});}
         catch(InvalidOperationException ex){return Conflict(ex.Message);}
     }
+    private async Task<IActionResult> ProcessBookingSourceAsync(int bookingId,int index,string? version,bool success,string note)
+    {
+        var actor=await access.CurrentAsync(User);
+        if(actor==null || !await VnpayRefundService.HasBookingStoreAsync(db))return Forbid();
+        await using var tx=await PaymentTransaction.BeginAsync(db);
+        await PaymentTransaction.LockBookingAsync(db,bookingId);
+        await PaymentTransaction.LockBookingOrdersAsync(db,bookingId);
+        if(await ScopedAsync(bookingId) is not {CheckoutCompleted:true,IdStatus:3,isActive:false,ServiceStartedAtUtc:null,ServiceEndedAtUtc:null})
+            return NotFound();
+        var journal=await db.Set<BookingRefundObligation>().SingleOrDefaultAsync(x=>x.BookingId==bookingId);
+        if(journal==null || Convert.ToBase64String(journal.Version)!=version || index<0 || index>=journal.Sources.Length ||
+            journal.History.Any(h=>h.Source==index && h.Success))return Conflict("Yêu cầu đã thay đổi, hãy tải lại.");
+        var source=journal.Sources[index];
+        if(source.Due<=0 || source.Due>source.Captured-source.AlreadyRefunded-source.Held ||
+            !await db.tblOrder.AnyAsync(o=>o.IdOrder==source.OrderId && o.IdBooking==bookingId && o.OrderType==OrderType.DineIn))return Conflict();
+        if(source.Method==LedgerMethod.Vnpay && (!HttpContext.RequestServices.GetRequiredService<VnpayPaymentService>().SandboxDemoEnabled ||
+            !await access.RouteAsync(User,"VnpayTransactions","Refund")))return Forbid();
+        var ids=db.tblOrder.Where(o=>o.IdBooking==bookingId).Select(o=>o.IdOrder);
+        if(await db.OrderPayments.AnyAsync(p=>ids.Contains(p.IdOrder) && (p.IsDisputed || p.RefundedAtUtc!=null ||
+            p.Status==LedgerStatus.NeedsReview || p.Status==LedgerStatus.Pending || p.Status==LedgerStatus.ReceivedUnallocated)) ||
+            await db.VnpayPayments.AnyAsync(v=>ids.Contains(v.IdOrder) && (v.ReviewReason!=null || v.State==VnpayState.NeedsReview ||
+                v.State==VnpayState.Pending || v.State==VnpayState.Created)) ||
+            await db.VnpayRefunds.AnyAsync(r=>ids.Contains(r.IdOrder) && (r.State==VnpayRefundState.Pending || r.State==VnpayRefundState.Unknown)))
+            return Conflict("Có giao dịch cần đối soát.");
+        if(source.Receipt is Guid receipt)
+        {
+            var row=await db.OrderPayments.AsNoTracking().SingleOrDefaultAsync(p=>p.Id==receipt && p.IdOrder==source.OrderId);
+            if(row==null || row.Status!=LedgerStatus.Confirmed || row.Amount!=source.Captured || row.ClosedAtUtc!=null ||
+                row.ReconciledAtUtc!=null || (await db.OrderPaymentAdjustments.Where(a=>a.IdOrderPayment==receipt)
+                    .OrderByDescending(a=>a.Revision).Select(a=>(LedgerMethod?)a.AfterMethod).FirstOrDefaultAsync()??row.PaymentMethod)!=source.Method)
+                return Conflict("Chứng từ đã thay đổi.");
+            if(source.Method==LedgerMethod.Vnpay && !(await VnpayStore.EvidenceAsync(db,[row]))
+                .Any(v=>v.Environment=="Sandbox" && VnpayStore.Matches(row,v)))return Conflict();
+            var balance=VnpayRefundBalance.Calculate(row.Amount,await db.VnpayRefunds.Where(r=>r.OrderPaymentId==receipt).ToListAsync());
+            if(balance.Refunded!=source.AlreadyRefunded || balance.Available<source.Due)return Conflict();
+        }
+        else if(source.Method!=LedgerMethod.Cash || !await db.tblOrder.AnyAsync(o=>o.IdOrder==source.OrderId &&
+            o.PaymentTime!=null && o.TotalCost==source.Captured && o.PaymentMethod==BookingFinancialEvidence.Cash))return Conflict();
+        journal.HistoryJson=System.Text.Json.JsonSerializer.Serialize(journal.History.Append(
+            new BookingRefundEvent(index,success,actor.IdUser,DateTime.UtcNow,note)));
+        await db.SaveChangesAsync();
+        await tx.CommitAsync();
+        return RedirectToAction("Details","Bookings",new {id=bookingId});
+    }
+
     [HttpPost,ValidateAntiForgeryToken]
-    public async Task<IActionResult> ProcessRefund(Guid id,byte status,string? note)
+    public async Task<IActionResult> ProcessRefund(Guid id,byte status,string? note,int? bookingId=null,int source=-1,string? version=null)
     {
         if(!ModelState.IsValid||status is not(1 or 2)||string.IsNullOrWhiteSpace(note)||note.Length>500)return BadRequest();
+        if(bookingId.HasValue && id==Guid.Empty)
+            return await ProcessBookingSourceAsync(bookingId.Value,source,version,status==1,note.Trim());
         var request=await db.BookingRefundRequests.AsNoTracking().SingleOrDefaultAsync(x=>x.Id==id);
         if(request==null||await ScopedAsync(request.BookingId)==null)return NotFound();
         var actor=await access.CurrentAsync(User);if(actor==null)return Forbid();

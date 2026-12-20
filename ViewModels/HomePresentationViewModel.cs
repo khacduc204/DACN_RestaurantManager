@@ -16,6 +16,7 @@ public sealed class CustomerChromeViewModel
 public sealed class HomePresentationViewModel
 {
     public CustomerChromeViewModel Chrome { get; init; } = new();
+    public Dictionary<int, KD_Restaurant.Services.MenuRating> Ratings { get; init; } = [];
     public List<tblMenuItem> Featured { get; init; } = [];
     public List<tblCombo> Combos { get; init; } = [];
     public List<tblPromotion> Promotions { get; init; } = [];

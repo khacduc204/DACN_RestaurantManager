@@ -1,0 +1,117 @@
+﻿BOOKING SELF-CANCEL / EMAIL OUTBOX / GMAIL SMTP — PRODUCTION DEPLOYMENT
+Ngày: 30/11/2026, Asia/Bangkok
+TRẠNG THÁI: RELEASE DEPLOYED / PRODUCTION RUNNING / SMTP + INBOX TEST VERIFIED.
+Chỉ bật email xác nhận Booking và hủy Booking (EventType 1/2).
+Email cảnh báo thanh toán muộn ĐƯỢC HOÃN theo xác nhận mới nhất của chủ dự án.
+Chưa nghiệm thu thao tác nghiệp vụ bằng phiên đăng nhập thật trên Production.
+
+1. PHẠM VI ĐÃ THỐNG NHẤT
+Không triển khai EventType=3; không chạy docs/sql/KD_Restaurant_OutboxLateReceipt_Proposal.sql hoặc thay CHECK/index/schema nào. Không gửi email thanh toán muộn bằng SMTP trực tiếp hay event thay thế.
+Giữ nguyên LateReceipt/refund demo/NeedsReview, HMAC/IPN/ReturnURL và cờ MoMo giao dịch mới/PaymentDemo/Seeder.
+Không tạo Booking/Order/Payment thật để test; không DDL, Migration, Seeder, backfill hoặc sửa dữ liệu nghiệp vụ trong lượt triển khai ứng dụng này.
+
+2. PREFLIGHT DATABASE VÀ MỐC LEGACY
+Đúng KHACDUC204\SQLEXPRESS / KD_Restaurant, ONLINE.
+SELECT MAX(IdBooking) ngay trước cutover: 4059. LegacyBookingHighWatermark hiệu lực: 4059.
+Booking lịch sử <=4059 tiếp tục fail closed; không backfill confirmation để mở quyền hủy. Booking mới sau mốc này vẫn phải thỏa owner/state/financial/table guards.
+3 bảng workflow có đủ 32 cột, 8 FK trusted NO ACTION, 8 CHECK trusted, 3 PK, 2 UNIQUE, 5 secondary index theo DDL đã triển khai.
+Không có Outbox lịch sử cần gửi: ConfirmationRows=0, RefundRows=0, OutboxRows=0 trước và sau activation.
+CHECK EventType thực tế sau activation vẫn: ([EventType]=(2) OR [EventType]=(1)).
+Hash toàn bộ Booking/Order/OrderDetail/Payment/bàn/migration history khớp trước triển khai. Order3043 và 4043 không thay đổi.
+Bằng chứng: BookingWorkflowProductionPreflight.json, BookingWorkflowProductionDataCheck.json, BookingWorkflowProductionFinalVerification.json.
+
+3. QUYỀN VÀ BRANCH SCOPE
+Giữ nguyên Authorize, POST/AntiForgery, BookingAccess.Own, account/customer active; không tin actor/branch/receipt/amount từ browser.
+Admin workflow và thao tác resend/process demo vẫn qua AccessControl/PermissionCatalog và BookingBranchAccess scope phía server.
+Permission SELECT: Manager booking.manage.confirm đang IsAllowed=false; không thấy grant booking.manage.adjust. Không tự cấp quyền. Tài khoản thiếu grant tiếp tục bị từ chối; Super Admin chỉ ID11 theo cấu hình rõ ràng, không dựa riêng Role Admin.
+Các test SQL/HTTP tập trung ở đợt implementation đã đạt 53 ca, gồm ownership/CSRF, Pending/receipt/refund, race Assign/Cancel, replay/idempotency/rollback/SMTP outcome. Không replay toàn bộ suite trong lượt Production.
+Chưa dùng mật khẩu/cookie thật để kiểm từng vai trò/chi nhánh trên browser Production. HTTP 302 tới login không được xem là đã nghiệm thu người dùng thật.
+
+4. SMTP HIỆU LỰC VÀ BẢO MẬT
+Ứng dụng standalone dưới tài khoản KHACDUC204\Khacduc204, không phải IIS/Windows Service được cài mới.
+Credential được chủ dự án tự nhập vào Windows User environment. Process Codex ban đầu chưa có biến đó; launcher đọc đúng User scope và truyền vào môi trường child process, rồi khôi phục môi trường parent. Không truyền password qua command line.
+Configuration keys thực tế:
+Smtp:Host -> Smtp__Host = smtp.gmail.com
+Smtp:Port -> Smtp__Port = 587
+Smtp:EnableSsl -> Smtp__EnableSsl = true (STARTTLS)
+Smtp:UserName -> Smtp__UserName = Gmail chủ nhà hàng
+Smtp:Password -> Smtp__Password = App Password do chủ dự án nhập trên máy
+Smtp:FromEmail -> Smtp__FromEmail = cùng Gmail chủ nhà hàng
+Smtp:FromName -> Smtp__FromName = KD_Restaurant
+Sender/User equality và presence của credential đã được xác minh mà không in password. Địa chỉ sender được che trong BookingWorkflowSmtpTest.json.
+Không ghi App Password vào source, appsettings, report, log hoặc CLI. Gói publish mới đã loại các SMTP credential cũ có thể được copy từ source appsettings; không xóa/ghi đè cấu hình User SMTP hợp lệ. Không sửa appsettings source/role/branch configuration.
+Kiểm tra độc lập: không có Smtp.Password plaintext trong appsettings*.json của package mới.
+Program thêm guard startup: Worker=true nhưng Gmail host/port/STARTTLS/sender/credential thiếu/sai sẽ từ chối activation. Log chỉ có SmtpConfigured=True/False và các flag, không có giá trị secret.
+
+5. THƯ SMTP KIỂM TRA DUY NHẤT
+Đã gửi đúng 1 thư được chủ dự án cho phép tới [redacted].
+Subject: [KD_Restaurant] Kiểm tra cấu hình Gmail SMTP.
+Nội dung ghi rõ kiểm tra hệ thống, không tạo giao dịch nghiệp vụ.
+Gửi qua SmtpEmailSender hiện có, không viết sender thứ hai. Receipt file được tạo theo CreateNew trước lần gửi để không tự replay nếu outcome không xác định.
+- Gmail SMTP chấp nhận: PASS (Sent).
+- Từng hop giao thư phía máy chủ nhận: không có telemetry độc lập để khẳng định chi tiết đường đi.
+- Inbox người nhận: chủ dự án đã trả lời “Đã nhận thư” trong chat; ghi nhận USER-CONFIRMED, không dùng API mailbox/đọc mật khẩu để xác minh.
+Không gửi lại SMTP test. Không gán email test này vào Booking hoặc recipient mặc định của Worker.
+Bằng chứng: docs/BookingWorkflowSmtpTest.json (không secret).
+
+6. ROUTING NGƯỜI NHẬN VÀ TEMPLATE
+Booking.Email từ form được NormalizeEmail và lưu theo từng Booking. Hồ sơ tài khoản chỉ dùng điền mặc định; sender SMTP không phải recipient mặc định.
+Journal lấy Booking.Email đã lưu khi tạo event, validate/trim và snapshot vào Outbox. Worker chỉ dùng Recipient từ Outbox, không đọc địa chỉ mới từ browser.
+Template xác nhận/hủy đã được chuẩn hóa: prefix [KD_Restaurant], BookingId trong subject; header thương hiệu, thông tin khách/chi nhánh/ngày/giờ/bàn/số khách/note, địa chỉ/liên hệ chi nhánh khi có dữ liệu. Email hủy chỉ ghi thời điểm hủy khi có audit thật. Encode mọi dữ liệu người dùng vào HTML; bố cục email co giãn theo chiều rộng.
+Chỉ nói có refund demo khi request thật đã được tạo trong transaction; không nói đã hoàn tiền ngân hàng. LateReceipt/NeedsReview không phát sinh email riêng do scope đã hoãn.
+Outbox ghi CÙNG transaction AssignTable/cancel để không mất event; worker chỉ nhìn thấy dữ liệu đã commit và mới bắt đầu SMTP sau commit. Không chuyển thành insert outbox ở một transaction rời sau commit.
+
+7. KIỂM THỬ TẬP TRUNG TRONG LƯỢT NÀY
+Main project + BookingWorkflowChecks build Release: PASS, 0 errors, 0 warnings. Publish Release PASS.
+4 recipient-routing checks PASS trên LocalDB KD_BookingEmailRouting_Test_8bf3381e582e442b94cfb1db24ab0fae:
+- Hai Booking với alpha@example.invalid/beta@example.invalid nhận đúng từng confirmation qua capture sender.
+- Đổi Booking.Email không làm recipient của confirmation đã tạo đổi theo.
+- Worker pass thứ hai không gửi lại Sent.
+- Cancellation snapshot địa chỉ tại thời điểm sự kiện của riêng từng Booking.
+Đây là fixture/capture test, không SMTP thật, không kết nối Production. SMTP test thật ở mục 5 tách riêng, chỉ 1 thư theo phê duyệt.
+Git diff --check PASS. Không chạy regression/Chrome suite toàn hệ thống hoặc test có DML vào Production.
+
+8. RELEASE / PROCESS / FLAGS HIỆU LỰC
+Package mới:
+D:\DACN\KD_Restaurant\KD_Restaurant\bin\ProductionPublish\20261130_BookingWorkflow_Gmail
+Version suffix: bookingworkflow.gmail.20261130 (full ProductVersion trong RuntimeVerification.json).
+Assembly SHA-256: 0F0420D8EC7EEDBB934782E907BA10EF04B83AC8D340E4395028EE63B0F5E818
+Trước activation: không có listener 5123. Các PID15940/30588 là lịch sử và không bị kill/reuse.
+Sau activation: dotnet.exe PID9460, http://localhost:5123, Production.
+Thời điểm start UTC 2026-11-30T05:27:03.9387391Z, tức 30/11/2026 12:27:03 giờ Việt Nam.
+Vì process cũ đã vắng, đây là khởi động release mới trên cổng trống, không có thao tác graceful stop/kill process người dùng.
+Flags hiệu lực được log từ IOptions bên trong app:
+SelfCancel=True; LegacyBoundary=4059; OutboxWorker=True; SmtpConfigured=True; EmailEventTypes=1,2.
+Seeder=false, PaymentDemo=false, MomoPayment.NewPaymentsEnabled=false giữ nguyên các bảo vệ Production đã dùng trước đó.
+Chỉ một BookingEmailWorker, không thêm worker thứ hai. Lease/timeout/attempt bound và NeedsReview vẫn như thiết kế. SMTP không bảo đảm exactly-once tuyệt đối; Sent resend bị chặn, NeedsReview không auto retry vô hạn.
+
+9. HTTP / LOG / OUTBOX SAU ACTIVATION
+GET /Account/Login =200; /Cart =200.
+/Reservations, /Reservations/Details/3053, /Admin, /Admin/Bookings, /Admin/Bookings/Details/3053, /Admin/BookingWorkflow?bookingId=3053, /Admin/Promotion đều 302 yêu cầu login khi chưa đăng nhập.
+/Cart/Checkout/4043 =404 với caller chưa được cấp ownership. Không thu tiền/thay trạng thái đơn này.
+Không có HTTP5xx hoặc lỗi SQL/Razor trong các smoke request đã thực hiện; log startup đúng Production/content root/flags. Stderr không có lỗi tại thời điểm kiểm tra.
+Outbox cuối 0 dòng: Worker được bật và polling nhưng chưa có Booking event thật để gửi. Không tạo dữ liệu test nhằm giả bằng chứng delivery nghiệp vụ.
+Còn cần nghiệm thu browser thật: customer xem/hủy Booking mới đủ điều kiện; staff có grant .confirm xếp bàn đúng scope; confirmation/cancellation thực tế và màn Outbox/refund. Chỉ thực hiện với dữ liệu/phạm vi được chủ dự án cho phép; không dùng Booking lịch sử làm test tự hủy.
+
+10. CÁC FILE ĐÃ THAY ĐỔI / TẠO TRONG LƯỢT PRODUCTION
+- Services/BookingWorkflowJournal.cs: template xác nhận/hủy; không thêm EventType3/hook email late receipt.
+- Program.cs: startup SMTP/workflow guard và log cấu hình an toàn.
+- Tests/BookingWorkflowChecks/RecipientChecks.cs; Program.cs: mode recipient-routing độc lập (đã chuẩn bị trong preflight).
+- Tests/BookingWorkflowChecks/SmtpProductionCheck.cs; Program.cs: mode --smtp-test-once có receipt chống replay, không business DML.
+- docs/deployment/ActivateBookingWorkflowGmail.ps1: launcher có guard/rollback, không credential trong source. ĐÃ CHẠY; không replay helper với receipt/PID cũ.
+- Artifact appsettings của package mới: không SMTP password plaintext; thêm flags workflow/boundary 4059. Không thay appsettings nguồn.
+- Các evidence JSON/production report này, log riêng dưới docs/runtime; không nằm trong wwwroot/gói publish.
+Script EventType3 chỉ là proposal từ preflight trước, KHÔNG CHẠY và không dùng trong activation.
+
+11. ROLLBACK / VẬN HÀNH
+Gói trước giữ nguyên: bin/ProductionPublish/20261129_StatisticsHourlyFix.
+Launcher đã kiểm tra package rollback tồn tại, chỉ dừng process mới do chính launcher tạo nếu activation thất bại, rồi start gói trước trên cổng trống; lần này rollback KHÔNG CẦN và không chạy.
+Không restore database, DROP bảng, xóa log hoặc receipt. Khi rollback ứng dụng tương lai phải giữ các event đã tạo và tắt Worker của bản cần dừng có kiểm soát; không chạy hai instance gửi thư đồng thời.
+Ứng dụng vẫn là process standalone, không tự cài Windows Service/IIS hay tự khởi động sau reboot. Khi cần restart sau này phải xác minh process identity/cổng, nhập đúng environment cho user chạy app và không replay helper activation đã có evidence.
+
+12. BẰNG CHỨNG VÀ KẾT LUẬN
+BookingWorkflowProductionActivation.json; BookingWorkflowProductionRuntimeVerification.json; BookingWorkflowProductionHttpSmoke.json; BookingWorkflowProductionFinalVerification.json; BookingWorkflowSmtpTest.json.
+Log riêng được ghi trong activation JSON; không đưa secret hoặc nội dung email vào báo cáo.
+Production đang chạy release mới, SelfCancel và Worker 1/2 đã bật; SMTP test được Gmail chấp nhận và người dùng xác nhận nhận thư.
+Email cảnh báo thanh toán muộn HOÃN; LateReceipt/NeedsReview hiện tại giữ nguyên, không cơ chế email thay thế.
+Không tuyên bố đã nghiệm thu tất cả workflow bằng tài khoản thật khi chưa có browser acceptance đó. Không có thay đổi dữ liệu lịch sử hoặc giao dịch thật trong nhiệm vụ.

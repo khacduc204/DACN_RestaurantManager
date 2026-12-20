@@ -47,20 +47,29 @@ public sealed class AccessControl(KDContext db, IConfiguration configuration, IH
     }
     public async Task<bool> RouteAsync(ClaimsPrincipal caller, string controller, string action)
     {
+        var items=http?.HttpContext?.Items;
+        var cacheKey=(typeof(AccessControl),caller.FindFirstValue(ClaimTypes.NameIdentifier),controller,action);
+        if(items!=null&&items.TryGetValue(cacheKey,out var cached))return (bool)cached!;
+        var result=await ResolveRouteAsync(caller,controller,action);
+        if(items!=null)items[cacheKey]=result;
+        return result;
+    }
+    private async Task<bool> ResolveRouteAsync(ClaimsPrincipal caller, string controller, string action)
+    {
         var key = PermissionCatalog.Required(controller, action);
         if (key == null || !await AllowedAsync(caller, PermissionCatalog.Modules[controller]) || !await AllowedAsync(caller, key)) return false;
         var user = await CurrentAsync(caller);
         if (user == null) return false;
         if (!PermissionCatalog.RoleAllows(user.Role!.RoleName, controller, action)) return false;
-        if (PermissionCatalog.GlobalOnly(controller) && user.Role.RoleName is RoleNames.Manager or RoleNames.Staff) return false;
-        if (PermissionCatalog.GlobalOnly(controller) && !IsSuperAdmin(user) && !configuration.GetSection($"Security:GlobalModulesByUser:{user.IdUser}")
+        if (PermissionCatalog.RestrictedAdministration(controller) && user.Role.RoleName != RoleNames.Admin) return false;
+        if (PermissionCatalog.RestrictedAdministration(controller) && !IsSuperAdmin(user) && !configuration.GetSection($"Security:GlobalModulesByUser:{user.IdUser}")
             .GetChildren().Any(c => c.Value == controller)) return false;
         if (controller == "Branch" && action == "Create" && !IsSuperAdmin(user)) return false;
-        return PermissionCatalog.GlobalOnly(controller) || await (await BranchesAsync(caller)).AnyAsync();
+        return IsSuperAdmin(user) || PermissionCatalog.RestrictedAdministration(controller) || await (await BranchesAsync(caller)).AnyAsync();
     }
     public async Task<string?> LandingAsync(ClaimsPrincipal caller)
     {
-        foreach (var controller in new[] { "Home", "Book", "Bookings", "Tables", "MenuItem", "Promotion", "Branch", "Role", "Employee", "Customer", "MomoPayments", "Menu", "MenuCategory", "MenuReview", "Contact", "Slider", "RestaurantInfo" })
+        foreach (var controller in new[] { "Home", "Book", "Bookings", "Tables", "Delivery", "MenuItem", "Combo", "Promotion", "Branch", "Role", "Employee", "UserBranch", "Customer", "MomoPayments", "Menu", "MenuCategory", "MenuReview", "Contact", "Slider", "RestaurantInfo" })
             if (await RouteAsync(caller, controller, "Index")) return controller;
         return null;
     }

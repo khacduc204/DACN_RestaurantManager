@@ -33,6 +33,7 @@ namespace KD_Restaurant.ViewModels
         public int? OrderId { get; set; }
         public bool HasAmbiguousOrders { get; set; }
         public bool CanCancel { get; set; }
+        public bool CanReviewNoShow { get; set; }
         public IReadOnlyList<int> AvailableOrderIds { get; set; } = Array.Empty<int>();
         public int Id { get; set; }
         public string CustomerName { get; set; } = string.Empty;
@@ -165,12 +166,15 @@ namespace KD_Restaurant.ViewModels
     public class BookingCancelRequest
     {
         public bool NoShow { get; set; }
+        public string? ReasonKind { get; set; }
+        public bool RestaurantCancel { get; set; }
+        public string? RefundPreview { get; set; }
         [Required]
         public int BookingId { get; set; }
 
         public int? StatusId { get; set; }
 
-        [MaxLength(255)]
+        [Required, MaxLength(200)]
         public string? Reason { get; set; }
     }
 

@@ -5,6 +5,7 @@ using System.Net.Mail;
 using System.Threading.Tasks;
 using KD_Restaurant.Models;
 using KD_Restaurant.Security;
+using KD_Restaurant.Services;
 using KD_Restaurant.Utilities;
 using KD_Restaurant.ViewModels;
 using Microsoft.AspNetCore.Authorization;
@@ -34,7 +35,8 @@ namespace KD_Restaurant.Areas.Admin.Controllers
             pageSize = Math.Clamp(pageSize, 5, 50);
             page = Math.Max(1, page);
 
-            var query = _context.tblCustomer
+            var customerScope = CustomerDirectory.Query(_context);
+            var query = customerScope
                 .Include(c => c.User)
                 .Include(c => c.MembershipCard)
                 .AsQueryable();
@@ -91,9 +93,9 @@ namespace KD_Restaurant.Areas.Admin.Controllers
                 Customers = customers,
                 SearchTerm = search,
                 StatusFilter = status,
-                TotalCustomers = await _context.tblCustomer.CountAsync(),
-                ActiveCustomers = await _context.tblCustomer.CountAsync(c => c.IsActive),
-                NewCustomersThisWeek = await _context.tblCustomer.CountAsync(c => c.LastLogin != null && c.LastLogin >= weekAgo),
+                TotalCustomers = await customerScope.CountAsync(),
+                ActiveCustomers = await customerScope.CountAsync(c => c.IsActive),
+                NewCustomersThisWeek = await customerScope.CountAsync(c => c.LastLogin != null && c.LastLogin >= weekAgo),
                 CurrentPage = page,
                 PageSize = pageSize,
                 TotalFilteredCustomers = totalFiltered
@@ -136,7 +138,7 @@ namespace KD_Restaurant.Areas.Admin.Controllers
 
         public async Task<IActionResult> Edit(int id)
         {
-            var customer = await _context.tblCustomer.FindAsync(id);
+            var customer = await CustomerDirectory.Query(_context).FirstOrDefaultAsync(c=>c.IdCustomer==id);
             if (customer == null)
             {
                 return NotFound();
@@ -170,7 +172,7 @@ namespace KD_Restaurant.Areas.Admin.Controllers
                 return View(model);
             }
 
-            var customer = await _context.tblCustomer.FindAsync(id);
+            var customer = await CustomerDirectory.Query(_context).FirstOrDefaultAsync(c=>c.IdCustomer==id);
             if (customer == null)
             {
                 return NotFound();
@@ -191,7 +193,7 @@ namespace KD_Restaurant.Areas.Admin.Controllers
 
         public async Task<IActionResult> Details(int id)
         {
-            var customer = await _context.tblCustomer
+            var customer = await CustomerDirectory.Query(_context)
                 .Include(c => c.User)
                 .Include(c => c.MembershipCard)
                 .FirstOrDefaultAsync(c => c.IdCustomer == id);
@@ -267,7 +269,7 @@ namespace KD_Restaurant.Areas.Admin.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> ToggleStatus(int id)
         {
-            var customer = await _context.tblCustomer.FindAsync(id);
+            var customer = await CustomerDirectory.Query(_context).FirstOrDefaultAsync(c=>c.IdCustomer==id);
             if (customer == null)
             {
                 return NotFound();

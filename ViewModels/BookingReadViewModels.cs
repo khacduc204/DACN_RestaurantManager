@@ -48,8 +48,18 @@ public sealed class CustomerBookingHistoryViewModel
     public int Page { get; set; } = 1;
     public int TotalPages { get; set; }
 }
+public sealed class CustomerBookingEditInput
+{
+    public string? Date { get; set; }
+    public string? Slot { get; set; }
+    public int? Guests { get; set; }
+    public string? Note { get; set; }
+    public string? Version { get; set; }
+}
 public sealed class CustomerBookingReadViewModel
 {
+    public bool CanEdit { get; set; }
+    public string? BookingNote { get; set; }
     public bool CanSelfCancel { get; set; }
     public string SelfCancelCode { get; set; } = "CONFIGURATION_UNVERIFIED";
     public string? SelfCancelMessage { get; set; }

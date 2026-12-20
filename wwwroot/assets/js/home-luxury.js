@@ -20,6 +20,20 @@
             document.addEventListener?.('visibilitychange', syncAutoplay);
             slider.addEventListener('slid.bs.carousel', e => slider.querySelectorAll('[data-bs-slide-to]').forEach((button, i) => { const active = i === e.to; button.classList.toggle('active', active); button.setAttribute('aria-current', String(active)); }));
             slider.querySelectorAll('[data-kd-banner-image]').forEach(img => {
+                // No image-type/focal-point metadata exists in the managed banner model.
+                // Unknown/artwork stays intact; only clearly described photos opt into
+                // cover. Aspect mismatch uses the same intact fallback on small screens.
+                const slide = img.closest('.carousel-item');
+                const description = [img.alt, slide?.querySelector('.kd-hero-description')?.textContent || ''].join(' ')
+                    .normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd').toLowerCase();
+                const promotion = /\b(combo|khuyen mai|uu dai|giam gia|mua|tang|voucher|sale|discount|offer|promotion|buy|free)\b|%/.test(description);
+                const photo = /\b(mon an|thuc don|nha hang|khong gian|am thuc|restaurant|dining|food|dish|menu|interior)\b/.test(description);
+                const fit = () => {
+                    if (!slide || !img.naturalWidth || !img.naturalHeight) return;
+                    const portrait = img.naturalWidth / img.naturalHeight < 1.45;
+                    slide.dataset.kdImageFit = !promotion && photo && !portrait ? 'cover' : 'contain';
+                };
+                img.addEventListener('load', fit); if (img.complete) fit();
                 const fail = () => { img.hidden = true; img.parentElement.querySelector('.kd-banner-image-error').hidden = false; };
                 img.addEventListener('error', fail, { once: true }); if (img.complete && !img.naturalWidth) fail();
             });

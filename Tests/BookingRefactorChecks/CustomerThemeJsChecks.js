@@ -41,3 +41,17 @@ check(css.includes('@media print') && css.includes('color-scheme:light'), 'print
 for(const name of ['bg','surface','soft','text','accent','border','muted','hover','focus','input','overlay','shadow','success','warning','danger','info']) check(css.includes('--kd-theme-'+name), 'semantic token '+name);
 check(css.split('{').length===css.split('}').length,'balanced CSS blocks');
 console.log(`PASS: ${checks} customer theme state/security/scope assertions; no SQL, provider, or business writes.`);
+
+// Booking success fact card: scoped semantic surfaces and WCAG AA contrast.
+const factsCss = fs.readFileSync('wwwroot/assets/css/booking-customer-pages.css','utf8');
+const factsRule = factsCss.match(/\.kd-booking-page \.kd-booking-facts \{([^}]+)\}/)?.[1] || '';
+check(factsRule.includes('var(--kd-theme-soft') && factsRule.includes('var(--kd-theme-text') && factsRule.includes('var(--kd-theme-border'), 'Booking success facts use scoped theme surface/text/border');
+function luminance(hex) { return hex.match(/[a-f0-9]{2}/gi).map(x=>parseInt(x,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0); }
+function contrast(a,b) { const x=luminance(a), y=luminance(b); return (Math.max(x,y)+.05)/(Math.min(x,y)+.05); }
+for(const [name,selector] of [['light',':root'],['dark',':root[data-theme=dark]']]) {
+    const tokens = css.slice(css.indexOf(selector+'{')+selector.length+1).split('}')[0];
+    const token = key => tokens.match(new RegExp('--kd-theme-'+key+':(#[a-f0-9]{6})','i'))?.[1];
+    check(contrast(token('text'),token('soft'))>=4.5, 'Booking facts text AA '+name);
+    check(contrast(token('muted'),token('soft'))>=4.5, 'Booking facts labels AA '+name);
+}
+console.log(`PASS: ${checks} theme assertions including Booking success contrast.`);

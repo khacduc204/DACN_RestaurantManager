@@ -1,6 +1,8 @@
 ﻿using KD_Restaurant.Models;
 using KD_Restaurant.Services;
 using KD_Restaurant.ViewModels;
+using KD_Restaurant.Utilities;
+using System.Globalization;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -30,6 +32,8 @@ public sealed class ReservationsController(KDContext db, MomoSettlementService s
                 OrderCount = b.tblOrder.Count(o => o.IdCustomer == b.IdCustomer),
                 HasInconsistentOrders = b.tblOrder.Any(o => o.IdCustomer != b.IdCustomer) }).ToListAsync();
         var ids=items.Select(x=>x.Id).ToArray();
+        var editable = await CustomerBookingEdit.EligibleAsync(db, User, ids);
+        foreach (var item in items) item.CanEdit = editable.Contains(item.Id);
         var bookings=await BookingAccess.Own(db,User).AsNoTracking().Include(b=>b.Branch).Where(b=>ids.Contains(b.IdBooking)).ToListAsync();
         var cards=await BookingReadModels.OrdersAsync(db,settlement,bookings);
         foreach(var item in items){item.Orders=cards.Where(o=>o.BookingId==item.Id).ToList();await DecorateAsync(item,bookings.Single(b=>b.IdBooking==item.Id));}
@@ -45,7 +49,81 @@ public sealed class ReservationsController(KDContext db, MomoSettlementService s
         var model = new CustomerBookingReadViewModel { Id = id, Branch = booking.Branch?.BranchName, Table = booking.Table?.TableName, Date = booking.BookingDate,
             Time = booking.TimeSlot, Guests = booking.NumberGuests, Status = BookingReadModels.State(booking), Orders = orders, OrderCount = orders.Count,
             HasInconsistentOrders = await db.tblOrder.AnyAsync(o => o.IdBooking == id && o.IdCustomer != booking.IdCustomer) };
+        model.CanEdit = (await CustomerBookingEdit.EligibleAsync(db, User, [id])).Contains(id);
+        model.BookingNote = booking.Note;
         await DecorateAsync(model,booking);return View(model);
+    }
+
+    [HttpGet, Authorize(Roles = RoleNames.Customer)]
+    public async Task<IActionResult> Edit(int id)
+    {
+        var b = await BookingAccess.Own(db, User).AsNoTracking().Include(x => x.Branch)
+            .SingleOrDefaultAsync(x => x.IdBooking == id && x.CheckoutCompleted);
+        if (b == null) return NotFound();
+        if (!(await CustomerBookingEdit.EligibleAsync(db, User, [id])).Contains(id))
+            return EditResult(id, "Reservation.EditLocked");
+        return EditForm(b, new CustomerBookingEditInput {
+            Date = b.BookingDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+            Slot = BookingSchedule.Appointment(b.BookingDate, b.TimeSlot)?.ToString("HH:mm", CultureInfo.InvariantCulture),
+            Guests = b.NumberGuests, Note = b.Note, Version = CustomerBookingEdit.Version(b)
+        });
+    }
+
+    [HttpPost, ValidateAntiForgeryToken, Authorize(Roles = RoleNames.Customer)]
+    public async Task<IActionResult> Edit([FromRoute] int id, [FromForm] CustomerBookingEditInput input)
+    {
+        if (id <= 0) return BadRequest();
+        try
+        {
+            await using var tx = await PaymentTransaction.BeginAsync(db);
+            await PaymentTransaction.LockBookingAsync(db, id);
+            var b = await BookingAccess.Own(db, User).Include(x => x.Branch)
+                .SingleOrDefaultAsync(x => x.IdBooking == id && x.CheckoutCompleted);
+            if (b == null) return NotFound();
+            await PaymentTransaction.LockBookingOrdersAsync(db, id);
+            if (!(await CustomerBookingEdit.EligibleAsync(db, User, [id])).Contains(id))
+                return EditResult(id, "Reservation.EditLocked");
+            if (input.Version != CustomerBookingEdit.Version(b))
+                return EditResult(id, "Reservation.EditStale");
+            if (!ModelState.IsValid || input.Guests is not (>= 1 and <= 100) || input.Note?.Length > 255 ||
+                !DateTime.TryParseExact(input.Date, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date)
+                || date.Date == DateTime.MaxValue.Date)
+                return EditForm(b, input, "Reservation.EditInvalid");
+            string slot;
+            try { slot = BookingSchedule.RequireFuture(date, input.Slot); }
+            catch (OrderValueException) { return EditForm(b, input, "Reservation.EditTime"); }
+            try
+            {
+                await BookingCheckoutWriter.RequireAvailabilityAsync(db, b.IdBranch!.Value, date, slot, input.Guests.Value, id);
+            }
+            catch (OrderValueException) { return EditForm(b, input, "Reservation.EditUnavailable"); }
+            b.BookingDate = date;
+            b.TimeSlot = slot;
+            b.NumberGuests = input.Guests;
+            b.Note = input.Note?.Trim();
+            await db.SaveChangesAsync();
+            await tx.CommitAsync();
+            return EditResult(id, "Reservation.EditSaved");
+        }
+        catch (DbUpdateConcurrencyException) { return EditResult(id, "Reservation.EditStale"); }
+        catch (Microsoft.Data.SqlClient.SqlException ex) when (ex.Number == 1205)
+        { return EditResult(id, "Reservation.EditStale"); }
+        catch (DbUpdateException ex) when (ex.InnerException is Microsoft.Data.SqlClient.SqlException { Number: 1205 })
+        { return EditResult(id, "Reservation.EditStale"); }
+    }
+
+    private IActionResult EditResult(int id, string key)
+    {
+        TempData[$"ReservationEdit:{id}"] = key;
+        return RedirectToAction(nameof(Details), new { id });
+    }
+
+    private IActionResult EditForm(tblBooking b, CustomerBookingEditInput input, string? error = null)
+    {
+        ViewData["BookingId"] = b.IdBooking;
+        ViewData["Branch"] = b.Branch.BranchName;
+        ViewData["EditError"] = error;
+        return View("Edit", input);
     }
     private async Task DecorateAsync(CustomerBookingReadViewModel model,tblBooking booking)
     {

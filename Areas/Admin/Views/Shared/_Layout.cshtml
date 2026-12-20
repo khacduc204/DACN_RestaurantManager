@@ -247,6 +247,7 @@
               var canSlider = await Access.RouteAsync(User, "Slider", "Index");
               var canCustomer = await Access.RouteAsync(User, "Customer", "Index");
               var canEmployee = await Access.RouteAsync(User, "Employee", "Index");
+              var canUserBranch = await Access.RouteAsync(User, "UserBranch", "Index");
               var canRole = await Access.RouteAsync(User, "Role", "Index");
               var canBranch = await Access.RouteAsync(User, "Branch", "Index");
               var canRestaurantInfo = await Access.RouteAsync(User, "RestaurantInfo", "Index");
@@ -309,6 +310,13 @@
  <!-- ======= Sidebar ======= -->
  <aside id="sidebar" class=" sidebar">
    <ul class="accordion sidebar-nav" id="accordionExample">
+         @if (canDashboard)
+     {
+       <li class="nav-item">
+       <a class="nav-link collapsed" href="/admin/home"><i class="fa-solid fa-bars me-2 fs-5"></i> Thống kê</a>
+       </li>
+     }
+
      @if(await Access.RouteAsync(User,"Delivery","Index"))
      {<li class="nav-item"><a class="nav-link collapsed" asp-area="Admin" asp-controller="Delivery" asp-action="Index"><i class="bi bi-truck"></i><span>Quản lý giao hàng</span></a></li>}
      @if (DemoLedgerSettings.Value.Enabled && await Access.RouteAsync(User,"VnpayTransactions","Index"))
@@ -318,12 +326,6 @@
      @if (canPromotions)
      {
        <li class="nav-item"><a class="nav-link collapsed" asp-area="Admin" asp-controller="Promotion" asp-action="Index"><i class="bi bi-ticket-perforated"></i><span>Khuyến mãi</span></a></li>
-     }
-     @if (canDashboard)
-     {
-       <li class="nav-item">
-       <a class="nav-link collapsed" href="/admin/home"><i class="fa-solid fa-bars me-2 fs-5"></i> Thống kê</a>
-       </li>
      }
 
      @if (canMenuStructure)
@@ -398,6 +400,7 @@
            <li class="nav-item">
              <a class="ps-0 nav-link collapsed" href="/Admin/MenuItem"><i class="me-2"></i>Danh sách món ăn</a>
            </li>
+           <li class="nav-item"><a class="ps-0 nav-link collapsed" asp-area="Admin" asp-controller="Combo" asp-action="Index"><i class="me-2"></i>Danh sách Combo</a></li>
            <li class="nav-item">
              <a class="ps-0 nav-link collapsed" href="/Admin/MenuItem/Create"><i class="me-2"></i>Thêm món ăn</a>
            </li>
@@ -441,7 +444,7 @@
        </li>
      } *@
 
-     @if (canEmployee || canRole)
+     @if (canEmployee || canRole || canUserBranch)
      {
        <li class="nav-item">
        <button class="accordion-button collapsed nav-link" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFive" aria-expanded="false">
@@ -454,11 +457,12 @@
              <a class="ps-0 nav-link collapsed" asp-area="Admin" asp-controller="Employee" asp-action="Index"><i class="me-2"></i>Danh sách nhân viên</a>
            </li>
            <li class="nav-item">
-             <a class="ps-0 nav-link collapsed" asp-area="Admin" asp-controller="UserBranch" asp-action="Index"><i class="me-2"></i>Phân công chi nhánh</a>
-           </li>
-           <li class="nav-item">
              <a class="ps-0 nav-link collapsed" asp-area="Admin" asp-controller="Employee" asp-action="Create"><i class="me-2"></i>Thêm nhân viên</a>
            </li>
+         }
+         @if (canUserBranch)
+         {
+           <li class="nav-item"><a class="ps-0 nav-link collapsed" asp-area="Admin" asp-controller="UserBranch" asp-action="Index"><i class="me-2"></i>Phân công chi nhánh</a></li>
          }
          @if (canRole)
          {

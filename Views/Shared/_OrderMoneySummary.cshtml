@@ -25,6 +25,10 @@
     </dl>
     @if (Model.HasOutstanding)
     {
-        <p class="small text-warning mt-2">@L[Model.Ledger != null && L.Active ? "Payment.Verifying" : "Money.MomoPending"]</p>
+        <p class="alert alert-warning small mt-2 mb-0">@L[Model.HasUnresolvedMomo ? "Money.MomoPending" : "Payment.Verifying"]</p>
+    }
+    else if (!Model.IsPaid && Model.Ledger is { Verified: true, Readiness: KD_Restaurant.Services.OrderReadiness.Open })
+    {
+        <p class="alert alert-info small mt-2 mb-0">@L["Payment.NotPaid"]</p>
     }
 </div>

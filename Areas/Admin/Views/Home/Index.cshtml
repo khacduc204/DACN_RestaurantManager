@@ -80,7 +80,7 @@
             @if(Model.Rows.Count==0){<tr><td colspan="8" class="text-center py-4 text-muted">Không có dữ liệu phù hợp với bộ lọc.</td></tr>}
         </tbody></table></div><nav class="report-pagination" aria-label="Phân trang"><span>Trang @f.Page / @Model.TotalPages</span><div><a href="@Link(page:Math.Max(1,f.Page-1))" class="btn btn-outline-secondary @(f.Page<=1?"disabled":"")">Trước</a><a href="@Link(page:Math.Min(Model.TotalPages,f.Page+1))" class="btn btn-outline-secondary @(f.Page>=Model.TotalPages?"disabled":"")">Tiếp</a></div></nav>
     </article>
-    <footer class="report-footnote">Doanh thu ghi nhận theo PaymentTime giờ Việt Nam. Giá bán TotalAmount: @Money(t.Goods) · Giảm khuyến mãi: @Money(t.Promotion) · Quy đổi điểm: @Money(t.Redeemed). Payable = max(TotalAmount − PromotionDiscount − RedeemAmount, 0). Lợi nhuận hiển thị là lợi nhuận gộp, không phải lợi nhuận ròng/sau thuế.</footer>
+    <footer class="report-footnote">Doanh thu ghi nhận theo thời điểm hoàn tất phục vụ hoặc hoàn tất đơn giao hàng (giờ Việt Nam). Giá bán TotalAmount: @Money(t.Goods) · Giảm khuyến mãi: @Money(t.Promotion) · Quy đổi điểm: @Money(t.Redeemed). Payable = max(TotalAmount − PromotionDiscount − RedeemAmount, 0). Lợi nhuận hiển thị là lợi nhuận gộp, không phải lợi nhuận ròng/sau thuế.</footer>
 </section>
 @section Styles { <link rel="stylesheet" href="~/admin/assets/css/restaurant-statistics.css" asp-append-version="true" /> }
 @section Scripts {

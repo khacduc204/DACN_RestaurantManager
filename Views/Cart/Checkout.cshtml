@@ -451,38 +451,6 @@
                         </label>
                     }
 
-                    @if (ViewBag.MomoNewPaymentsEnabled == true) {
-                    <p class="text-uppercase text-muted fw-semibold mt-4 mb-2" style="letter-spacing:0.15rem;">@L["Ui.MoMoPaymentGateway"]</p>
-                    <label class="payment-card">
-                        <input type="radio" name="paymentMethod" value="MOMO_WALLET">
-                        <div class="payment-icon">Mo</div>
-                        <div>
-                            <h6>@L["Ui.MoMoWallet"]</h6>
-                            <p>@L["Ui.ConfirmInTheMoMoAppTheAmountIsReserved"]</p>
-                        </div>
-                        <span class="badge bg-warning text-dark position-absolute end-0 me-3">@L["Ui.Suggested"]</span>
-                    </label>
-
-                    <label class="payment-card">
-                        <input type="radio" name="paymentMethod" value="MOMO_ATM">
-                        <div class="payment-icon">ATM</div>
-                        <div>
-                            <h6>@L["Ui.DomesticATMCard"]</h6>
-                            <p>@L["Ui.UseInternetBankingToPayThroughMoMo"]</p>
-                        </div>
-                    </label>
-
-                    <label class="payment-card">
-                        <input type="radio" name="paymentMethod" value="MOMO_CARD">
-                        <div class="payment-icon">VISA</div>
-                        <div>
-                            <h6>Visa/Master/JCB</h6>
-                            <p>@L["Ui.EnterYourInternationalCardDetailsMoMoUsesPCIDSS"]</p>
-                        </div>
-                    </label>
-
-                    }
-                    else { <p class="support-note">@L["Booking.MomoUnavailable"]</p> }
                     <p class="text-uppercase text-muted fw-semibold mt-4 mb-2" style="letter-spacing:0.15rem;">@L["Ui.BankTransferPayment"]</p>
                     <label class="payment-card">
                         <input type="radio" name="paymentMethod" value="BANK_TRANSFER" disabled="@frozenPoints">
@@ -575,7 +543,7 @@
                 // Keep the saved points while the customer has not chosen a new method yet.
                 // Explicitly choosing POS/bank still uses the existing redemption rules.
                 if (!method) { pointsInput.disabled = true; recalc(); return; }
-                const online = method === 'VNPAY' || method === 'MOMO' || method.startsWith('MOMO_');
+                const online = method === 'VNPAY';
                 pointsInput.disabled = !online;
                 if (!online) pointsInput.value = '0';
                 if (online && @Json.Serialize(pointsSnapshotLocked)) pointsInput.value = pointsInput.defaultValue;

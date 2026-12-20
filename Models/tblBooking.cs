@@ -18,6 +18,7 @@ namespace KD_Restaurant.Models
         public string? TimeSlot { get; set; }
         public int? NumberGuests { get; set; }
         public int? PrePayment { get; set; }
+        [System.ComponentModel.DataAnnotations.MaxLength(255)]
         public string? Note { get; set; }
         public bool isActive { get; set; }
 

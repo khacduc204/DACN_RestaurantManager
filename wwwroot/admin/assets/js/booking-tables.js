@@ -1,5 +1,13 @@
 
         (() => {
+            function formPayload(form, Data = FormData) {
+                const data = new Data(form);
+                const active = form.querySelector('input[type="checkbox"][name="IsActive"]');
+                if (active) data.set('IsActive', active.checked ? 'true' : 'false');
+                return data;
+            }
+            if (typeof module !== 'undefined' && module.exports) module.exports = { formPayload };
+            if (typeof document === 'undefined') return;
             const tableGrid = document.getElementById('table-grid');
             const counters = document.querySelectorAll('[data-status-counter]');
             const statusModalEl = document.getElementById('tableStatusModal');
@@ -164,7 +172,7 @@
                 });
             });
 
-            tableGrid?.addEventListener('click', event => {
+            document.addEventListener('click', event => {
                 const statusTrigger = event.target.closest('.js-update-status');
                 if (statusTrigger && statusModal) {
                     tableIdField.value = statusTrigger.getAttribute('data-table-id');
@@ -226,125 +234,68 @@
                 });
             });
 
-            statusForm?.addEventListener('submit', async event => {
-                event.preventDefault();
-                const formData = new FormData(statusForm);
-                const response = await fetch(statusForm.action, {
-                    method: 'POST',
-                    body: formData,
-                    headers: {
-                        'X-Requested-With': 'XMLHttpRequest'
-                    }
+            const notice = document.querySelector('[data-table-notice]');
+            const showNotice = (message, success = false) => {
+                if (!notice) return;
+                notice.textContent = message;
+                notice.classList.remove('d-none', 'alert-success', 'alert-danger');
+                notice.classList.add(success ? 'alert-success' : 'alert-danger');
+            };
+            document.querySelectorAll('[data-edit-catalog]').forEach(button => {
+                button.addEventListener('click', () => {
+                    const isArea = button.dataset.editCatalog === 'area';
+                    const modal = document.getElementById(isArea ? 'areaEditModal' : 'typeEditModal');
+                    const form = modal?.querySelector('form');
+                    if (!form) return;
+                    form.reset();
+                    const set = (name, value) => { const input = form.elements.namedItem(name); if (input) input.value = value || ''; };
+                    set('Id', button.dataset.id); set(isArea ? 'AreaName' : 'TypeName', button.dataset.name);
+                    set('Description', button.dataset.description);
+                    if (isArea) set('BranchId', button.dataset.branch); else set('MaxSeats', button.dataset.seats);
+                    form.querySelector('[name="IsActive"]').checked = button.dataset.active === 'true';
+                    form.querySelector('[data-form-error]')?.classList.add('d-none');
+                    bootstrap.Modal.getOrCreateInstance(modal).show();
                 });
-                const result = await response.json();
-                if (!result.success) {
-                    alert(result.message ?? 'Không thể cập nhật trạng thái.');
-                    return;
-                }
-
-                const tableId = formData.get('tableId');
-                const newStatus = String(result.statusId);
-                const card = document.querySelector(`.table-card[data-table-id="${tableId}"]`);
-                const wrapper = card?.closest('.table-card-wrapper');
-                if (card && wrapper) {
-                    wrapper.setAttribute('data-status', newStatus);
-                    const badge = card.querySelector('.table-status-badge');
-                    if (badge) {
-                        badge.textContent = result.statusName;
-                        badge.className = `badge table-status-badge ${result.badgeClass}`;
-                    }
-                    const trigger = card.querySelector('.js-update-status');
-                    trigger?.setAttribute('data-current-status', newStatus);
-                    card.querySelector('.js-edit-table')?.setAttribute('data-status-id', newStatus);
-                    const booking = result.table;
-                    const previous = card.querySelector('.booking-pill, .booking-placeholder');
-                    if (booking && previous) {
-                        const content = document.createElement('div');
-                        content.className = booking.hasActiveBooking ? 'booking-pill' : 'booking-placeholder';
-                        if (booking.hasActiveBooking) {
-                            const fields = [
-                                ['pill-title', booking.bookingStatusLabel],
-                                ['pill-detail', booking.customerName],
-                                ['pill-detail', booking.bookingTimeFrame]
-                            ];
-                            if (booking.bookingNote) fields.push(['pill-note', booking.bookingNote]);
-                            fields.forEach(([className, text]) => {
-                                const line = document.createElement('div');
-                                line.className = className;
-                                line.textContent = text || '';
-                                content.appendChild(line);
-                            });
-                        } else {
-                            content.textContent = 'Chưa có khách đặt';
-                        }
-                        previous.replaceWith(content);
-                    }
-                }
-
-                applyStatusFilter();
-                recomputeCounters();
-                statusModal?.hide();
-                setLastSync();
             });
-
-            createForm?.addEventListener('submit', async event => {
+            const forms = new Set([statusForm, createForm, editForm, areaForm, ...document.querySelectorAll('[data-catalog-form]')].filter(Boolean));
+            forms.forEach(form => form.addEventListener('submit', async event => {
                 event.preventDefault();
-                const formData = new FormData(createForm);
-                const response = await fetch(createForm.action, {
-                    method: 'POST',
-                    body: formData,
-                    headers: {
-                        'X-Requested-With': 'XMLHttpRequest'
-                    }
-                });
-                const result = await response.json();
-                if (!result.success) {
-                    alert(result.message ?? 'Không thể tạo bàn mới.');
-                    return;
+                if (form.dataset.saving === 'true' || !form.reportValidity()) return;
+                if (form.dataset.confirm && !window.confirm(form.dataset.confirm)) return;
+                const data = formPayload(form);
+                const controls = Array.from(form.querySelectorAll('button[type="submit"],button:not([type])'));
+                form.dataset.saving = 'true'; form.setAttribute('aria-busy', 'true');
+                controls.forEach(b => b.disabled = true);
+                let error = form.querySelector('[data-form-error]');
+                if (!error && form.closest('.modal')) {
+                    error = document.createElement('div'); error.className = 'alert alert-danger d-none mt-3';
+                    error.dataset.formError = ''; error.setAttribute('role', 'alert');
+                    (form.querySelector('.modal-body') || form).appendChild(error);
                 }
-
-                const redirectUrl = result.redirectUrl ?? window.location.href;
-                window.location.href = redirectUrl;
-            });
-
-            editForm?.addEventListener('submit', async event => {
-                event.preventDefault();
-                const formData = new FormData(editForm);
-                const response = await fetch(editForm.action, {
-                    method: 'POST',
-                    body: formData,
-                    headers: {
-                        'X-Requested-With': 'XMLHttpRequest'
-                    }
-                });
-                const result = await response.json();
-                if (!result.success) {
-                    alert(result.message ?? 'Không thể cập nhật bàn.');
-                    return;
+                error?.classList.add('d-none');
+                try {
+                    const response = await fetch(form.action, { method: 'POST', body: data, credentials: 'same-origin', headers: { 'X-Requested-With': 'XMLHttpRequest', Accept: 'application/json' } });
+                    if (!response.headers.get('content-type')?.includes('application/json'))
+                        throw new Error(response.status === 403 ? 'Bạn không có quyền thao tác hoặc dữ liệu ngoài phạm vi chi nhánh.' : 'Phiên làm việc hết hạn hoặc máy chủ chưa sẵn sàng. Vui lòng tải lại trang.');
+                    const result = await response.json();
+                    if (!response.ok || !result.success) throw new Error(result.message || 'Không thể lưu thay đổi. Vui lòng kiểm tra lại dữ liệu.');
+                    try { sessionStorage.setItem('kd-tables-notice', result.message || 'Đã lưu thay đổi.'); } catch (_) { }
+                    window.location.assign(result.redirectUrl || window.location.href);
+                } catch (e) {
+                    const message = e.message || 'Không thể kết nối máy chủ. Vui lòng thử lại.';
+                    if (error) { error.textContent = message; error.classList.remove('d-none'); } else showNotice(message);
+                } finally {
+                    form.dataset.saving = 'false'; form.removeAttribute('aria-busy'); controls.forEach(b => b.disabled = false);
                 }
-
-                const redirectUrl = result.redirectUrl ?? window.location.href;
-                window.location.href = redirectUrl;
-            });
-
-            areaForm?.addEventListener('submit', async event => {
-                event.preventDefault();
-                const formData = new FormData(areaForm);
-                const response = await fetch(areaForm.action, {
-                    method: 'POST',
-                    body: formData,
-                    headers: {
-                        'X-Requested-With': 'XMLHttpRequest'
-                    }
-                });
-                const result = await response.json();
-                if (!result.success) {
-                    alert(result.message ?? 'Không thể tạo khu vực mới.');
-                    return;
-                }
-
-                const redirectUrl = result.redirectUrl ?? window.location.href;
-                window.location.href = redirectUrl;
-            });
+            }));
+            try {
+                const message = sessionStorage.getItem('kd-tables-notice');
+                sessionStorage.removeItem('kd-tables-notice'); if (message) showNotice(message, true);
+                const target = sessionStorage.getItem('kd-tables-tab');
+                const tab = Array.from(document.querySelectorAll('[data-bs-toggle="tab"]')).find(b => b.dataset.bsTarget === target);
+                if (tab) bootstrap.Tab.getOrCreateInstance(tab).show();
+            } catch (_) { }
+            document.querySelectorAll('[data-bs-toggle="tab"]').forEach(tab => tab.addEventListener('shown.bs.tab', () => {
+                try { sessionStorage.setItem('kd-tables-tab', tab.dataset.bsTarget); } catch (_) { }
+            }));
         })();
-    

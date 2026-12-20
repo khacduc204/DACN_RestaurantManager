@@ -112,6 +112,7 @@ public sealed class PaymentLedgerController(OrderPaymentService payments,IOption
         catch(InvalidOperationException){return StatusCode(503,"Chưa xác minh được yêu cầu VNPAY.");}
     }
     [HttpPost,ValidateAntiForgeryToken,ActionName("VnpayQr")]
+    [PermissionAuthorize(PermissionKeys.BookingManagement+".reconcile")]
     public async Task<IActionResult> VnpayQuery(Guid id,CancellationToken ct)
     {
         if(!options.Value.Enabled||!vnpayOptions.Value.Enabled)return NotFound();

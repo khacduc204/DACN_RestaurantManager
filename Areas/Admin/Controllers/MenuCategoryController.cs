@@ -97,7 +97,7 @@ namespace KD_Restaurant.Areas.Admin.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Update(MenuCategoryFormModel model)
+        public IActionResult Update([Bind(Prefix = "EditModel")] MenuCategoryFormModel model)
         {
             if (!model.Id.HasValue)
             {
@@ -118,6 +118,10 @@ namespace KD_Restaurant.Areas.Admin.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
+            using var transaction = _context.Database.BeginTransaction(System.Data.IsolationLevel.Serializable);
+            if (!model.IsActive)
+                foreach (var dish in _context.tblMenuItem.Where(m => m.IdCategory == category.IdCategory && m.IsFeatured))
+                    dish.ClearFeature();
             category.Title = model.Title.Trim();
             category.Alias = Normalize(model.Alias);
             category.Description = Normalize(model.Description);
@@ -125,6 +129,7 @@ namespace KD_Restaurant.Areas.Admin.Controllers
             category.IsActive = model.IsActive;
 
             _context.SaveChanges();
+            transaction.Commit();
 
             TempData["Success"] = $"Đã cập nhật danh mục \"{category.Title}\".";
             return RedirectToAction(nameof(Index), new { id = category.IdCategory });

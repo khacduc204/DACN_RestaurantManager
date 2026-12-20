@@ -3402,4 +3402,90 @@
   <data name="Locator.NoCoordinates" xml:space="preserve">
     <value>No valid branch coordinates are configured. You can still call, book or open Google Maps by address.</value>
   </data>
+  <data name="Dish.One" xml:space="preserve"><value>1 review</value></data>
+  <data name="Dish.All" xml:space="preserve"><value>All</value></data>
+  <data name="Dish.Review" xml:space="preserve"><value>Write a review</value></data>
+  <data name="Dish.Name" xml:space="preserve"><value>Full name</value></data>
+  <data name="Dish.Phone" xml:space="preserve"><value>Phone number</value></data>
+  <data name="Dish.Comment" xml:space="preserve"><value>Your review</value></data>
+  <data name="Dish.Hint" xml:space="preserve"><value>Tell us about the flavours and presentation…</value></data>
+  <data name="Dish.Rating" xml:space="preserve"><value>Rate this dish</value></data>
+  <data name="Dish.Level1" xml:space="preserve"><value>Very dissatisfied</value></data>
+  <data name="Dish.Level2" xml:space="preserve"><value>Dissatisfied</value></data>
+  <data name="Dish.Level3" xml:space="preserve"><value>Average</value></data>
+  <data name="Dish.Level4" xml:space="preserve"><value>Satisfied</value></data>
+  <data name="Dish.Level5" xml:space="preserve"><value>Excellent</value></data>
+  <data name="Dish.InvalidName" xml:space="preserve"><value>Enter a name that includes letters, up to 150 characters.</value></data>
+  <data name="Dish.InvalidPhone" xml:space="preserve"><value>Enter a 10-digit phone number.</value></data>
+  <data name="Dish.InvalidDetail" xml:space="preserve"><value>Write a review of 1 to 500 characters.</value></data>
+  <data name="Dish.InvalidRating" xml:space="preserve"><value>Choose a rating from 1 to 5 stars.</value></data>
+  <data name="Dish.Unavailable" xml:space="preserve"><value>This dish is not accepting reviews.</value></data>
+  <data name="Dish.Sent" xml:space="preserve"><value>Review submitted. It will appear after approval.</value></data>
+  <data name="Dish.Error" xml:space="preserve"><value>Could not submit your review. Please try again.</value></data>
+  <data name="Dish.Sending" xml:space="preserve"><value>Sending…</value></data>
+  <data name="Dish.Less" xml:space="preserve"><value>Decrease quantity</value></data>
+  <data name="Dish.More" xml:space="preserve"><value>Increase quantity</value></data>
+  <data name="Dish.Prev" xml:space="preserve"><value>Previous page</value></data>
+  <data name="Dish.Next" xml:space="preserve"><value>Next page</value></data>
+  <data name="Dish.Empty" xml:space="preserve"><value>No reviews for this rating yet.</value></data>
+  <data name="Dish.Guest" xml:space="preserve"><value>Anonymous</value></data>
+  <data name="Dish.Available" xml:space="preserve"><value>Available</value></data>
+  <data name="Dish.About" xml:space="preserve"><value>About this dish</value></data>
+  <data name="Dish.First" xml:space="preserve"><value>Be the first to review this dish.</value></data>
+  <data name="Dish.Stars" xml:space="preserve"><value>{0} stars</value></data>
+  <data name="Dish.Single" xml:space="preserve"><value>1 star</value></data>
+  <data name="Dish.Default" xml:space="preserve"><value>Default score until the first review</value></data>
+  <data name="Dish.LoadingCart" xml:space="preserve"><value>Adding…</value></data>
+  <data name="Shop.Search" xml:space="preserve"><value>Search dishes or combos</value></data>
+  <data name="Shop.Find" xml:space="preserve"><value>Search</value></data>
+  <data name="Shop.Sort" xml:space="preserve"><value>Sort</value></data>
+  <data name="Shop.Default" xml:space="preserve"><value>Default</value></data>
+  <data name="Shop.Name" xml:space="preserve"><value>Name A – Z</value></data>
+  <data name="Shop.Low" xml:space="preserve"><value>Price, low to high</value></data>
+  <data name="Shop.High" xml:space="preserve"><value>Price, high to low</value></data>
+  <data name="Shop.Rating" xml:space="preserve"><value>Top rated</value></data>
+  <data name="Shop.Count" xml:space="preserve"><value>{0} results</value></data>
+  <data name="Shop.Single" xml:space="preserve"><value>1 result</value></data>
+  <data name="Shop.NoItems" xml:space="preserve"><value>No dishes found</value></data>
+  <data name="Shop.Reset" xml:space="preserve"><value>Show all dishes</value></data>
+  <data name="Shop.Menu" xml:space="preserve"><value>Menu</value></data>
+  <data name="Shop.Cart" xml:space="preserve"><value>Your cart</value></data>
+  <data name="Shop.Empty" xml:space="preserve"><value>Your cart is empty</value></data>
+  <data name="Shop.Explore" xml:space="preserve"><value>Explore the menu</value></data>
+  <data name="Shop.EmptyHint" xml:space="preserve"><value>Start with a dish or combo you love.</value></data>
+  <data name="Shop.Summary" xml:space="preserve"><value>Order summary</value></data>
+  <data name="Shop.Units" xml:space="preserve"><value>Total quantity</value></data>
+  <data name="Shop.Saving" xml:space="preserve"><value>Updating cart…</value></data>
+  <data name="Shop.Updated" xml:space="preserve"><value>Cart updated.</value></data>
+  <data name="Shop.Failed" xml:space="preserve"><value>Could not confirm the change. Reload your cart to check.</value></data>
+  <data name="Shop.Clear" xml:space="preserve"><value>Remove all items from the cart?</value></data>
+  <data name="Shop.Reserve" xml:space="preserve"><value>Reserve without dishes</value></data>
+  <data name="Shop.Delivery" xml:space="preserve"><value>Delivery</value></data>
+  <data name="Shop.Dine" xml:space="preserve"><value>Reserve a table</value></data>
+  <data name="Shop.Reload" xml:space="preserve"><value>Reload cart</value></data>
+  <data name="Shop.Short" xml:space="preserve"><value>Korean dishes and combos to share.</value></data>
+  <data name="Shop.Selected" xml:space="preserve"><value>Your selection</value></data>
+  <data name="Shop.ViewCart" xml:space="preserve"><value>View cart</value></data>
+  <data name="Shop.Quantity" xml:space="preserve"><value>Enter a whole number of at least 1.</value></data>
+  <data name="Cart.OpenDelivery" xml:space="preserve"><value>Open delivery checkout</value></data>
+  <data name="Cart.DeliveryHint" xml:space="preserve"><value>Check delivery details to verify the fee, discounts and total.</value></data>
+  <data name="Reservation.Edit" xml:space="preserve"><value>Edit</value></data>
+  <data name="Reservation.EditTitle" xml:space="preserve"><value>Edit reservation</value></data>
+  <data name="Reservation.EditNote" xml:space="preserve"><value>Notes</value></data>
+  <data name="Reservation.EditGuests" xml:space="preserve"><value>Guests</value></data>
+  <data name="Reservation.EditSlot" xml:space="preserve"><value>Arrival time</value></data>
+  <data name="Reservation.EditDate" xml:space="preserve"><value>Arrival date</value></data>
+  <data name="Reservation.EditSave" xml:space="preserve"><value>Save changes</value></data>
+  <data name="Reservation.EditBack" xml:space="preserve"><value>Back</value></data>
+  <data name="Reservation.EditSaved" xml:space="preserve"><value>Your reservation has been updated.</value></data>
+  <data name="Reservation.EditLocked" xml:space="preserve"><value>Only upcoming, unconfirmed reservations without a table, payment activity, promotions or points can be edited.</value></data>
+  <data name="Reservation.EditStale" xml:space="preserve"><value>The reservation changed. Please review it before editing again.</value></data>
+  <data name="Reservation.EditInvalid" xml:space="preserve"><value>Choose a valid date, enter 1–100 guests and limit notes to 255 characters.</value></data>
+  <data name="Reservation.EditTime" xml:space="preserve"><value>Choose a future time from 09:00 to 23:00 in 30-minute intervals.</value></data>
+  <data name="Reservation.EditUnavailable" xml:space="preserve"><value>No suitable table is available for your party at this time. Please choose another time.</value></data>
+  <data name="StaffEdit.Locked" xml:space="preserve"><value>Editing is blocked by the reservation status, payment, refund, promotion or points activity.</value></data>
+  <data name="StaffEdit.Fixed" xml:space="preserve"><value>Service has started. Only guest count and notes can be changed.</value></data>
+  <data name="StaffEdit.Table" xml:space="preserve"><value>The assigned table is unavailable or unsuitable. Review table assignment before editing.</value></data>
+  <data name="StaffEdit.Email" xml:space="preserve"><value>The confirmation email contains the original details. Contact the guest if the schedule or party size changes.</value></data>
+  <data name="StaffEdit.SavedEmail" xml:space="preserve"><value>Saved. The confirmation email still contains the original details. Please notify the guest.</value></data>
 </root>

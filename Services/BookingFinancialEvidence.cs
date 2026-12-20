@@ -62,6 +62,16 @@ internal static class BookingFinancialEvidence
         catch (OrderValueException) { return unverified; }
 
         var pointEntries = history.ToArray();
+        if (pointEntries.Any(p=>p.Kind is "Restore" or "Reverse"))
+        {
+            if (booking.IdStatus!=3 || booking.isActive || booking.ServiceStartedAtUtc.HasValue || !order.PaymentTime.HasValue ||
+                pointEntries.Any(p=>p.CustomerId!=order.IdCustomer) ||
+                !ExactlyMatchesPoints(pointEntries,"Reverse",order.PointsEarned??0) ||
+                (pointEntries.Any(p=>p.Kind=="Restore") && !ExactlyMatchesPoints(pointEntries,"Restore",order.PointsRedeemed??0)))
+                return unverified;
+            // Compare the original receipt with its original loyalty entries only.
+            pointEntries=pointEntries.Where(p=>p.Kind is not ("Restore" or "Reverse")).ToArray();
+        }
         if (pointEntries.Length == 0 && ledger.Length == 0 && tenders.Length == 0 &&
             InternalTestOrder3043Cancellation.HasAdditionalMomoAuditShape(developmentDemoExceptions,
                 booking, order, hasCancellationAudit, receipts))
@@ -76,6 +86,10 @@ internal static class BookingFinancialEvidence
         if(ledger.Length>0)
         {
             var summary=PaymentLedgerSummary.Calculate(order,ledger,providerEvidence:providerEvidence);
+            if(hasCancellationAudit && BookingCancellationPolicy.HasUnservedAuditShape(booking,order) &&
+                receipts.Length==0 && tenders.Length==0 && pointEntries.Length==0 &&
+                order.PointsEarned.GetValueOrDefault()==0 && BookingLedgerCancellation.TerminalUnpaid(order,ledger,providerEvidence))
+                return unverified with { State=OrderFinancialState.Voided, FinancialDataVerified=true, LedgerReadiness=OrderReadiness.Voided };
             if(hasCancellationAudit&&booking is {CheckoutCompleted:true,isActive:false,IdStatus:3,IdTable:null,ServiceStartedAtUtc:null,ServiceEndedAtUtc:null}&&
                 booking.PrePayment.GetValueOrDefault()==0&&order.VoidReason==BookingWorkflowJournal.CustomerReason&&OrderVoidPolicy.HasCompleteAudit(order)&&
                 order.PaymentTime==null&&order.TotalCost==null&&order.TimeIn==null&&order.TimeOut==null&&pointEntries.Length==0&&

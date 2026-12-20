@@ -28,6 +28,8 @@ internal static class HttpChecks
   var builder=WebApplication.CreateBuilder(new WebApplicationOptions{ApplicationName=typeof(ReservationsController).Assembly.GetName().Name,ContentRootPath=Directory.GetCurrentDirectory(),EnvironmentName="WorkflowSqlFixture"});
   builder.Logging.ClearProviders();builder.WebHost.UseUrls("http://127.0.0.1:0");builder.Configuration.AddConfiguration(config);
   builder.Services.AddScoped<KDContext>(_=>new Fixture(options));builder.Services.AddSingleton(policy);
+  builder.Services.AddMemoryCache();
+  builder.Services.AddHttpClient<HomeWeatherClient>().ConfigurePrimaryHttpMessageHandler(() => new OfflineWeather());
   builder.Services.AddDistributedMemoryCache();builder.Services.AddSession();
   builder.Services.AddLocalization(o=>o.ResourcesPath="Resources");builder.Services.AddScoped<KD_Restaurant.Localization.CustomerText>();builder.Services.AddScoped<CustomerPresentationService>();
   builder.Services.AddSingleton<IMomoPaymentService,NoNetworkMomo>();builder.Services.AddScoped<IMembershipService,MembershipService>();
@@ -57,6 +59,19 @@ internal static class HttpChecks
    var id=await seed();
    Check((await client.PostAsync("/Reservations/Cancel",new FormUrlEncodedContent(new Dictionary<string,string>{{"id",id.ToString()}}))).StatusCode==HttpStatusCode.Unauthorized,"anonymous cancellation rejected");
    client.DefaultRequestHeaders.Add("X-Fixture-User","20");
+   var editPath = "/Reservations/Edit/" + id;
+   var initialDetails = await client.GetStringAsync("/Reservations/Details/" + id);
+   Check(initialDetails.Contains(editPath), "eligible owner sees edit link");
+   var editHtml = await client.GetStringAsync(editPath);
+   var version = System.Text.RegularExpressions.Regex.Match(editHtml,"name=\"Version\"[^>]*value=\"([A-F0-9]{64})\"").Groups[1].Value;
+   Check(version.Length==64 && editHtml.Contains("__RequestVerificationToken") && editHtml.Contains("value=\"18:30\""), "edit form includes version, slot and token");
+   var editFields = new Dictionary<string,string> { ["Version"]=version, ["Date"]=KD_Restaurant.Utilities.BookingSchedule.VietnamNow.Date.AddDays(5).ToString("yyyy-MM-dd"),
+       ["Slot"]="17:30", ["Guests"]="3", ["Note"]="Fixture edit", ["IdTable"]="999", ["IdBranch"]="999", ["IdStatus"]="2" };
+   Check((await client.PostAsync(editPath,new FormUrlEncodedContent(editFields))).StatusCode==HttpStatusCode.BadRequest,"edit rejects missing CSRF");
+   editFields["__RequestVerificationToken"]=await client.GetStringAsync("/fixture-csrf");
+   Check((await client.PostAsync(editPath,new FormUrlEncodedContent(editFields))).StatusCode==HttpStatusCode.Redirect,"edit POST");
+   var updatedDetails=await client.GetStringAsync("/Reservations/Details/"+id);
+   Check(updatedDetails.Contains("17:30") && updatedDetails.Contains("Fixture edit") && updatedDetails.Contains(editPath),"updated details remain eligible after overposting");
    Check((await client.GetAsync("/Reservations/Cancel?id="+id)).StatusCode==HttpStatusCode.MethodNotAllowed,"GET cancellation rejected");
    Check((await client.PostAsync("/Reservations/Cancel",new FormUrlEncodedContent(new Dictionary<string,string>{{"id",id.ToString()}}))).StatusCode==HttpStatusCode.BadRequest,"missing antiforgery rejected");
    client.DefaultRequestHeaders.Remove("X-Fixture-User");client.DefaultRequestHeaders.Add("X-Fixture-User","21");
@@ -119,6 +134,11 @@ internal static class HttpChecks
   }
   finally{await app.StopAsync();}
   return checks;
+ }
+ private sealed class OfflineWeather : HttpMessageHandler
+ {
+  protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+   => Task.FromResult(new HttpResponseMessage(HttpStatusCode.ServiceUnavailable));
  }
  private sealed class Auth(IOptionsMonitor<AuthenticationSchemeOptions> options,ILoggerFactory logger,UrlEncoder encoder):AuthenticationHandler<AuthenticationSchemeOptions>(options,logger,encoder)
  {

@@ -13,6 +13,7 @@ public class OrderMoneySummaryViewModel
     public long? RecordedAmount { get; set; }
     public long ReceiptAwaitingApplication { get; set; }
     public bool HasOutstanding { get; set; }
+    public bool HasUnresolvedMomo { get; set; }
     public bool IsPaid { get; set; }
     public string? ConsistencyError { get; set; }
     public KD_Restaurant.Services.PaymentLedgerSummary? Ledger { get; set; }

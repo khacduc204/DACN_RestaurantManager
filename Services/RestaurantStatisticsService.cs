@@ -34,6 +34,11 @@ public sealed class RestaurantStatisticsService(KDContext db,IStatisticsPaymentS
     public IQueryable<tblOrder> Orders(IQueryable<tblBranch> branches) => db.tblOrder.AsNoTracking()
         .Where(o => o.Booking != null && o.Booking.CheckoutCompleted && branches.Any(b => b.IdBranch == o.Booking.IdBranch));
 
+    // FinishBooking timestamps the whole visit in UTC. All paid orders share that completion.
+    private IQueryable<tblOrder> FinishedOrders(IQueryable<tblBranch> branches) =>
+        Orders(branches).Where(o => o.OrderType == OrderType.DineIn && o.Booking!.IdStatus == 4 &&
+            !o.Booking.isActive && o.Booking.ServiceEndedAtUtc != null);
+
     // The deployed unique (PartnerCode,TransId) index is backed by a defensive distinct-receipt
     // predicate. A callback never creates a second revenue row; ambiguous multiple receipts are excluded.
     public IQueryable<PaidRow> Paid(IQueryable<tblBranch> branches)
@@ -45,7 +50,7 @@ public sealed class RestaurantStatisticsService(KDContext db,IStatisticsPaymentS
             p.RequestId != "" && p.MomoOrderId != "" && p.PaymentMethod != "" &&
             !db.tblMomoPayment.Any(x => x.PartnerCode == p.PartnerCode && x.TransId == p.TransId &&
                 x.State == MomoPaymentState.Succeeded && x.Id < p.Id));
-        var orders = Orders(branches).Where(o => o.PaymentTime != null && o.IsPristineDraft != true && o.VoidedAtUtc == null &&
+        var orders = FinishedOrders(branches).Where(o => o.PaymentTime != null && o.IsPristineDraft != true && o.VoidedAtUtc == null &&
             o.VoidedByUserId == null && o.VoidReason == null && (o.Status == null || o.Status == 1));
         if(hasLedger)orders=orders.Where(o=>!db.OrderPayments.Any(p=>p.IdOrder==o.IdOrder));
         var projection = orders.Select(o => new
@@ -68,7 +73,7 @@ public sealed class RestaurantStatisticsService(KDContext db,IStatisticsPaymentS
             .Select(x => new PaidRow
             {
                 Id = x.Order.IdOrder, BookingId = x.Order.IdBooking, BranchId = x.Order.Booking.IdBranch!.Value,
-                CustomerId = x.Order.IdCustomer, Date = x.Order.PaymentTime!.Value,
+                CustomerId = x.Order.IdCustomer, Date = x.Order.Booking!.ServiceEndedAtUtc!.Value.AddHours(7),
                 Method = x.ReceiptCount == 1 ? "MoMo" : x.Order.PaymentMethod!,
                 Revenue = x.ReceiptCount == 1 ? (x.Receipt ?? 0) : x.Order.PaymentMethod == "Điểm thành viên" ? 0 : (decimal)(x.Order.TotalCost ?? 0),
                 Goods = (decimal)(x.Order.TotalAmount ?? 0), DeliveryFee=0, Original = (decimal)(x.Order.OriginalAmount ?? 0),
@@ -95,7 +100,7 @@ public sealed class RestaurantStatisticsService(KDContext db,IStatisticsPaymentS
         if(paymentSchema==null&&hasRefunds&&db.VnpayRefunds.Any(r=>r.State==VnpayRefundState.Succeeded&&!db.VnpayRefundAudits.Any(a=>a.RefundId==r.Id&&a.Outcome=="SUCCEEDED"&&a.AmountDelta==-r.Amount)))
             throw new InvalidOperationException("Refund thành công thiếu bút toán đối ứng; dừng báo cáo tài chính.");
         var hasVnpay=paymentSchema?.HasVnpay(db)??VnpayStore.AvailableAsync(db).GetAwaiter().GetResult();
-        var orders=Orders(branches).Where(o=>o.PaymentTime!=null&&o.VoidedAtUtc==null&&o.VoidedByUserId==null&&o.VoidReason==null&&
+        var orders=FinishedOrders(branches).Where(o=>o.PaymentTime!=null&&o.VoidedAtUtc==null&&o.VoidedByUserId==null&&o.VoidReason==null&&
             o.IsPristineDraft!=true&&(o.Status==null||o.Status==1)&&o.TotalAmount!=null&&
             !db.tblMomoPayment.Any(p=>p.IdOrder==o.IdOrder)&&db.OrderPayments.Any(p=>p.IdOrder==o.IdOrder)&&
             db.OrderPayments.Where(p=>p.IdOrder==o.IdOrder&&p.Status==LedgerStatus.Confirmed).Sum(p=>(long)p.Amount)==
@@ -120,7 +125,7 @@ public sealed class RestaurantStatisticsService(KDContext db,IStatisticsPaymentS
                 ((p.Status==LedgerStatus.Confirmed&&v.State==VnpayState.Succeeded&&v.ReviewReason==null&&v.TransactionNo!=null&&v.ResponseCode=="00"&&v.TransactionStatus=="00"&&v.IpnReceivedAtUtc!=null&&v.ConfirmedAtUtc==p.ConfirmedAtUtc)||
                  (p.Status==LedgerStatus.Failed&&(v.State==VnpayState.Failed||v.State==VnpayState.Expired)&&v.IpnReceivedAtUtc!=null)))));
         return orders.Select(o=>new PaidRow{Id=o.IdOrder,BookingId=o.IdBooking,BranchId=o.Booking.IdBranch!.Value,CustomerId=o.IdCustomer,
-            Date=o.PaymentTime!.Value,Method=o.PaymentMethod??"Ledger",Revenue=db.OrderPayments.Where(p=>p.IdOrder==o.IdOrder&&p.Status==LedgerStatus.Confirmed).Sum(p=>(decimal)p.Amount)+
+            Date=o.Booking!.ServiceEndedAtUtc!.Value.AddHours(7),Method=o.PaymentMethod??"Ledger",Revenue=db.OrderPayments.Where(p=>p.IdOrder==o.IdOrder&&p.Status==LedgerStatus.Confirmed).Sum(p=>(decimal)p.Amount)+
                 (hasRefunds?(from a in db.VnpayRefundAudits join r in db.VnpayRefunds on a.RefundId equals r.Id where r.IdOrder==o.IdOrder&&r.State==VnpayRefundState.Succeeded&&a.Outcome=="SUCCEEDED" select (decimal?)a.AmountDelta).Sum()??0:0),
             Goods=o.TotalAmount??0,DeliveryFee=0,Original=o.OriginalAmount??0,Promotion=o.Promotion==null?0:o.Promotion.DiscountAmount,Redeemed=o.RedeemAmount??0,
             PointsUsed=o.PointsRedeemed??0,PointsEarned=o.PointsEarned??0,Payable=(long)(o.TotalAmount??0)-(o.Promotion==null?0:o.Promotion.DiscountAmount)-(o.RedeemAmount??0),
@@ -131,7 +136,7 @@ public sealed class RestaurantStatisticsService(KDContext db,IStatisticsPaymentS
     private IQueryable<PaidRow> DeliveryPaid(IQueryable<tblBranch> branches)
     {
         var orders=db.tblOrder.AsNoTracking().Where(o=>o.OrderType==OrderType.Delivery&&o.IdBooking==null&&o.IdTable==null&&o.Delivery!=null&&
-            branches.Any(b=>b.IdBranch==o.Delivery.IdBranch)&&(o.Delivery.PaymentChoice==DeliveryPaymentChoice.Cod||o.Delivery.PaymentChoice==DeliveryPaymentChoice.Vnpay)&&
+            o.Delivery.State==DeliveryState.Delivered&&o.TimeOut!=null&&branches.Any(b=>b.IdBranch==o.Delivery.IdBranch)&&(o.Delivery.PaymentChoice==DeliveryPaymentChoice.Cod||o.Delivery.PaymentChoice==DeliveryPaymentChoice.Vnpay)&&
             o.PaymentTime!=null&&(o.Delivery.PaymentChoice==DeliveryPaymentChoice.Cod&&o.PaymentMethod=="Ledger / COD"||o.Delivery.PaymentChoice==DeliveryPaymentChoice.Vnpay&&o.PaymentMethod=="Ledger / VNPAY")&&o.Status==1&&o.VoidedAtUtc==null&&o.VoidedByUserId==null&&o.VoidReason==null&&
             o.TotalAmount!=null&&o.OriginalAmount!=null&&o.Delivery.FeeBasisSnapshot==o.TotalAmount-(o.Promotion==null?0:o.Promotion.DiscountAmount)&&
             o.DeliveryFeeAmount==(o.Delivery.FreeShippingThresholdSnapshot!=null&&o.Delivery.FeeBasisSnapshot>=o.Delivery.FreeShippingThresholdSnapshot?0:o.Delivery.FlatFeeSnapshot)&&
@@ -154,7 +159,7 @@ public sealed class RestaurantStatisticsService(KDContext db,IStatisticsPaymentS
         var net=from o in orders
             let refunded=(from r in db.VnpayRefunds join a in db.VnpayRefundAudits on r.Id equals a.RefundId where r.IdOrder==o.IdOrder&&r.State==VnpayRefundState.Succeeded&&a.Outcome=="SUCCEEDED" select (long?)-a.AmountDelta).Sum()??0
             select new{Order=o,Refunded=refunded};
-        return net.Select(x=>new PaidRow{Id=x.Order.IdOrder,BookingId=x.Order.IdBooking,BranchId=x.Order.Delivery!.IdBranch,CustomerId=x.Order.IdCustomer,Date=x.Order.PaymentTime!.Value,Method=x.Order.PaymentMethod!,
+        return net.Select(x=>new PaidRow{Id=x.Order.IdOrder,BookingId=x.Order.IdBooking,BranchId=x.Order.Delivery!.IdBranch,CustomerId=x.Order.IdCustomer,Date=x.Order.TimeOut!.Value,Method=x.Order.PaymentMethod!,
             Revenue=(db.OrderPayments.Where(p=>p.IdOrder==x.Order.IdOrder&&p.Status==LedgerStatus.Confirmed).Sum(p=>(decimal?)p.Amount)??0)-x.Refunded,
             Goods=x.Order.TotalAmount??0,DeliveryFee=x.Order.DeliveryFeeAmount-(x.Refunded>(long)(x.Order.TotalAmount??0)-(x.Order.Promotion==null?0:x.Order.Promotion.DiscountAmount)-(x.Order.RedeemAmount??0)?x.Refunded-((long)(x.Order.TotalAmount??0)-(x.Order.Promotion==null?0:x.Order.Promotion.DiscountAmount)-(x.Order.RedeemAmount??0)):0),Original=x.Order.OriginalAmount??0,Promotion=x.Order.Promotion==null?0:x.Order.Promotion.DiscountAmount,Redeemed=x.Order.RedeemAmount??0,
             PointsUsed=x.Order.PointsRedeemed??0,PointsEarned=x.Order.PointsEarned??0,Payable=(long)(x.Order.TotalAmount??0)-(x.Order.Promotion==null?0:x.Order.Promotion.DiscountAmount)-(x.Order.RedeemAmount??0)+x.Order.DeliveryFeeAmount,
@@ -185,10 +190,12 @@ public sealed class RestaurantStatisticsService(KDContext db,IStatisticsPaymentS
             PromotionOrders = g.Count(x => x.Promotion > 0), MissingSnapshots = g.Count(x => x.MissingSnapshot),
             MismatchedCash = g.Count(x => x.Method == "Tiền mặt" && !x.MissingSnapshot && x.Revenue != x.Payable)
         }).SingleOrDefaultAsync(ct) ?? new();
-        result.Customers = await paid.Where(x => x.CustomerId != null).Select(x => x.CustomerId).Distinct().CountAsync(ct);
-        result.BenefitCustomers = await paid.Where(x => x.CustomerId != null && (x.Promotion > 0 || x.PointsUsed > 0))
+        var customerIds = CustomerDirectory.Query(db).Select(c=>c.IdCustomer);
+        var customerOrders = paid.Where(x=>x.CustomerId.HasValue && customerIds.Contains(x.CustomerId.Value));
+        result.Customers = await customerOrders.Select(x => x.CustomerId).Distinct().CountAsync(ct);
+        result.BenefitCustomers = await customerOrders.Where(x => x.Promotion > 0 || x.PointsUsed > 0)
             .Select(x => x.CustomerId).Distinct().CountAsync(ct);
-        result.ReturningCustomers = await paid.Where(x => x.CustomerId != null &&
+        result.ReturningCustomers = await customerOrders.Where(x =>
             all.Any(p => p.CustomerId == x.CustomerId && p.Date < period.Start)).Select(x => x.CustomerId).Distinct().CountAsync(ct);
         result.Bookings = await Bookings(branches, period).CountAsync(ct);
         return result;
@@ -233,7 +240,13 @@ public sealed class RestaurantStatisticsService(KDContext db,IStatisticsPaymentS
             join o in paid on p.IdOrder equals o.Id
             where p.Status==LedgerStatus.Confirmed
             let method=db.OrderPaymentAdjustments.Where(a=>a.IdOrderPayment==p.Id).OrderByDescending(a=>a.Revision).Select(a=>(LedgerMethod?)a.AfterMethod).FirstOrDefault()??p.PaymentMethod
-            select new{p.IdOrder,Method=method,Amount=p.Amount};
+            select new{p.IdOrder,Method=method,Amount=(decimal)p.Amount};
+        if (paymentSchema?.HasVnpayRefunds(db) ?? VnpayRefundStore.AvailableAsync(db).GetAwaiter().GetResult())
+            allocations = allocations.Concat(from r in db.VnpayRefunds
+                join a in db.VnpayRefundAudits on r.Id equals a.RefundId
+                join o in paid on r.IdOrder equals o.Id
+                where r.State == VnpayRefundState.Succeeded && a.Outcome == "SUCCEEDED" && a.AmountDelta == -r.Amount
+                select new { r.IdOrder, Method = LedgerMethod.Vnpay, Amount = (decimal)a.AmountDelta });
         var grouped=allocations.GroupBy(x=>x.Method).Select(g=>new StatisticsRow{Label=g.Key==LedgerMethod.Cash?"Tiền mặt":g.Key==LedgerMethod.Vnpay?"VNPAY":"Chuyển khoản ngân hàng",
             Amount=g.Sum(x=>(decimal)x.Amount),Count=g.Select(x=>x.IdOrder).Distinct().Count(),RevenueAllocated=true,
             Goods=0,Promotion=0,Redeemed=0,DetailLines=0,CostedLines=0,KnownCost=0,IncompleteCostOrders=0});
@@ -310,7 +323,7 @@ public sealed class RestaurantStatisticsService(KDContext db,IStatisticsPaymentS
         if (filter.Compare) model.Previous = await TotalsAsync(branches, period.Previous, ct);
         var t = model.Totals; var p = model.Previous;
         model.Metrics = [
-            new("Doanh thu thuần", t.Revenue, p?.Revenue, "Thực thu hợp lệ: TotalCost tiền mặt đã ghi nhận hoặc biên nhận MoMo Succeeded khớp settlement. Không trừ khuyến mãi/điểm lần hai.", true),
+            new("Doanh thu thuần", t.Revenue, p?.Revenue, "Đơn đã hoàn tất, có chứng từ hợp lệ, trừ khoản hoàn đã xác minh. Không trừ khuyến mãi/điểm lần hai.", true),
             new("Giá vốn hàng bán", t.Cogs, p?.Cogs, "SUM Quantity × UnitCostSnapshot của Order thanh toán hợp lệ. Chỉ xác định toàn kỳ khi tất cả dòng đủ snapshot.", true),
             new("Lợi nhuận gộp", t.GrossProfit, p?.GrossProfit, "Doanh thu thuần − giá vốn. Chưa trừ lương, thuê mặt bằng, vận hành hoặc thuế.", true),
             new("Biên lợi nhuận gộp", t.GrossMargin, p?.GrossMargin, "Lợi nhuận gộp / doanh thu thuần × 100; không chia khi doanh thu bằng 0.", false, true),
@@ -324,8 +337,13 @@ public sealed class RestaurantStatisticsService(KDContext db,IStatisticsPaymentS
             group o by promo.PromotionCodeSnapshot into g select new StatisticsRow { Label = g.Key, Count = g.Count(), Amount = g.Sum(o => o.Revenue),
                 Promotion = g.Sum(o => o.Promotion), DetailLines = g.Sum(o => o.DetailLines), CostedLines = g.Sum(o => o.CostedLines), KnownCost = g.Sum(o => o.KnownCost), IncompleteCostOrders = g.Count(o => o.DetailLines == 0 || o.DetailLines != o.CostedLines) })
             .OrderByDescending(x => x.Amount).Take(10).ToListAsync(ct);
-        model.ExcludedOrders = await db.tblOrder.CountAsync(o=>(o.OrderType==OrderType.DineIn&&o.Booking!=null&&branches.Any(b=>b.IdBranch==o.Booking.IdBranch)||
-            o.OrderType==OrderType.Delivery&&o.Delivery!=null&&branches.Any(b=>b.IdBranch==o.Delivery.IdBranch))&&o.PaymentTime>=period.Start&&o.PaymentTime<period.EndExclusive,ct)-t.PaidOrders;
+        var startUtc = period.Start.AddHours(-7);
+        var endUtc = period.EndExclusive.AddHours(-7);
+        model.ExcludedOrders = await FinishedOrders(branches).CountAsync(o => o.PaymentTime != null &&
+            o.Booking!.ServiceEndedAtUtc >= startUtc && o.Booking.ServiceEndedAtUtc < endUtc, ct)
+            + await db.tblOrder.CountAsync(o => o.OrderType == OrderType.Delivery && o.PaymentTime != null &&
+                o.Delivery != null && o.Delivery.State == DeliveryState.Delivered && branches.Any(b => b.IdBranch == o.Delivery.IdBranch) &&
+                o.TimeOut >= period.Start && o.TimeOut < period.EndExclusive, ct) - t.PaidOrders;
         var rows = DetailQuery(branches, period, filter);
         model.RowCount = await rows.CountAsync(ct);
         filter.Page = Math.Clamp(filter.Page, 1, model.TotalPages);

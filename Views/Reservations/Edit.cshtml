@@ -1,0 +1,47 @@
+@model KD_Restaurant.ViewModels.CustomerBookingEditInput
+@using KD_Restaurant.Utilities
+@{
+    ViewData["Title"] = L["Reservation.EditTitle"];
+    var id = (int)ViewData["BookingId"]!;
+}
+<link rel="stylesheet" href="~/assets/css/booking-domain.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/assets/css/booking-customer-pages.css" asp-append-version="true" />
+<section class="booking-domain kd-booking-page container">
+    <div class="booking-panel">
+        <h1>@L["Reservation.EditTitle"]</h1>
+        <p>@L.Get("Reservation.Id", id) · @ViewData["Branch"]</p>
+        @if (ViewData["EditError"] is string error)
+        {
+            <div class="alert alert-warning" role="alert">@L[error]</div>
+        }
+        <form asp-controller="Reservations" asp-action="Edit" asp-route-id="@id" method="post" asp-antiforgery="true" class="row g-3">
+            <input asp-for="Version" type="hidden" />
+            <div class="col-md-4">
+                <label asp-for="Date" class="form-label">@L["Reservation.EditDate"]</label>
+                <input asp-for="Date" type="date" required min="@BookingSchedule.VietnamNow.ToString("yyyy-MM-dd")" class="form-control" />
+            </div>
+            <div class="col-md-4">
+                <label asp-for="Slot" class="form-label">@L["Reservation.EditSlot"]</label>
+                <select asp-for="Slot" required class="form-select">
+                    <option value="">@L["Reservation.EditSlot"]</option>
+                    @foreach (var time in BookingTimeSlotProvider.GetDefaultSlots())
+                    {
+                        <option value="@time">@time</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="Guests" class="form-label">@L["Reservation.EditGuests"]</label>
+                <input asp-for="Guests" type="number" min="1" max="100" required class="form-control" />
+            </div>
+            <div class="col-12">
+                <label asp-for="Note" class="form-label">@L["Reservation.EditNote"]</label>
+                <textarea asp-for="Note" rows="3" maxlength="255" class="form-control"></textarea>
+            </div>
+            <div class="col-12 d-flex flex-wrap gap-2">
+                <button type="submit" class="btn btn-primary">@L["Reservation.EditSave"]</button>
+                <a asp-action="Details" asp-route-id="@id" class="btn btn-outline-secondary">@L["Reservation.EditBack"]</a>
+            </div>
+        </form>
+    </div>
+</section>

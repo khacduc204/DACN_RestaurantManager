@@ -151,7 +151,12 @@ foreach (var pair in new[] { (14, 1), (14, 2), (15, 1), (17, 2) }) db.Add(new tb
 foreach (var role in new[] { 1, 2, 3 }) db.Add(new tblRolePermission { IdRole = role, PermissionKey = PermissionKeys.Dashboard, IsAllowed = true });
 db.Add(new tblCustomer { IdCustomer = 1, IsActive = true });
 db.Add(new tblMenuItem { IdMenuItem = 1, Title = "Món test", Price = 999999, PriceCost = 999999 });
-db.Add(new tblBooking { IdBooking = 1, IdBranch = 1, IdCustomer = 1, BookingDate = now, IdStatus = 2, isActive = true });
+void Finished(int id, DateTime end) => db.Add(new tblBooking { IdBooking=id, IdBranch=1, IdCustomer=1,
+    BookingDate=id==1 ? now : now.AddDays(-1), IdStatus=4, isActive=false, ServiceEndedAtUtc=end.AddHours(-7) });
+Finished(1,now);
+Finished(3,now.AddDays(1).AddTicks(-1));
+Finished(4,now.AddDays(1));
+Finished(5,now.AddDays(-1));
 db.Add(new tblBooking { IdBooking = 2, IdBranch = 2, IdCustomer = 1, BookingDate = now, IdStatus = 2, isActive = true });
 await db.SaveChangesAsync(); // Catalog must exist when the server captures new detail costs.
 tblOrder AddOrder(int id, int booking = 1, DateTime? date = null, bool paid = true)
@@ -162,8 +167,8 @@ tblOrder AddOrder(int id, int booking = 1, DateTime? date = null, bool paid = tr
     return o;
 }
 AddOrder(1); // included at exact start
-AddOrder(2, date: now.AddDays(1).AddTicks(-1)); // included before exclusive end
-AddOrder(3, date: now.AddDays(1)); // excluded at end
+AddOrder(2, booking: 3, date: now.AddDays(1).AddTicks(-1)); // included before exclusive end
+AddOrder(3, booking: 4, date: now.AddDays(1)); // excluded at end
 AddOrder(4, paid: false).TotalCost = null;
 var momo = AddOrder(5); momo.PaymentMethod = "MoMo"; momo.TotalCost = null; momo.RedeemAmount = 10000; momo.PointsRedeemed = 10;
 db.Add(new tblOrderPromotion { IdOrder = 5, IdPromotion = 1, IdBranchSnapshot = 1, DiscountAmount = 20000, ConfirmedAtUtc = now, RowVersion = [1] });
@@ -178,7 +183,7 @@ AddOrder(9, 2);
 AddOrder(10).IsPristineDraft = true;
 var ambiguous = AddOrder(11); ambiguous.PaymentMethod = "MoMo"; ambiguous.TotalCost = null;
 db.Add(Receipt(5, 11, MomoPaymentState.Succeeded, 125)); db.Add(Receipt(6, 11, MomoPaymentState.Succeeded, 126));
-AddOrder(12, date: now.AddDays(-1));
+AddOrder(12, booking: 5, date: now.AddDays(-1));
 await db.SaveChangesAsync(); db.ChangeTracker.Clear();
 var svc = new RestaurantStatisticsService(db);
 var branch1 = db.tblBranch.Where(b => b.IdBranch == 1);

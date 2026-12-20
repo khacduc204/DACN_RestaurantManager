@@ -29,6 +29,8 @@ namespace KD_Restaurant.Areas.Admin.Controllers
 
         public async Task<IActionResult> Index()
         {
+            var access=HttpContext.RequestServices.GetRequiredService<AccessControl>();
+            if(!await access.RouteAsync(User,"Role","Index"))return Forbid();
             var roles = await _context.tblRole
                 .AsNoTracking()
                 .Where(r => !HiddenRoles.Contains(r.RoleName))
@@ -40,10 +42,14 @@ namespace KD_Restaurant.Areas.Admin.Controllers
                 .Where(rp => roleIds.Contains(rp.IdRole))
                 .ToListAsync();
 
+            var adminAccounts = await AdminAccountsAsync(access);
             var viewModel = new RolePermissionManagementViewModel
             {
                 SuccessMessage = TempData["Success"] as string,
                 ErrorMessage = TempData["Error"] as string,
+                HasSuperAdminAccounts = adminAccounts.Super > 0,
+                SuperAdminAccountCount = adminAccounts.Super,
+                OrdinaryAdminAccountCount = adminAccounts.Ordinary,
                 Roles = roles.Select(role => new RolePermissionCardViewModel
                 {
                     RoleId = role.IdRole,
@@ -58,6 +64,8 @@ namespace KD_Restaurant.Areas.Admin.Controllers
 
         public async Task<IActionResult> Edit(int id)
         {
+            var access=HttpContext.RequestServices.GetRequiredService<AccessControl>();
+            if(!await access.RouteAsync(User,"Role","Edit"))return Forbid();
             var role = await _context.tblRole
                 .AsNoTracking()
                 .FirstOrDefaultAsync(r => r.IdRole == id && !HiddenRoles.Contains(r.RoleName));
@@ -71,13 +79,19 @@ namespace KD_Restaurant.Areas.Admin.Controllers
                 .Select(rp => rp.PermissionKey)
                 .ToListAsync();
 
+            var actor = await access.CurrentAsync(User);
+            var adminAccounts = await AdminAccountsAsync(access);
             var model = new RolePermissionFormModel
             {
                 RoleId = role.IdRole,
                 RoleName = role.RoleName,
                 Description = role.Description,
                 GrantedPermissions = granted,
-                IsLockedName = LockedRoleNames.Contains(role.RoleName)
+                IsLockedName = LockedRoleNames.Contains(role.RoleName),
+                IsReadOnly = actor!=null && actor.IdRole==role.IdRole && !access.IsSuperAdmin(actor),
+                HasSuperAdminAccounts = role.RoleName==RoleNames.Admin && adminAccounts.Super > 0,
+                SuperAdminAccountCount = adminAccounts.Super,
+                OrdinaryAdminAccountCount = adminAccounts.Ordinary
             };
 
             return View(model);
@@ -87,15 +101,20 @@ namespace KD_Restaurant.Areas.Admin.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(RolePermissionFormModel model)
         {
+            var access=HttpContext.RequestServices.GetRequiredService<AccessControl>();
+            if(!await access.RouteAsync(User,"Role","Edit"))return Forbid();
             var role = await _context.tblRole.FirstOrDefaultAsync(r => r.IdRole == model.RoleId && !HiddenRoles.Contains(r.RoleName));
             if (role == null)
             {
                 return NotFound();
             }
 
-            if (int.TryParse(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value, out var callerId) &&
-                await _context.tblUser.AnyAsync(u => u.IdUser == callerId && u.IdRole == role.IdRole)) return Forbid();
+            var actor=await access.CurrentAsync(User);
+            if(actor==null || actor.IdRole==role.IdRole && !access.IsSuperAdmin(actor))return Forbid();
             if ((model.GrantedPermissions ?? new List<string>()).Any(k => !PermissionKeys.All.Contains(k))) return BadRequest();
+            var previous=await _context.tblRolePermission.AsNoTracking().Where(p=>p.IdRole==role.IdRole&&p.IsAllowed).Select(p=>p.PermissionKey).ToListAsync();
+            foreach(var key in (model.GrantedPermissions ?? []).Except(previous))
+                if(!PermissionCatalog.ConfigurableForRole(role.RoleName,key) || !await access.AllowedAsync(User,key))return Forbid();
             model.IsLockedName = LockedRoleNames.Contains(role.RoleName);
 
             if (model.IsLockedName && !string.Equals(model.RoleName, role.RoleName, System.StringComparison.Ordinal))
@@ -134,6 +153,9 @@ namespace KD_Restaurant.Areas.Admin.Controllers
 
             foreach (var key in PermissionKeys.All)
             {
+                // Preserve stored grants excluded by the role's security ceiling;
+                // disabled UI fields must never silently rewrite existing data.
+                if(!PermissionCatalog.ConfigurableForRole(role.RoleName,key))continue;
                 var entry = existingPermissions.FirstOrDefault(p => p.PermissionKey == key);
                 if (entry == null)
                 {
@@ -158,6 +180,13 @@ namespace KD_Restaurant.Areas.Admin.Controllers
                 await sessions.RevokeUserAsync(userId);
             TempData["Success"] = "Đã cập nhật quyền truy cập cho vai trò.";
             return RedirectToAction(nameof(Index));
+        }
+        private async Task<(int Super, int Ordinary)> AdminAccountsAsync(AccessControl access)
+        {
+            var accounts=await _context.tblUser.AsNoTracking().Where(u=>u.IsActive&&u.Role!=null&&u.Role.RoleName==RoleNames.Admin)
+                .Select(u=>new tblUser{IdUser=u.IdUser,IsActive=u.IsActive,Role=new tblRole{RoleName=RoleNames.Admin}}).ToListAsync();
+            var super=accounts.Count(access.IsSuperAdmin);
+            return (super, accounts.Count-super);
         }
     }
 }

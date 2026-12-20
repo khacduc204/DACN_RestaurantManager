@@ -8,6 +8,9 @@ namespace KD_Restaurant.ViewModels
         public List<RolePermissionCardViewModel> Roles { get; set; } = new();
         public string? SuccessMessage { get; set; }
         public string? ErrorMessage { get; set; }
+        public bool HasSuperAdminAccounts { get; set; }
+        public int SuperAdminAccountCount { get; set; }
+        public int OrdinaryAdminAccountCount { get; set; }
     }
 
     public class RolePermissionCardViewModel
@@ -31,5 +34,9 @@ namespace KD_Restaurant.ViewModels
 
         public List<string> GrantedPermissions { get; set; } = new();
         public bool IsLockedName { get; set; }
+        public bool IsReadOnly { get; set; }
+        public bool HasSuperAdminAccounts { get; set; }
+        public int SuperAdminAccountCount { get; set; }
+        public int OrdinaryAdminAccountCount { get; set; }
     }
 }

@@ -56,10 +56,17 @@ var promo = model.FindEntityType(typeof(tblPromotion))!;
 var applied = model.FindEntityType(typeof(tblOrderPromotion))!;
 var branch = model.FindEntityType(typeof(tblPromotionBranch))!;
 var momo = model.FindEntityType(typeof(tblMomoPayment))!;
-Check(promo.GetCheckConstraints().Count() == 8 && applied.GetCheckConstraints().Count() == 8, "14 deployed CHECKs plus customer and total quota CHECKs");
+Check(promo.GetCheckConstraints().Count() == 10 && applied.GetCheckConstraints().Count() == 10, "promotion CHECKs include quota, product scope and order type scope");
 foreach (var check in promo.GetCheckConstraints().Concat(applied.GetCheckConstraints()))
 {
     // Literal CHECK bodies are preserved from the reviewed migration; ignore doubled quotes in the SQL batch string.
+    if (check.Name!.EndsWith("_ProductScope", StringComparison.Ordinal) || check.Name.EndsWith("_OrderTypeScope", StringComparison.Ordinal))
+    {
+        var scopeDdl = File.ReadAllText(check.Name.EndsWith("_ProductScope", StringComparison.Ordinal)
+            ? "docs/sql/KD_Restaurant_Combo_Additive.sql" : "docs/sql/KD_Restaurant_DeliveryFoundation.sql");
+        Check(Regex.Replace(scopeDdl, @"\s", "").Contains("CONSTRAINT" + check.Name + "CHECK(" + Regex.Replace(check.Sql!, @"\s", "") + ")"), "additive CHECK body " + check.Name);
+        continue;
+    }
     var checkDdl = check.Name is "CK_tblPromotion_MaxUsesPerCustomer" or "CK_tblPromotion_MaxTotalUses"
         ? File.ReadAllText("docs/sql/KD_Restaurant_PromotionFullQuota_FinalReview.sql") : ddl;
     Check(checkDdl.Contains("CONSTRAINT [" + check.Name + "] CHECK (" + check.Sql!.Replace("'", "''") + ")"), "CHECK body " + check.Name);
@@ -97,8 +104,19 @@ Check(db.tblOrder.AsNoTracking().Where(o => o.IdOrder == 1).ToQueryString().Cont
 Check(db.tblOrder.FromSqlRaw("SELECT * FROM [tblOrder]").AsNoTracking().ToQueryString().Contains("tblOrderPromotion"), "raw Order readers also include the snapshot");
 var snapshotModel = db.GetService<IMigrationsAssembly>().ModelSnapshot!.Model;
 var initializedSnapshot = db.GetService<IModelRuntimeInitializer>().Initialize(snapshotModel, designTime: true);
-var plannedDifferences = db.GetService<IMigrationsModelDiffer>().GetDifferences(initializedSnapshot.GetRelationalModel(), model.GetRelationalModel());
-Check(plannedDifferences.Count == 0, "new promotion migration snapshot matches current source; production history is not inferred");
+// Combo/Delivery and payment tables were deployed additively without rewriting migration history.
+// Preserve the original promotion snapshot contract, rather than demanding zero whole-model drift.
+foreach (var entityType in new[] { typeof(tblPromotion), typeof(tblOrderPromotion), typeof(tblPromotionBranch), typeof(tblMomoPayment) })
+{
+    var historical = initializedSnapshot.FindEntityType(entityType.FullName!)!;
+    var current = model.FindEntityType(entityType)!;
+    Check(historical != null && historical.GetTableName() == current.GetTableName(), "historical promotion table retained: " + entityType.Name);
+    foreach (var property in historical!.GetProperties())
+    {
+        var mapped = current.FindProperty(property.Name);
+        Check(mapped != null && mapped.GetColumnType() == property.GetColumnType() && mapped.IsNullable == property.IsNullable, "historical promotion column retained: " + property.Name);
+    }
+}
 var usageModel = model.FindEntityType(typeof(tblPromotionUsage))!;
 Check(usageModel.FindPrimaryKey()!.Properties.Select(p => p.Name).SequenceEqual(new[] { "IdOrder", "IdPromotion" }), "usage unique Order/Promotion pair");
 Check(usageModel.GetForeignKeys().Count() == 3 && usageModel.GetForeignKeys().All(f => f.DeleteBehavior == DeleteBehavior.Restrict), "usage restrictive FKs");
@@ -123,8 +141,8 @@ Reject(() => PromotionMoney.Discount(1000, PromotionDiscountType.Percentage, 10m
 Check(OrderMoney.Payable(100, 100, 50) == 0, "payable nonnegative");
 
 var now = DateTime.UtcNow;
-var order = new tblOrder { IdOrder = 1, TotalAmount = 500000, OriginalAmount = 500000, PointsRedeemed = 20, RedeemAmount = 20000,
-    Booking = new tblBooking { IdBranch = 1, isActive = true, IdStatus = 2, Branch = new tblBranch { IdBranch = 1, IsActive = true } } };
+var order = new tblOrder { IdOrder = 1, IdBooking = 1, TotalAmount = 500000, OriginalAmount = 500000, PointsRedeemed = 20, RedeemAmount = 20000,
+    Booking = new tblBooking { IdBooking = 1, IdBranch = 1, isActive = true, IdStatus = 2, Branch = new tblBranch { IdBranch = 1, IsActive = true } } };
 var lines = new[] { new tblOrder_detail { Quantity = 1, PriceSale = 500000, OriginalPrice = 500000, Amount = 500000 } };
 Check(order.PayableAmount == 480000, "legacy Order with no promotion unchanged");
 order.Promotion = new tblOrderPromotion { IdOrder = 1, IdPromotion = 1, IdBranchSnapshot = 1, PromotionCodeSnapshot = "PROMO10", PromotionNameSnapshot = "Ten percent",

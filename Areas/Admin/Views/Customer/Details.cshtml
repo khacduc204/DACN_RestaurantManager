@@ -175,12 +175,12 @@
                                     <tr>
                                         <td>@history.CreatedDate.ToString("dd/MM/yyyy HH:mm")</td>
                                         <td>
-                                            <span class="badge @(history.ChangeType.Equals("Earn", StringComparison.OrdinalIgnoreCase) ? "bg-success" : "bg-warning text-dark")">
-                                                @(history.ChangeType.Equals("Earn", StringComparison.OrdinalIgnoreCase) ? "Tích điểm" : "Dùng điểm")
+                                            <span class="badge @((history.ChangeType.Equals("Earn", StringComparison.OrdinalIgnoreCase) || history.ChangeType == "Restore") ? "bg-success" : "bg-warning text-dark")">
+                                                @(history.ChangeType == "Restore" ? "Hoàn điểm" : history.ChangeType == "Reverse" ? "Thu hồi điểm thưởng" : (history.ChangeType.Equals("Earn", StringComparison.OrdinalIgnoreCase) || history.ChangeType == "Restore") ? "Tích điểm" : "Dùng điểm")
                                             </span>
                                         </td>
                                         <td class="fw-semibold">
-                                            @(history.ChangeType.Equals("Earn", StringComparison.OrdinalIgnoreCase) ? "+" : "-")@history.Points.ToString("N0")
+                                            @((history.ChangeType.Equals("Earn", StringComparison.OrdinalIgnoreCase) || history.ChangeType == "Restore") ? "+" : "-")@history.Points.ToString("N0")
                                         </td>
                                         <td>@(history.ReferenceId.HasValue ? $"Đơn #{history.ReferenceId}" : "--")</td>
                                     </tr>

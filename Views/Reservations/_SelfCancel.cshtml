@@ -3,6 +3,11 @@
     <p><strong>@L["Ui.Confirmation"]</strong> @Model.ConfirmationLabel</p>
     <p><strong>@L["Ui.Payment2"]</strong> @Model.PaymentLabel</p>
     <p><strong>@L["Ui.Refund"]</strong> @Model.RefundLabel</p>
+    <div class="d-flex flex-wrap align-items-center gap-2">
+    @if (Model.CanEdit)
+    {
+        <a class="btn btn-outline-primary" asp-controller="Reservations" asp-action="Edit" asp-route-id="@Model.Id">@L["Reservation.Edit"]</a>
+    }
     @if(Model.CanSelfCancel)
     {
         <form asp-controller="Reservations" asp-action="Cancel" method="post" onsubmit="return confirm('Bạn có chắc chắn muốn hủy đặt bàn này không? Nếu đã thanh toán online, hệ thống sẽ ghi nhận yêu cầu hoàn tiền theo quy trình của nhà hàng.');">
@@ -12,4 +17,5 @@
         </form>
     }
     else if(!string.IsNullOrEmpty(Model.SelfCancelMessage)){<p class="small text-muted">@L.Message(Model.SelfCancelMessage)</p>}
+    </div>
 </div>

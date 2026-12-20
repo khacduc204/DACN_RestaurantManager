@@ -1,0 +1,6 @@
+@model KD_Restaurant.Services.MenuRating
+<span class="d-inline-flex align-items-center gap-1 flex-wrap small">
+    <i class="bi bi-star-fill text-warning" aria-hidden="true"></i>
+    <strong>@Model.Display</strong>
+    <span class="text-muted">· @(Model.Count == 0 ? L["Ui.NoReviewsYet"] : Model.Count == 1 ? L["Dish.One"] : L.Get("Menu.Reviews", Model.Count))</span>
+</span>

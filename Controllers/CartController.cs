@@ -229,7 +229,7 @@ namespace KD_Restaurant.Controllers
                 }
                 OrderMoney.CartTotal(cart);
                 HttpContext.Session.SetObjectAsJson("Cart", cart);
-                return Json(new { success = true, message = "Đã thêm vào giỏ hàng" });
+                return Json(new { success = true, cartCount = cart.Sum(i => (long)i.Quantity), message = "Đã thêm vào giỏ hàng" });
             }
             catch (OrderValueException ex) { return BadRequest(new { success = false, message = ex.Message }); }
         }
@@ -491,6 +491,7 @@ namespace KD_Restaurant.Controllers
             catch (OrderValueException ex) { TempData["BookingError"] = ex.Message; return RedirectToAction(nameof(Index)); }
             if (NumberGuests is < 1 or > 100 || string.IsNullOrWhiteSpace(FullName) || string.IsNullOrWhiteSpace(PhoneNumber))
                 return BadRequest("Nhập tên, số điện thoại và số khách từ 1 đến 100.");
+            if (Note?.Length > 255) return BadRequest("Ghi chú tối đa 255 ký tự.");
 
             try{await new ComboCatalog(_context).ValidateCartAsync(cart,IdBranch);HttpContext.Session.SetInt32("CartOrderType",(int)OrderType.DineIn);}
             catch(OrderValueException ex){if(draft!=null)throw;TempData["BookingError"]=ex.Message;return RedirectToAction(nameof(Index));}

@@ -3402,4 +3402,90 @@
   <data name="Locator.NoCoordinates" xml:space="preserve">
     <value>Chưa có tọa độ hợp lệ cho các chi nhánh. Bạn vẫn có thể gọi điện, đặt bàn hoặc mở Google Maps theo địa chỉ.</value>
   </data>
+  <data name="Dish.One" xml:space="preserve"><value>1 đánh giá</value></data>
+  <data name="Dish.All" xml:space="preserve"><value>Tất cả</value></data>
+  <data name="Dish.Review" xml:space="preserve"><value>Viết đánh giá của bạn</value></data>
+  <data name="Dish.Name" xml:space="preserve"><value>Họ và tên</value></data>
+  <data name="Dish.Phone" xml:space="preserve"><value>Số điện thoại</value></data>
+  <data name="Dish.Comment" xml:space="preserve"><value>Nhận xét của bạn</value></data>
+  <data name="Dish.Hint" xml:space="preserve"><value>Chia sẻ cảm nhận về hương vị và cách trình bày món ăn…</value></data>
+  <data name="Dish.Rating" xml:space="preserve"><value>Đánh giá món ăn</value></data>
+  <data name="Dish.Level1" xml:space="preserve"><value>Rất không hài lòng</value></data>
+  <data name="Dish.Level2" xml:space="preserve"><value>Không hài lòng</value></data>
+  <data name="Dish.Level3" xml:space="preserve"><value>Bình thường</value></data>
+  <data name="Dish.Level4" xml:space="preserve"><value>Hài lòng</value></data>
+  <data name="Dish.Level5" xml:space="preserve"><value>Tuyệt vời</value></data>
+  <data name="Dish.InvalidName" xml:space="preserve"><value>Vui lòng nhập họ tên có chữ cái, tối đa 150 ký tự.</value></data>
+  <data name="Dish.InvalidPhone" xml:space="preserve"><value>Vui lòng nhập đúng 10 chữ số điện thoại.</value></data>
+  <data name="Dish.InvalidDetail" xml:space="preserve"><value>Vui lòng nhập nhận xét từ 1 đến 500 ký tự.</value></data>
+  <data name="Dish.InvalidRating" xml:space="preserve"><value>Vui lòng chọn từ 1 đến 5 sao.</value></data>
+  <data name="Dish.Unavailable" xml:space="preserve"><value>Món ăn hiện không nhận đánh giá.</value></data>
+  <data name="Dish.Sent" xml:space="preserve"><value>Đã gửi đánh giá. Nhận xét sẽ hiển thị sau khi được quản trị viên duyệt.</value></data>
+  <data name="Dish.Error" xml:space="preserve"><value>Chưa gửi được đánh giá. Vui lòng thử lại.</value></data>
+  <data name="Dish.Sending" xml:space="preserve"><value>Đang gửi…</value></data>
+  <data name="Dish.Less" xml:space="preserve"><value>Giảm số lượng</value></data>
+  <data name="Dish.More" xml:space="preserve"><value>Tăng số lượng</value></data>
+  <data name="Dish.Prev" xml:space="preserve"><value>Trang trước</value></data>
+  <data name="Dish.Next" xml:space="preserve"><value>Trang sau</value></data>
+  <data name="Dish.Empty" xml:space="preserve"><value>Chưa có nhận xét ở mức sao này.</value></data>
+  <data name="Dish.Guest" xml:space="preserve"><value>Ẩn danh</value></data>
+  <data name="Dish.Available" xml:space="preserve"><value>Đang phục vụ</value></data>
+  <data name="Dish.About" xml:space="preserve"><value>Thông tin món ăn</value></data>
+  <data name="Dish.First" xml:space="preserve"><value>Hãy là người đầu tiên chia sẻ cảm nhận về món ăn này.</value></data>
+  <data name="Dish.Stars" xml:space="preserve"><value>{0} sao</value></data>
+  <data name="Dish.Single" xml:space="preserve"><value>1 sao</value></data>
+  <data name="Dish.Default" xml:space="preserve"><value>Điểm mặc định khi chưa có đánh giá</value></data>
+  <data name="Dish.LoadingCart" xml:space="preserve"><value>Đang thêm…</value></data>
+  <data name="Shop.Search" xml:space="preserve"><value>Tìm món ăn hoặc Combo</value></data>
+  <data name="Shop.Find" xml:space="preserve"><value>Tìm kiếm</value></data>
+  <data name="Shop.Sort" xml:space="preserve"><value>Sắp xếp</value></data>
+  <data name="Shop.Default" xml:space="preserve"><value>Mặc định</value></data>
+  <data name="Shop.Name" xml:space="preserve"><value>Tên A – Z</value></data>
+  <data name="Shop.Low" xml:space="preserve"><value>Giá thấp đến cao</value></data>
+  <data name="Shop.High" xml:space="preserve"><value>Giá cao đến thấp</value></data>
+  <data name="Shop.Rating" xml:space="preserve"><value>Đánh giá cao nhất</value></data>
+  <data name="Shop.Count" xml:space="preserve"><value>{0} kết quả</value></data>
+  <data name="Shop.Single" xml:space="preserve"><value>1 kết quả</value></data>
+  <data name="Shop.NoItems" xml:space="preserve"><value>Không tìm thấy món phù hợp</value></data>
+  <data name="Shop.Reset" xml:space="preserve"><value>Xem tất cả món</value></data>
+  <data name="Shop.Menu" xml:space="preserve"><value>Thực đơn</value></data>
+  <data name="Shop.Cart" xml:space="preserve"><value>Giỏ hàng của bạn</value></data>
+  <data name="Shop.Empty" xml:space="preserve"><value>Giỏ hàng của bạn đang trống</value></data>
+  <data name="Shop.Explore" xml:space="preserve"><value>Khám phá thực đơn</value></data>
+  <data name="Shop.EmptyHint" xml:space="preserve"><value>Chọn món lẻ hoặc Combo yêu thích để bắt đầu.</value></data>
+  <data name="Shop.Summary" xml:space="preserve"><value>Tóm tắt đơn hàng</value></data>
+  <data name="Shop.Units" xml:space="preserve"><value>Tổng số lượng</value></data>
+  <data name="Shop.Saving" xml:space="preserve"><value>Đang cập nhật giỏ hàng…</value></data>
+  <data name="Shop.Updated" xml:space="preserve"><value>Đã cập nhật giỏ hàng.</value></data>
+  <data name="Shop.Failed" xml:space="preserve"><value>Chưa thể xác nhận thay đổi. Hãy tải lại giỏ hàng để kiểm tra.</value></data>
+  <data name="Shop.Clear" xml:space="preserve"><value>Xóa tất cả món trong giỏ hàng?</value></data>
+  <data name="Shop.Reserve" xml:space="preserve"><value>Đặt bàn không kèm món</value></data>
+  <data name="Shop.Delivery" xml:space="preserve"><value>Giao tận nơi</value></data>
+  <data name="Shop.Dine" xml:space="preserve"><value>Đặt bàn tại nhà hàng</value></data>
+  <data name="Shop.Reload" xml:space="preserve"><value>Tải lại giỏ hàng</value></data>
+  <data name="Shop.Short" xml:space="preserve"><value>Món ăn Hàn Quốc và Combo để cùng thưởng thức.</value></data>
+  <data name="Shop.Selected" xml:space="preserve"><value>Món đã chọn</value></data>
+  <data name="Shop.ViewCart" xml:space="preserve"><value>Xem giỏ hàng</value></data>
+  <data name="Shop.Quantity" xml:space="preserve"><value>Vui lòng nhập số lượng nguyên từ 1 trở lên.</value></data>
+  <data name="Cart.OpenDelivery" xml:space="preserve"><value>Mở trang giao hàng</value></data>
+  <data name="Cart.DeliveryHint" xml:space="preserve"><value>Phí giao, ưu đãi và tổng thanh toán được xác nhận sau khi kiểm tra thông tin giao hàng.</value></data>
+  <data name="Reservation.Edit" xml:space="preserve"><value>Chỉnh sửa</value></data>
+  <data name="Reservation.EditTitle" xml:space="preserve"><value>Chỉnh sửa đặt bàn</value></data>
+  <data name="Reservation.EditNote" xml:space="preserve"><value>Ghi chú</value></data>
+  <data name="Reservation.EditGuests" xml:space="preserve"><value>Số khách</value></data>
+  <data name="Reservation.EditSlot" xml:space="preserve"><value>Giờ đến</value></data>
+  <data name="Reservation.EditDate" xml:space="preserve"><value>Ngày đến</value></data>
+  <data name="Reservation.EditSave" xml:space="preserve"><value>Lưu thay đổi</value></data>
+  <data name="Reservation.EditBack" xml:space="preserve"><value>Quay lại</value></data>
+  <data name="Reservation.EditSaved" xml:space="preserve"><value>Đã cập nhật thông tin đặt bàn.</value></data>
+  <data name="Reservation.EditLocked" xml:space="preserve"><value>Không thể sửa đặt bàn này. Chỉ sửa được lịch sắp tới đang chờ xác nhận, chưa xếp bàn và chưa phát sinh thanh toán, ưu đãi hoặc điểm.</value></data>
+  <data name="Reservation.EditStale" xml:space="preserve"><value>Thông tin vừa thay đổi. Vui lòng kiểm tra lại trước khi sửa.</value></data>
+  <data name="Reservation.EditInvalid" xml:space="preserve"><value>Chọn ngày hợp lệ, nhập 1–100 khách và ghi chú tối đa 255 ký tự.</value></data>
+  <data name="Reservation.EditTime" xml:space="preserve"><value>Chọn giờ sắp tới từ 09:00 đến 23:00, cách nhau 30 phút.</value></data>
+  <data name="Reservation.EditUnavailable" xml:space="preserve"><value>Không còn bàn phù hợp cho số khách tại giờ này. Vui lòng chọn giờ khác.</value></data>
+  <data name="StaffEdit.Locked" xml:space="preserve"><value>Không thể sửa do trạng thái đặt bàn, giao dịch, hoàn tiền, ưu đãi hoặc điểm liên quan.</value></data>
+  <data name="StaffEdit.Fixed" xml:space="preserve"><value>Khách đang được phục vụ. Chỉ được sửa số khách và ghi chú.</value></data>
+  <data name="StaffEdit.Table" xml:space="preserve"><value>Bàn đang gán không đáp ứng hoặc trùng lịch. Vui lòng kiểm tra Phân / đổi bàn trước khi sửa.</value></data>
+  <data name="StaffEdit.Email" xml:space="preserve"><value>Email xác nhận đã được tạo với thông tin cũ. Hãy thông báo trực tiếp cho khách nếu thay đổi lịch hoặc số khách.</value></data>
+  <data name="StaffEdit.SavedEmail" xml:space="preserve"><value>Đã lưu. Email xác nhận giữ thông tin cũ. Vui lòng thông báo thay đổi cho khách.</value></data>
 </root>

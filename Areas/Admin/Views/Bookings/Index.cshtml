@@ -21,8 +21,13 @@ else { <div class="table-responsive"><table class="table align-middle"><thead><t
 else if (booking.Orders.Count==0) { <span>Chưa đặt món</span> } else { <div>@booking.Orders.Count Order riêng</div><small>@(booking.Orders.All(o=>o.Readiness is OrderReadiness.Paid or OrderReadiness.Voided) ? "Đã xử lý nghĩa vụ Order" : "Còn đơn / giao dịch cần xử lý")</small> }
 </td><td><span class="booking-status">@booking.StatusName</span>@if(booking.IsOverdue) { <div class="booking-status booking-overdue mt-2">Quá hạn / chờ xử lý</div> }</td><td><div class="booking-actions">
 <a class="btn btn-outline-primary btn-sm" asp-action="Details" asp-route-id="@booking.Id">Chi tiết</a>
+@if (ViewData["EditableBookings"] is HashSet<int> editable && editable.Contains(booking.Id))
+{
+    <a class="btn btn-outline-primary btn-sm" asp-action="Edit" asp-route-id="@booking.Id" security-action="Edit">@StaffEditText.Get(Context, "Reservation.Edit")</a>
+}
 @if(booking.StatusId==1 && booking.StatusKey!="unknown") { <button class="btn btn-outline-secondary btn-sm" security-action="AssignTable" data-action="assign-table" data-booking-id="@booking.Id" data-branch-id="@booking.BranchId" data-date="@booking.BookingDate.ToString("yyyy-MM-dd")" data-time-slot="@booking.TimeSlot" data-min-seats="@booking.Guests">Phân / đổi bàn</button>
 @if(booking.TableId.HasValue) { <button class="btn btn-outline-success btn-sm" security-action="CheckIn" data-action="check-in" data-booking-id="@booking.Id" data-order-id="@booking.OrderId" data-table-id="@booking.TableId">Check-in</button> } }
+@if(booking.CanReviewNoShow) { <a class="btn btn-outline-danger btn-sm" asp-action="Details" asp-route-id="@booking.Id" asp-fragment="booking-cancellation">Xử lý No-show</a> }
 @if(booking.CanCancel) { <button class="btn btn-outline-danger btn-sm" security-action="Cancel" data-action="cancel-booking" data-booking-id="@booking.Id" data-customer="@booking.CustomerName">Hủy</button> }
 </div></td></tr> }
 </tbody></table></div> }

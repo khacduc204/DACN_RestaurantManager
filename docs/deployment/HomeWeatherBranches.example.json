@@ -1,0 +1,15 @@
+{
+  "HomeWeather": {
+    "DefaultBranchId": 1,
+    "Branches": {
+      "1": {
+        "Latitude": 18.6590534,
+        "Longitude": 105.69574
+      },
+      "2": {
+        "Latitude": 18.680220191914213,
+        "Longitude": 105.70465293842659
+      }
+    }
+  }
+}

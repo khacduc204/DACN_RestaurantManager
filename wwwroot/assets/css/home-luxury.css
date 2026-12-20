@@ -77,19 +77,19 @@
 @media(max-width:767px){.kd-hero .carousel-item{height:640px;min-height:550px;max-height:850px}.kd-hero-content{padding-bottom:65px}.kd-hero :is(h1,h2){font-size:clamp(39px,8vw,57px);max-width:95%}.kd-hero-description{font-size:12px;max-width:95%}.kd-hero .kd-eyebrow{font-size:8px;letter-spacing:.15em}.kd-hero .kd-actions{gap:10px}.kd-button{padding:13px 16px;font-size:10px;min-height:44px}.kd-hero-delivery{padding-left:0;flex-basis:100%}.kd-hero-bottom{bottom:23px;font-size:8px;gap:12px}.kd-hero-bottom>span{max-width:145px;line-height:1.9}.kd-hero-bottom>a{display:none}.kd-slider-controls{margin-left:auto}.kd-services{grid-template-columns:1fr}.kd-services>a,.kd-services>a:first-child,.kd-services>a:last-child{padding:23px 0;border-right:0;border-bottom:1px solid var(--kd-sand)}.kd-services>a:last-child{border-bottom:0}.kd-service-index{right:25px}.kd-services h2{font-size:20px}.kd-services p{font-size:11px}.kd-section-heading{display:block;margin-bottom:28px}.kd-section-heading>div+div,.kd-section-heading>a,.kd-section-heading>p{margin-top:20px}.kd-home .kd-section{padding-block:60px}.kd-eyebrow{font-size:9px;margin-bottom:17px}.kd-product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 13px}.kd-product-content{padding:16px}.kd-product-content h3{font-size:20px}.kd-product-description{font-size:10px}.kd-image-tag{font-size:8px;left:10px;bottom:10px;padding:3px 7px}.kd-price{font-size:16px}.kd-add-product{width:33px;height:33px;flex-shrink:0}.kd-editorial{grid-template-columns:1fr;gap:35px}.kd-experience{padding:55px 0}.kd-editorial-image{aspect-ratio:5/4}.kd-editorial-image>span{bottom:25px;left:25px}.kd-offer-grid{grid-template-columns:1fr}.kd-ai-feature{grid-template-columns:1fr;padding:35px 25px;gap:30px}.kd-ai-note{border-left:0;border-top:1px solid #c6a15b55;padding:25px 0 0;display:none}.kd-branch-grid{grid-template-columns:1fr}.kd-branch-card{padding:26px}.kd-home-notice{left:16px;transform:none;max-width:calc(100% - 85px);bottom:18px}}
 @media(max-width:390px){.kd-product-grid{grid-template-columns:1fr}.kd-hero .carousel-item{height:660px}.kd-hero :is(h1,h2){font-size:41px}}
 @media(prefers-reduced-motion:reduce){.kd-product-image img,.kd-button{transition:none}.kd-product-card:hover .kd-product-image img{transform:none}}
-/* Full-bleed decorative cover + intact managed image: no text-position metadata is assumed. */
+/* Hero-only image/typography policy. Unknown promotional artwork remains intact. */
 .kd-hero{width:100%;overflow:hidden;isolation:isolate}
-.kd-hero .carousel-item{height:auto;min-height:80vh;min-height:80svh;max-height:none;position:relative}
-.kd-banner-media{position:absolute;inset:0;background:#1e1b16;min-height:0}
-.kd-hero-backdrop{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;filter:blur(12px);transform:scale(1.025);opacity:.65}
-.kd-hero .kd-hero-image{position:absolute;inset:5% 0 5% auto;display:block;width:61%;height:90%;object-fit:contain;object-position:center;aspect-ratio:auto;z-index:1}
+.kd-hero .carousel-item{height:auto;min-height:0;max-height:none;position:relative;background:var(--kd-charcoal)}
+.kd-hero .kd-banner-media{position:relative;inset:auto;background:var(--kd-charcoal);min-height:0}
+
+.kd-hero .kd-hero-image{position:relative;inset:auto;display:block;width:100%;height:auto;max-height:68svh;object-fit:contain;object-position:center;aspect-ratio:auto;z-index:1}
 .kd-hero .kd-hero-image[hidden]{display:none}
-.kd-hero-shade{position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(90deg,rgba(20,19,17,.96),rgba(20,19,17,.8) 29%,rgba(20,19,17,.15) 42%,transparent 60%)}
-.kd-hero .kd-hero-content{position:relative;inset:auto;z-index:3;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-height:80vh;min-height:80svh;width:100%;max-width:none;padding:65px 64% 100px max(48px,calc((100% - 1360px)/2));pointer-events:none}
+.kd-hero .kd-hero-shade{position:absolute;inset:0;z-index:2;pointer-events:none;display:none;background:linear-gradient(90deg,rgba(20,19,17,.92) 0%,rgba(20,19,17,.67) 32%,rgba(20,19,17,.18) 66%,transparent 100%)}
+.kd-hero .kd-hero-content{position:relative;inset:auto;z-index:3;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-height:0;width:100%;max-width:none;padding:40px max(40px,calc((100% - 1360px)/2)) 90px;pointer-events:none}
 .kd-hero .kd-hero-content a{pointer-events:auto}
 .kd-hero .kd-eyebrow{font-size:9px;letter-spacing:.15em;line-height:1.8;margin-bottom:20px}
-.kd-hero :is(h1,h2){font-size:clamp(64px,4.6vw,88px);font-weight:600;max-width:100%;line-height:1.02;display:block;overflow:visible;margin-bottom:22px;text-wrap:balance;overflow-wrap:break-word}
-.kd-hero .kd-hero-description{font-size:13px;display:block;overflow:visible;max-width:100%;line-height:1.85;margin-bottom:26px}
+.kd-hero :is(h1,h2){font-family:var(--kd-display);font-size:clamp(44px,4.4vw,78px);font-weight:600;max-width:min(16ch,100%);line-height:1.13;letter-spacing:-.018em;display:block;overflow:visible;margin-bottom:22px;text-wrap:balance;word-break:normal;overflow-wrap:normal;hyphens:none}
+.kd-hero .kd-hero-description{font-family:var(--kd-body);font-size:clamp(13px,1.05vw,16px);display:block;overflow:visible;max-width:min(56ch,100%);line-height:1.85;margin-bottom:26px;text-wrap:pretty;word-break:normal}
 .kd-hero .kd-actions{gap:12px}.kd-hero .kd-hero-delivery{padding-left:0}
 .kd-banner-controls{position:absolute;bottom:22px;left:0;right:0;z-index:4;display:flex;align-items:center;justify-content:flex-end;gap:12px;padding-bottom:0;pointer-events:none}
 .kd-banner-controls button{pointer-events:auto}
@@ -100,5 +100,38 @@
 .kd-home em{font-weight:500}
 .kd-home .kd-product-content h3{font-size:28px}.kd-home .kd-services h2{font-size:23px}
 .kd-home .kd-price-stack{display:flex;flex-direction:column;align-items:flex-start;gap:2px}.kd-home .kd-old-price{font-size:11px;color:var(--kd-muted);text-decoration:line-through}.kd-home .kd-discount-badge{position:absolute;right:14px;top:14px;padding:4px 9px;background:var(--kd-gold);color:var(--kd-charcoal);font-size:10px}
-@media(max-width:1199px){.kd-hero .kd-hero-image{inset:0 0 auto;width:100%;height:clamp(250px,38svh,390px);object-position:center top}.kd-hero .kd-hero-content{padding:clamp(280px,40svh,410px) 0 100px;width:min(800px,calc(100% - 96px));max-width:800px;justify-content:center}.kd-hero :is(h1,h2){max-width:680px;font-size:clamp(44px,6vw,64px)}.kd-hero .kd-hero-description{max-width:650px}.kd-hero-shade{background:linear-gradient(0deg,rgba(20,19,17,.96),rgba(20,19,17,.85) 45%,transparent 75%)}.kd-banner-controls{justify-content:center}}
-@media(max-width:767px){.kd-hero :is(h1,h2){font-size:clamp(36px,9vw,48px)}.kd-hero .kd-hero-content{padding:clamp(245px,35svh,340px) 0 90px;width:calc(100% - 40px)}.kd-hero .kd-hero-image{height:clamp(230px,33svh,320px)}.kd-hero .kd-actions{gap:10px}.kd-hero .kd-hero-delivery{flex-basis:auto}.kd-hero .kd-hero-description{font-size:12px}.kd-hero .kd-eyebrow{font-size:8px;margin-bottom:14px}.kd-home h2{font-size:40px}.kd-home .kd-services h2{font-size:22px}.kd-home .kd-product-content h3{font-size:25px}}
+@media(max-width:1199px){.kd-hero .kd-hero-content{padding-inline:40px}.kd-hero :is(h1,h2){font-size:clamp(42px,5.5vw,64px)}.kd-banner-controls{justify-content:center}}
+@media(max-width:767px){.kd-hero :is(h1,h2){font-size:clamp(36px,9vw,48px)}.kd-hero .kd-hero-content{padding:30px 20px 90px;width:100%}.kd-hero .kd-hero-image{height:auto;max-height:58svh}.kd-hero .kd-actions{gap:10px}.kd-hero .kd-hero-delivery{flex-basis:auto}.kd-hero .kd-hero-description{font-size:12px}.kd-hero .kd-eyebrow{font-size:8px;margin-bottom:14px}.kd-home h2{font-size:40px}.kd-home .kd-services h2{font-size:22px}.kd-home .kd-product-content h3{font-size:25px}}
+
+/* Photos are a single full-bleed layer; no duplicate/backdrop or inset frame. */
+.kd-hero .carousel-item[data-kd-image-fit=cover]{min-height:clamp(440px,62svh,720px)}
+.kd-hero [data-kd-image-fit=cover] .kd-banner-media{position:absolute;inset:0}
+.kd-hero [data-kd-image-fit=cover] .kd-hero-image{position:absolute;inset:0;height:100%;max-height:none;object-fit:cover;object-position:65% center}
+.kd-hero [data-kd-image-fit=cover] .kd-hero-shade{display:block}
+.kd-hero [data-kd-image-fit=cover] .kd-hero-content{min-height:clamp(440px,62svh,720px);padding-top:56px;padding-right:40%;padding-bottom:90px}
+@media(max-width:1199px){.kd-hero [data-kd-image-fit=cover] .kd-hero-content{padding-right:32%}}
+/* On a narrow viewport, show the entire managed image above copy in the same
+   slide, rather than cropping a poster or placing text over its offer details. */
+@media(max-width:767px){
+ .kd-hero .carousel-item[data-kd-image-fit=cover]{min-height:0}
+ .kd-hero [data-kd-image-fit=cover] .kd-banner-media{position:relative;inset:auto}
+ .kd-hero [data-kd-image-fit=cover] .kd-hero-image{position:relative;inset:auto;height:auto;max-height:58svh;object-fit:contain;object-position:center}
+ .kd-hero [data-kd-image-fit=cover] .kd-hero-shade{display:none}
+ .kd-hero [data-kd-image-fit=cover] .kd-hero-content{min-height:0;padding:30px 20px 90px}
+ .kd-hero :is(h1,h2){max-width:min(18ch,100%);line-height:1.16}
+}
+/* Desktop viewport budget uses the existing measured header (including topbar).
+   Every slide reserves the same height before image load or fit classification. */
+@media(min-width:1200px){
+ .kd-hero{--kd-hero-height:calc(100vh - var(--kd-header-height,124px))}
+ @supports(height:100svh){.kd-hero{--kd-hero-height:calc(100svh - var(--kd-header-height,124px))}}
+ .kd-hero .carousel-inner,.kd-hero .carousel-item,.kd-hero .carousel-item[data-kd-image-fit=cover]{height:var(--kd-hero-height);min-height:0;max-height:var(--kd-hero-height)}
+ .kd-hero .kd-banner-media{height:44%}
+ .kd-hero .kd-hero-image{height:100%;max-height:none;object-fit:contain}
+ .kd-hero .kd-hero-content{height:56%;min-height:0;padding-top:24px;padding-bottom:76px;justify-content:safe center;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin}
+ .kd-hero .kd-hero-content>*{flex-shrink:0}
+ .kd-hero :is(h1,h2){max-width:min(20ch,100%);font-size:clamp(42px,3.8vw,74px);text-wrap:balance}
+ .kd-hero [data-kd-image-fit=cover] .kd-banner-media{height:100%}
+ .kd-hero [data-kd-image-fit=cover] .kd-hero-content{height:100%;min-height:0;padding-top:32px;padding-bottom:90px;padding-right:40%}
+ .kd-hero .kd-banner-empty{min-height:var(--kd-hero-height);display:flex;flex-direction:column;justify-content:center}
+}

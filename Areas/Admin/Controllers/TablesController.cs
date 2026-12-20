@@ -16,7 +16,7 @@ namespace KD_Restaurant.Areas.Admin.Controllers
     [Area("Admin")]
     [Authorize]
     [PermissionAuthorize(PermissionKeys.TableManagement)]
-    public class TablesController : Controller
+    public partial class TablesController : Controller
     {
         private IQueryable<tblBranch> ScopedBranches() => KD_Restaurant.Services.BookingBranchAccess.ScopedBranches(_context,
             HttpContext.RequestServices.GetRequiredService<IConfiguration>(), User);
@@ -46,7 +46,6 @@ namespace KD_Restaurant.Areas.Admin.Controllers
                 .OrderBy(b => b.BranchName)
                 .ToListAsync();
             var types = await _context.tblTable_type
-                .Where(t => t.isActive)
                 .OrderBy(t => t.TypeName)
                 .ToListAsync();
 
@@ -63,6 +62,8 @@ namespace KD_Restaurant.Areas.Admin.Controllers
                 .Where(t=>!branchId.HasValue||t.BranchId==branchId)
                 .GroupBy(t => t.StatusId ?? -1)
                 .ToDictionary(group => group.Key, group => group.Count());
+
+            await LoadCatalogAsync(viewModel, branchScope);
 
             return View(viewModel);
         }
@@ -90,7 +91,7 @@ namespace KD_Restaurant.Areas.Admin.Controllers
             if(!status.isActive||statusId!=effective)
                 return Conflict(new{success=false,message="Trạng thái phải khớp lịch/phục vụ thực tế. Hãy dùng xếp bàn, check-in hoặc kết thúc Booking."});
             table.IdStatus = statusId;
-            table.isActive = true; // đảm bảo bàn luôn hoạt động khi thay đổi trạng thái
+            if(!table.isActive)return Conflict(new{success=false,message="Bàn đã ngừng hoạt động. Hãy bật lại bằng chỉnh sửa thông tin bàn."});
             _context.tblTables.Update(table);
 
             try
@@ -120,6 +121,7 @@ namespace KD_Restaurant.Areas.Admin.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(TableCreateRequest request)
         {
+            await using var createTransaction=await PaymentTransaction.BeginAsync(_context);
             var branchScope = ScopedBranches();
             if (!ModelState.IsValid)
             {
@@ -128,13 +130,13 @@ namespace KD_Restaurant.Areas.Admin.Controllers
             }
 
             var area = await _context.tblArea.Include(a => a.Branch)
-                .FirstOrDefaultAsync(a => a.IdArea == request.AreaId && a.isActive && branchScope.Any(b => b.IdBranch == a.IdBranch));
+                .FirstOrDefaultAsync(a => a.IdArea == request.AreaId && a.isActive && a.Branch!=null && a.Branch.IsActive && branchScope.Any(b => b.IdBranch == a.IdBranch));
             if (area == null)
             {
                 return Json(new { success = false, message = "Khu vực không hợp lệ hoặc đã bị khóa." });
             }
 
-            if (request.TypeId.HasValue && !await _context.tblTable_type.AnyAsync(t => t.IdType == request.TypeId.Value))
+            if (request.TypeId.HasValue && !await _context.tblTable_type.AnyAsync(t => t.IdType == request.TypeId.Value && t.isActive))
             {
                 return Json(new { success = false, message = "Loại bàn không tồn tại." });
             }
@@ -146,6 +148,7 @@ namespace KD_Restaurant.Areas.Admin.Controllers
 
             if(request.StatusId is not (null or 1))
                 return Conflict(new { success=false,message="Bàn mới phải trống. Trạng thái đặt trước/phục vụ được xác định qua phân bàn và check-in Booking." });
+            if(await DuplicateTableAsync(request.TableName,area.IdBranch,0))return Conflict(new{success=false,message="Tên bàn đã tồn tại trong cơ sở này."});
 
             var entity = new tblTable
             {
@@ -163,6 +166,7 @@ namespace KD_Restaurant.Areas.Admin.Controllers
             try
             {
                 await _context.SaveChangesAsync();
+                await createTransaction.CommitAsync();
             }
             catch (Exception ex)
             {
@@ -173,7 +177,7 @@ namespace KD_Restaurant.Areas.Admin.Controllers
             return Json(new
             {
                 success = true,
-                redirectUrl = Url.Action(nameof(Index))
+                message = "Đã thêm bàn.", redirectUrl = Url.Action(nameof(Index),new{branchId=area.IdBranch})
             });
         }
 
@@ -199,13 +203,13 @@ namespace KD_Restaurant.Areas.Admin.Controllers
             }
 
             var area = await _context.tblArea.Include(a => a.Branch)
-                .FirstOrDefaultAsync(a => a.IdArea == request.AreaId && a.isActive && branchScope.Any(b => b.IdBranch == a.IdBranch));
+                .FirstOrDefaultAsync(a => a.IdArea == request.AreaId && (a.isActive||table.IdArea==a.IdArea&&!request.IsActive) && a.Branch!=null && a.Branch.IsActive && branchScope.Any(b => b.IdBranch == a.IdBranch));
             if (area == null)
             {
                 return Json(new { success = false, message = "Khu vực không hợp lệ hoặc đã bị khóa." });
             }
 
-            if (request.TypeId.HasValue && !await _context.tblTable_type.AnyAsync(t => t.IdType == request.TypeId.Value))
+            if (request.TypeId.HasValue && !await _context.tblTable_type.AnyAsync(t => t.IdType == request.TypeId.Value && (t.isActive || table.IdType==t.IdType)))
             {
                 return Json(new { success = false, message = "Loại bàn không tồn tại." });
             }
@@ -216,8 +220,9 @@ namespace KD_Restaurant.Areas.Admin.Controllers
             }
 
             var attached=await TableAvailability.ReadAsync(_context,[request.Id]);
-            if((table.IdArea!=request.AreaId||table.IdType!=request.TypeId)&&attached.Any(b=>b.isActive))
+            if((table.IdArea!=request.AreaId||table.IdType!=request.TypeId||!request.IsActive)&&attached.Any(b=>!TableAvailability.ReservationExpired(b)))
                 return Conflict(new{success=false,message="Không đổi khu vực/loại bàn khi còn lịch hoạt động."});
+            if(await DuplicateTableAsync(request.TableName,area.IdBranch,request.Id))return Conflict(new{success=false,message="Tên bàn đã tồn tại trong cơ sở này."});
             var effective=TableAvailability.EffectiveStatus(attached);
             if(request.StatusId.HasValue&&request.StatusId!=effective)
                 return Conflict(new{success=false,message="Trạng thái chọn không khớp tình trạng bàn thực tế."});
@@ -226,7 +231,7 @@ namespace KD_Restaurant.Areas.Admin.Controllers
             table.IdType = request.TypeId;
             table.IdStatus = effective;
             table.Description = string.IsNullOrWhiteSpace(request.Description) ? null : request.Description.Trim();
-            table.isActive = true; // luôn giữ bàn hoạt động khi chỉnh sửa
+            table.isActive = request.IsActive;
 
             _context.tblTables.Update(table);
 
@@ -244,7 +249,7 @@ namespace KD_Restaurant.Areas.Admin.Controllers
             return Json(new
             {
                 success = true,
-                redirectUrl = Url.Action(nameof(Index), new { branchId = area.IdBranch })
+                message="Đã cập nhật bàn.", redirectUrl = Url.Action(nameof(Index), new { branchId = area.IdBranch })
             });
         }
 
@@ -252,6 +257,7 @@ namespace KD_Restaurant.Areas.Admin.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> CreateArea(AreaCreateRequest request)
         {
+            await using var areaTransaction=await PaymentTransaction.BeginAsync(_context);
             if (!ModelState.IsValid)
             {
                 var errorMessage = ModelState.Values.SelectMany(v => v.Errors).FirstOrDefault()?.ErrorMessage ?? "Dữ liệu không hợp lệ.";
@@ -271,12 +277,14 @@ namespace KD_Restaurant.Areas.Admin.Controllers
                 Description = string.IsNullOrWhiteSpace(request.Description) ? null : request.Description.Trim(),
                 isActive = request.IsActive
             };
+            if(await DuplicateAreaAsync(area.AreaName!,request.BranchId,0))return Conflict(new{success=false,message="Tên khu vực đã tồn tại trong cơ sở này."});
 
             _context.tblArea.Add(area);
 
             try
             {
                 await _context.SaveChangesAsync();
+                await areaTransaction.CommitAsync();
             }
             catch (Exception ex)
             {
@@ -287,7 +295,7 @@ namespace KD_Restaurant.Areas.Admin.Controllers
             return Json(new
             {
                 success = true,
-                redirectUrl = Url.Action(nameof(Index), new { branchId = request.BranchId })
+                message="Đã thêm khu vực.", redirectUrl = Url.Action(nameof(Index), new { branchId = request.BranchId })
             });
         }
 
@@ -471,6 +479,7 @@ namespace KD_Restaurant.Areas.Admin.Controllers
                     Id = t.IdType,
                     Name = string.IsNullOrWhiteSpace(t.TypeName) ? $"Loại #{t.IdType}" : t.TypeName!,
                     MaxSeats = t.MaxSeats,
+                    IsActive = t.isActive,
                     Description = t.Description
                 })
                 .ToList();

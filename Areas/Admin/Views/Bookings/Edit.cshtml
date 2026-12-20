@@ -1,0 +1,61 @@
+@model CustomerBookingEditInput
+@using KD_Restaurant.Services
+@{
+    string Text(string key) => StaffEditText.Get(Context, key);
+    var booking = (tblBooking)ViewData["Booking"]!;
+    ViewData["Title"] = Text("Reservation.EditTitle");
+}
+<div class="card">
+    <div class="card-body">
+        <h1 class="card-title">@ViewData["Title"] #@booking.IdBooking</h1>
+        <p>@booking.Branch.BranchName @if (booking.Table != null) { <span>· @booking.Table.TableName</span> }</p>
+        @if (ViewData["EditError"] is string error)
+        {
+            <div class="alert alert-danger" role="alert">@Text(error)</div>
+        }
+        @if (ViewData["HasAssignmentEmail"] is true)
+        {
+            <div class="alert alert-warning" role="status">@Text("StaffEdit.Email")</div>
+        }
+        <form asp-area="Admin" asp-controller="Bookings" asp-action="Edit" asp-route-id="@booking.IdBooking"
+              method="post" asp-antiforgery="true" class="row g-3">
+            <input asp-for="Version" type="hidden" />
+            @if (booking.IdStatus == 2)
+            {
+                <div class="col-12">
+                    <p>@booking.BookingDate.ToString("dd/MM/yyyy") · @booking.TimeSlot</p>
+                    <div class="alert alert-info">@Text("StaffEdit.Fixed")</div>
+                </div>
+            }
+            else
+            {
+                <div class="col-md-4">
+                    <label asp-for="Date" class="form-label">@Text("Reservation.EditDate")</label>
+                    <input asp-for="Date" class="form-control" type="date" min="@BookingSchedule.VietnamNow.ToString("yyyy-MM-dd")" required />
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="Slot" class="form-label">@Text("Reservation.EditSlot")</label>
+                    <select asp-for="Slot" class="form-select" required>
+                        <option value="">@Text("Reservation.EditSlot")</option>
+                        @foreach (var slot in BookingTimeSlotProvider.GetDefaultSlots())
+                        {
+                            <option value="@slot">@slot</option>
+                        }
+                    </select>
+                </div>
+            }
+            <div class="col-md-4">
+                <label asp-for="Guests" class="form-label">@Text("Reservation.EditGuests")</label>
+                <input asp-for="Guests" class="form-control" type="number" min="1" max="100" required />
+            </div>
+            <div class="col-12">
+                <label asp-for="Note" class="form-label">@Text("Reservation.EditNote")</label>
+                <textarea asp-for="Note" class="form-control" rows="3" maxlength="255"></textarea>
+            </div>
+            <div class="col-12 d-flex flex-wrap gap-2">
+                <button class="btn btn-primary" type="submit">@Text("Reservation.EditSave")</button>
+                <a asp-action="Details" asp-route-id="@booking.IdBooking" class="btn btn-outline-secondary">@Text("Reservation.EditBack")</a>
+            </div>
+        </form>
+    </div>
+</div>

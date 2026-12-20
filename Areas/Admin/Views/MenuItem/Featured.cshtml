@@ -1,0 +1,77 @@
+@model FeaturedMenuViewModel
+@{
+    ViewData["Title"] = "Món nổi bật trang chủ";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+    var slots = Model.Slots;
+}
+<div class="pagetitle d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <h1>@ViewData["Title"]</h1>
+    <a asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Quản lý món ăn</a>
+</div>
+@if (TempData["Success"] is string success) { <div class="alert alert-success" role="status">@success</div> }
+@if (TempData["Error"] is string error) { <div class="alert alert-danger" role="alert">@error</div> }
+<form id="featured-menu" asp-action="Featured" asp-antiforgery="true" method="post" class="card">
+    <input type="hidden" name="revision" value="@Model.Revision" />
+    <div class="card-body">
+        <h2 class="card-title">Đã chọn <span class="badge bg-primary" aria-live="polite" id="picked-count">@slots.Count(id => id.HasValue)/6</span></h2>
+        <p class="text-muted">Các món đã chọn lên trước theo thứ tự bên dưới. Trang chủ tự bổ sung phần còn thiếu theo danh mục. Tắt món hoặc danh mục sẽ bỏ ghim, bật lại cần chọn lại.</p>
+        @for (var i = 0; i < slots.Length; i++)
+        {
+            var current = Model.Items.SingleOrDefault(m => m.IdMenuItem == slots[i]);
+            <div class="row align-items-center g-2 py-2 border-top" data-position>
+                <div class="col-4 col-sm-2 d-flex gap-2 align-items-center">
+                    <label for="slot-@i" class="fw-bold">#@(i+1)</label>
+                    <img width="48" height="48" class="rounded object-fit-cover" alt="" hidden="@(string.IsNullOrEmpty(current?.Image))" src="@Url.Content(current?.Image)" />
+                </div>
+                <div class="col-8 col-sm-7">
+                    <select class="form-select" id="slot-@i" name="slots" aria-label="Món ở vị trí @(i+1)">
+                        <option value="">Không ghim</option>
+                        @foreach (var dish in Model.Items)
+                        {
+                            <option value="@dish.IdMenuItem" selected="@(dish.IdMenuItem == slots[i])" data-photo="@Url.Content(dish.Image)">@dish.Title · @dish.Category?.Title</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-12 col-sm-3 text-end">
+                    <div class="btn-group" hidden data-arrows>
+                        <button class="btn btn-outline-secondary" type="button" data-step="-1" disabled="@(i==0)" aria-label="Đưa món @(i+1) lên"><i class="bi bi-arrow-up"></i></button>
+                        <button class="btn btn-outline-secondary" type="button" data-step="1" disabled="@(i==5)" aria-label="Đưa món @(i+1) xuống"><i class="bi bi-arrow-down"></i></button>
+                    </div>
+                </div>
+            </div>
+        }
+        <div class="text-end mt-3"><button class="btn btn-primary" type="submit"><i class="bi bi-save me-1"></i>Lưu danh sách</button></div>
+    </div>
+</form>
+@section Scripts {
+<script>
+(() => {
+    const form = document.getElementById('featured-menu');
+    const slots = [...form.querySelectorAll('select[name="slots"]')];
+    function refresh() {
+        const used = new Set();
+        slots.forEach(select => {
+            const src = select.selectedOptions[0]?.dataset.photo;
+            const img = select.closest('[data-position]').querySelector('img');
+            img.hidden = !src;
+            if (src) img.src = src;
+            select.setCustomValidity(used.has(select.value) ? 'Món này đã được chọn ở vị trí khác.' : '');
+            if (select.value) used.add(select.value);
+        });
+        document.getElementById('picked-count').textContent = used.size + '/6';
+    }
+    slots.forEach((select,i) => {
+        const arrows = select.closest('[data-position]').querySelector('[data-arrows]');
+        arrows.hidden = false;
+        arrows.querySelectorAll('button').forEach(button => button.addEventListener('click', () => {
+            const other = slots[i + Number(button.dataset.step)];
+            if (!other) return;
+            [select.value, other.value] = [other.value, select.value];
+            refresh();
+        }));
+    });
+    form.addEventListener('change', refresh);
+    refresh();
+})();
+</script>
+}

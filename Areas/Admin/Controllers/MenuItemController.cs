@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using KD_Restaurant.Models;
 using KD_Restaurant.Security;
+using KD_Restaurant.Services;
 using KD_Restaurant.Utilities;
 using KD_Restaurant.ViewModels;
 using Microsoft.AspNetCore.Authorization;
@@ -77,10 +78,12 @@ namespace KD_Restaurant.Areas.Admin.Controllers
                     PriceSale = i.PriceSale,
                     Image = i.Image,
                     IsActive = i.IsActive,
-                    Quantity = i.Quantity,
-                    Star = i.Star
+                    Quantity = i.Quantity
                 })
                 .ToList();
+
+            var ratings = MenuRatingService.Load(_context, items.Select(i => i.Id).ToArray());
+            foreach (var row in items) row.Rating = ratings.GetValueOrDefault(row.Id);
 
             var totalItems = _context.tblMenuItem.Count();
             var activeItems = _context.tblMenuItem.Count(i => i.IsActive);
@@ -103,6 +106,66 @@ namespace KD_Restaurant.Areas.Admin.Controllers
                 categoryId);
 
             return View(viewModel);
+        }
+
+        private IQueryable<tblMenuItem> Eligible() => _context.tblMenuItem
+            .Where(m => m.IsActive && m.Category != null && m.Category.IsActive);
+
+        [HttpGet, Authorize(Roles = RoleNames.Admin)]
+        public async Task<IActionResult> Featured()
+        {
+            var items = await Eligible().AsNoTracking().Include(m => m.Category)
+                .OrderBy(m => m.Category!.Title).ThenBy(m => m.Title).ThenBy(m => m.IdMenuItem).ToListAsync();
+            return View(new FeaturedMenuViewModel(items));
+        }
+
+        [HttpPost, ValidateAntiForgeryToken, Authorize(Roles = RoleNames.Admin)]
+        public async Task<IActionResult> Featured([FromForm] int?[] slots, [FromForm] string revision)
+        {
+            IActionResult Reject(string message)
+            {
+                TempData["Error"] = message;
+                return RedirectToAction(nameof(Featured));
+            }
+            // Six fixed fields determine order. Never bind positions or menu entities from this form.
+            if (!ModelState.IsValid || slots is not { Length: 6 } || slots.Any(id => id <= 0))
+                return Reject("Cần đúng 6 vị trí. Hãy để trống vị trí chưa chọn.");
+            var ids = slots.OfType<int>().ToArray();
+            if (ids.Distinct().Count() != ids.Length)
+                return Reject("Mỗi món chỉ được chọn một lần.");
+
+            try
+            {
+                await using var tx = await _context.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable);
+                if (_context.Database.IsSqlServer())
+                    await _context.Database.ExecuteSqlRawAsync(
+                        "SELECT IdMenuItem FROM dbo.tblMenuItem WITH (UPDLOCK,HOLDLOCK) WHERE IsFeatured=1");
+                var current = await _context.tblMenuItem.Where(m => m.IsFeatured).ToListAsync();
+                if (new FeaturedMenuViewModel(current).Revision != revision)
+                    return Reject("Danh sách đã thay đổi. Hãy kiểm tra lại các vị trí trước khi lưu.");
+                var picked = await Eligible().Where(m => ids.Contains(m.IdMenuItem)).ToDictionaryAsync(m => m.IdMenuItem);
+                if (picked.Count != ids.Length)
+                    return Reject("Có món hoặc danh mục đã ngừng hoạt động. Vui lòng chọn lại.");
+
+                // Free old unique keys before assigning swapped positions, within the same transaction.
+                foreach (var item in current) item.ClearFeature();
+                await _context.SaveChangesAsync();
+                for (var i = 0; i < slots.Length; i++)
+                {
+                    if (slots[i] is not int id) continue;
+                    picked[id].IsFeatured = true;
+                    picked[id].FeaturedOrder = i + 1;
+                }
+                await _context.SaveChangesAsync();
+                await tx.CommitAsync();
+                TempData["Success"] = $"Đã lưu {ids.Length}/6 món nổi bật.";
+                return RedirectToAction(nameof(Featured));
+            }
+            catch (Exception ex) when (ex is DbUpdateException or System.Data.Common.DbException)
+            {
+                _logger.LogWarning(ex, "Không thể lưu món nổi bật");
+                return Reject("Không thể lưu. Vui lòng kiểm tra danh sách mới nhất và thử lại.");
+            }
         }
 
         // GET: Thêm mới món ăn
@@ -138,6 +201,7 @@ namespace KD_Restaurant.Areas.Admin.Controllers
                     }
                     item.Image = "/assets/img/menu/" + fileName;
                 }
+                item.Star = default; // Ignore client input for the legacy column on insert.
                 item.CreatedDate = DateTime.Now;
                 item.CreatedBy = User.Identity?.Name ?? "admin";
 
@@ -157,6 +221,7 @@ namespace KD_Restaurant.Areas.Admin.Controllers
             if (item == null)
                 return NotFound();
             ViewBag.Categories = new SelectList(_context.tblMenuCategory.ToList(), "IdCategory", "Title", item.IdCategory);
+            ViewBag.Rating = MenuRatingService.Load(_context, [id]).GetValueOrDefault(id);
             return View(item);
         }
 
@@ -167,10 +232,8 @@ namespace KD_Restaurant.Areas.Admin.Controllers
         {
             ModelState.Remove("imageFile");
             ModelState.Remove("OldImage");
-            if (!Request.Form.ContainsKey("IsActive"))
-                item.IsActive = false;
-            else
-                item.IsActive = true;
+            // The checkbox tag helper posts a hidden false value when unchecked.
+            if (!Request.Form.ContainsKey("IsActive")) item.IsActive = false;
 
             if (!ModelState.IsValid)
             {
@@ -180,9 +243,11 @@ namespace KD_Restaurant.Areas.Admin.Controllers
                     Console.WriteLine(error.ErrorMessage);
                 }
                 ViewBag.Categories = new SelectList(_context.tblMenuCategory.ToList(), "IdCategory", "Title", item.IdCategory);
+                ViewBag.Rating = MenuRatingService.Load(_context, [item.IdMenuItem]).GetValueOrDefault(item.IdMenuItem);
                 return View(item);
             }
 
+            using var transaction = _context.Database.BeginTransaction(System.Data.IsolationLevel.Serializable);
             var dbItem = _context.tblMenuItem.Find(item.IdMenuItem);
             if (dbItem == null)
                 return NotFound();
@@ -195,7 +260,6 @@ namespace KD_Restaurant.Areas.Admin.Controllers
             dbItem.PriceSale = item.PriceSale;
             dbItem.IdCategory = item.IdCategory;
             dbItem.Quantity = item.Quantity;
-            dbItem.Star = item.Star;
             dbItem.Detail = item.Detail;
             dbItem.IsActive = item.IsActive;
 
@@ -220,8 +284,10 @@ namespace KD_Restaurant.Areas.Admin.Controllers
             dbItem.ModifiedDate = DateTime.Now;
             dbItem.ModifiedBy = User.Identity?.Name ?? "admin";
 
-            _context.Update(dbItem);
+            if (!dbItem.IsActive || !_context.tblMenuCategory.Any(c => c.IdCategory == item.IdCategory && c.IsActive))
+                dbItem.ClearFeature();
             _context.SaveChanges();
+            transaction.Commit();
 
             TempData["Success"] = "Sửa món ăn thành công!";
             return RedirectToAction("Index");
@@ -247,12 +313,14 @@ namespace KD_Restaurant.Areas.Admin.Controllers
         public IActionResult IsActive(int id, bool? isActive)
         {
             if (!ModelState.IsValid || !isActive.HasValue) return BadRequest();
+            using var transaction = _context.Database.BeginTransaction(System.Data.IsolationLevel.Serializable);
             var item = _context.tblMenuItem.Find(id);
             if (item != null)
             {
                 item.IsActive = isActive.Value;
-                _context.tblMenuItem.Update(item);
+                if (!item.IsActive) item.ClearFeature();
                 _context.SaveChanges();
+                transaction.Commit();
             }
             return RedirectToAction("Index");
         }

@@ -271,6 +271,7 @@ namespace KD_Restaurant.Areas.Admin.Controllers
             var access = HttpContext.RequestServices.GetRequiredService<AccessControl>();
             var actor = await access.CurrentAsync(User);
             if (actor == null || (access.IsSuperAdmin(employee) && !access.IsSuperAdmin(actor))) return Forbid();
+            if(access.IsSuperAdmin(employee) && (role.RoleName!=RoleNames.Admin || !model.IsActive))return Forbid();
             var revokeSessions = employee.UserName != normalizedUserName || employee.IdRole != role.IdRole || employee.IsActive != model.IsActive || trimmedPassword != null;
             await using var accountTransaction = await PaymentTransaction.BeginAsync(_context);
             employee.UserName = normalizedUserName;
@@ -346,6 +347,7 @@ namespace KD_Restaurant.Areas.Admin.Controllers
             var access = HttpContext.RequestServices.GetRequiredService<AccessControl>();
             var actor = await access.CurrentAsync(User);
             if (actor == null || (access.IsSuperAdmin(employee) && !access.IsSuperAdmin(actor))) return Forbid();
+            if (access.IsSuperAdmin(employee)) return Forbid();
             employee.IsActive = !employee.IsActive;
             await _context.SaveChangesAsync();
             await HttpContext.RequestServices.GetRequiredService<KD_Restaurant.Security.AccountSessions>().RevokeUserAsync(employee.IdUser);

@@ -118,13 +118,13 @@
                                                 {
                                                     <li class="history-item">
                                                         <div>
-                                                            <span class="badge @(entry.ChangeType.Equals("Earn", StringComparison.OrdinalIgnoreCase) ? "bg-success-subtle text-success" : "bg-warning-subtle text-dark")">
-                                                                @(entry.ChangeType.Equals("Earn", StringComparison.OrdinalIgnoreCase) ? L.Message("Tích điểm") : L.Message("Dùng điểm"))
+                                                            <span class="badge @((entry.ChangeType.Equals("Earn", StringComparison.OrdinalIgnoreCase) || entry.ChangeType == "Restore") ? "bg-success-subtle text-success" : "bg-warning-subtle text-dark")">
+                                                                @(entry.ChangeType == "Restore" ? "Hoàn điểm" : entry.ChangeType == "Reverse" ? "Thu hồi điểm thưởng" : entry.ChangeType.Equals("Earn", StringComparison.OrdinalIgnoreCase) ? L.Message("Tích điểm") : L.Message("Dùng điểm"))
                                                             </span>
                                                             <small class="text-muted d-block">@entry.CreatedDate.ToString("dd/MM/yyyy HH:mm")</small>
                                                         </div>
-                                                        <div class="fw-semibold @(entry.ChangeType.Equals("Earn", StringComparison.OrdinalIgnoreCase) ? "text-success" : "text-warning")">
-                                                            @(entry.ChangeType.Equals("Earn", StringComparison.OrdinalIgnoreCase) ? "+" : "-")@entry.Points.ToString("N0") điểm
+                                                        <div class="fw-semibold @((entry.ChangeType.Equals("Earn", StringComparison.OrdinalIgnoreCase) || entry.ChangeType == "Restore") ? "text-success" : "text-warning")">
+                                                            @((entry.ChangeType.Equals("Earn", StringComparison.OrdinalIgnoreCase) || entry.ChangeType == "Restore") ? "+" : "-")@entry.Points.ToString("N0") điểm
                                                         </div>
                                                     </li>
                                                 }
